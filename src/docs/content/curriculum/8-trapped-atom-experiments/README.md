@@ -1,44 +1,36 @@
 # 8 - Trapped Atom Experiments
 
-The final module turns the MOT into a measurement platform. Students use a camera to measure how the atom cloud changes when the trapping beams are shuttered. The main experiment estimates temperature from expansion or escape behavior after release. This module should leave students with a concrete analysis workflow: acquire images with controlled timing, fit them honestly, and quantify the uncertainty in the result.
-
-## From Trap To Measurement
-
-Once atoms are trapped, the experiment becomes a measurement platform. The MOT is not only an endpoint. It is a source of cold atoms that can be imaged, released, transferred, and cooled further.
-
-This module focuses on temperature measurement. Temperature in a cold atom cloud is related to the spread of atomic velocities. If the trapping beams are shuttered, atoms move ballistically. Hotter clouds expand or escape faster than colder clouds.
+The MOT is also a source of cold atoms to measure. Here you measure its temperature: shutter the trapping beams, let the atoms fly ballistically, and image how fast the cloud spreads. Temperature is the spread of atomic velocities, so hotter clouds expand faster. The skills are general: acquire images with controlled timing, fit them honestly, and quantify the uncertainty.
 
 ## Imaging The Cloud
 
-A camera records fluorescence or absorption from the atom cloud. The raw image includes background light, camera offsets, possible hot pixels, scattered light, and finite exposure timing. Useful analysis starts by subtracting a background image and fitting the remaining cloud.
+A camera records the cloud's fluorescence or absorption, along with background light, camera offsets, hot pixels, and scattered light. Subtract a background image, then fit the cloud, usually as a Gaussian whose width measures its size. Repeating after different release times gives the expansion.
 
-The cloud is often approximated by a Gaussian density distribution. The fitted width gives a measure of cloud size. Repeating the measurement after different release times gives expansion information.
+<docs-figure name="gaussian-fit" caption="From raw image to fitted cloud width."></docs-figure>
 
-<docs-figure name="gaussian-fit" caption="Raw camera image, background subtraction, one-dimensional slice, Gaussian fit, and extracted cloud width."></docs-figure>
-
-A two-dimensional Gaussian fit often has the form
+A two-dimensional Gaussian fit has the form
 
 $$
 I(x,y)=I_\text{bg}+A\exp\left[-\frac{(x-x_0)^2}{2\sigma_x^2}-\frac{(y-y_0)^2}{2\sigma_y^2}\right].
 $$
 
-The fitted center $$(x_0,y_0)$$ tracks cloud position. The widths $$\sigma_x$$ and $$\sigma_y$$ track cloud size. The amplitude and integrated signal are related to fluorescence or optical depth, depending on imaging method. Pixel size and magnification are needed to convert camera pixels into physical length.
+The center $$(x_0,y_0)$$ tracks the cloud's position and the widths $$\sigma_x, \sigma_y$$ its size; the amplitude relates to fluorescence or optical depth. Pixel size and magnification convert pixels to length.
 
 ## Time-of-Flight and Escape Velocity
 
-In a time-of-flight measurement, the trap is turned off for a controlled duration before imaging. The cloud expands according to its velocity distribution. A common model is
+In a time-of-flight measurement the trap is turned off for a controlled time before imaging, and the cloud expands according to its velocity distribution:
 
 $$
 \sigma^2(t) = \sigma_0^2 + \frac{k_B T}{m}t^2
 $$
 
-where $$\sigma(t)$$ is cloud width after expansion time $$t$$, $$\sigma_0$$ is initial size, $$T$$ is temperature, and $$m$$ is atomic mass.
+where $$\sigma(t)$$ is the width after expansion time $$t$$, $$\sigma_0$$ the initial size, $$T$$ the temperature, and $$m$$ the atomic mass.
 
-In this course, the experiment may also be framed as measuring escape behavior after shuttering the beams and observing how quickly atoms leave the imaging region. Either way, timing matters. The camera exposure, shutter delay, coil turn-off, and trigger sequence must be recorded.
+The experiment can also be framed as escape: shutter the beams and watch how quickly atoms leave the imaging region. Either way, record the camera exposure, shutter delay, coil turn-off, and trigger sequence.
 
 ### Extracting a Temperature
 
-The expansion model is quadratic in $$t$$, which is awkward to fit directly and easy to fit badly. The standard move is to linearize it: plot $$\sigma^2$$ against $$t^2$$ rather than $$\sigma$$ against $$t$$. The model becomes a straight line,
+Plot $$\sigma^2$$ against $$t^2$$ rather than $$\sigma$$ against $$t$$, and the model becomes a straight line,
 
 $$
 \sigma^2 = \sigma_0^2 + \left(\frac{k_B T}{m}\right)t^2
@@ -50,33 +42,33 @@ $$
 T = \frac{m}{k_B}\times\text{slope}
 $$
 
-This form is worth using for three reasons. A straight line is trivially checkable by eye, so a bad dataset announces itself. The initial size — which is a nuisance parameter here, not the quantity of interest — separates cleanly into the intercept instead of correlating with the temperature. And the residuals become interpretable: systematic curvature in a plot that *should* be linear is direct evidence of a systematic error, most often a timing offset.
+A straight line is easy to check by eye, so a bad dataset shows itself. The initial size, a nuisance here, separates into the intercept instead of correlating with the temperature. And curvature in a plot that *should* be straight is direct evidence of a systematic error, most often a timing offset.
 
-Use a weighted fit if the widths have unequal uncertainties, which they generally do — clouds at long expansion times are larger, dimmer, and fit more poorly than clouds at short times. Weighting each point by $$1/\delta\sigma^2$$ prevents the noisiest points from dominating the slope.
+Clouds at long times are larger, dimmer, and fit worse, so weight each point by $$1/\delta\sigma^2$$ to keep the noisiest points from dominating the slope.
 
 ### Propagating the Uncertainty
 
-Because temperature is proportional to a single fitted slope, the fractional uncertainties simply carry through:
+Because temperature is proportional to a single fitted slope, the fractional uncertainties carry through:
 
 $$
 \frac{\delta T}{T} = \frac{\delta(\text{slope})}{\text{slope}}
 $$
 
-Two other quantities feed in, and both are easy to forget. Cloud widths are measured in pixels, so temperature depends on the *square* of the magnification calibration:
+Two more inputs are easy to forget. Widths are measured in pixels, so temperature depends on the *square* of the magnification:
 
 $$
 \frac{\delta T}{T} \supset 2\,\frac{\delta M}{M}
 $$
 
-A 5% error in magnification is a 10% error in temperature. Calibrate against a known object at the cloud plane — not at the camera, and not from a lens specification.
+A 5% magnification error is a 10% temperature error. Calibrate against a known object at the cloud plane, not from a lens specification.
 
-Timing enters the same way. If the true free-expansion time differs from the programmed delay by a fixed offset $$t_\text{off}$$, every point shifts along the $$t^2$$ axis, and the fitted slope is biased. The bias is worst when $$t_\text{off}$$ is a significant fraction of the shortest expansion time in the dataset — which argues for measuring over as long a lever arm as the signal allows, rather than clustering points at short times.
+If the true expansion time differs from the programmed delay by a fixed offset $$t_\text{off}$$, every point shifts along the $$t^2$$ axis and the slope is biased, worst when $$t_\text{off}$$ is a sizable fraction of the shortest time. Measure over as long a lever arm as the signal allows.
 
-Quote a temperature with an uncertainty and the number of points it came from. A single-point "temperature" derived from one expansion image is not a measurement; it is one equation with two unknowns ($$\sigma_0$$ and $$T$$) and no way to check either.
+Quote a temperature with its uncertainty and the number of points. One expansion image is not a measurement: it is one equation with two unknowns, $$\sigma_0$$ and $$T$$.
 
 ### Systematic Errors, and Which Direction They Push
 
-Random noise averages down with more shots. Systematics do not, and each of these biases the answer in a predictable direction:
+Random noise averages down; systematics do not, and each biases the answer in a known direction:
 
 | Effect | Mechanism | Bias on $$T$$ |
 | --- | --- | --- |
@@ -88,20 +80,18 @@ Random noise averages down with more shots. Systematics do not, and each of thes
 | Residual magnetic field | cloud is still weakly confined, so it expands more slowly | too low |
 | Atoms leaving the field of view | truncated wings narrow the fitted width | too low |
 
-The pattern is worth internalizing: most imaging pathologies make the cloud look *bigger* than it is and therefore report a temperature that is too high. If your measured temperature is far below the Doppler limit from Module 7, be pleased but suspicious — check for residual field and for atoms escaping the frame before claiming sub-Doppler cooling.
+Most imaging faults make the cloud look *bigger*, so the temperature reads too high. If yours is far below the 146 µK Doppler limit, check for residual field and for atoms leaving the frame before claiming sub-Doppler cooling.
 
 ### Judging the Fit
 
-Do not accept a fitted number without looking at the fit.
-
-* **Plot the residuals**, not just the fitted curve. Structure in the residuals — a systematic arc, or one side high and the other low — means the model is wrong or a systematic is present. Scatter with no structure is what you want.
-* **Check the intercept.** The fitted $$\sigma_0^2$$ should be positive and comparable to the cloud size actually observed at the shortest expansion time. A negative intercept is a clear sign of a timing offset.
-* **Compare against expectation.** A MOT temperature far above the Doppler limit suggests heating or a bad fit; far below it suggests residual confinement or clipping.
-* **Repeat the whole measurement.** Two independent datasets that disagree by more than their quoted uncertainties mean the uncertainty is underestimated — which is itself a result worth recording.
+* **Plot the residuals**, not just the curve. An arc, or one side high and the other low, means a wrong model or a systematic; structureless scatter is what you want.
+* **Check the intercept.** $$\sigma_0^2$$ should be positive and close to the cloud size at the shortest time. A negative intercept signals a timing offset.
+* **Compare with expectation.** Far above the Doppler limit suggests heating or a bad fit; far below suggests residual confinement or clipping.
+* **Repeat the measurement.** Two datasets that disagree by more than their uncertainties mean the uncertainty is underestimated, itself worth recording.
 
 <time-of-flight-explorer></time-of-flight-explorer>
 
-The time variable should represent the actual free-expansion time, not merely the delay programmed into a computer. Mechanical shutters, AOMs, camera triggers, and coil drivers can all introduce delays. If the release timing is uncertain by a significant fraction of the expansion time, the temperature estimate will be biased.
+Use the actual free-expansion time, not the programmed delay: mechanical shutters, AOMs, camera triggers, and coil drivers all add delays.
 
 ## Review Questions
 
@@ -116,6 +106,6 @@ The time variable should represent the actual free-expansion time, not merely th
 
 ## The Lab
 
-The endpoint is a temperature estimate with a transparent analysis record: timing settings, images, background subtraction method, fit model, uncertainty estimate, and a short discussion of the dominant systematic errors.
+The endpoint is a temperature with a transparent analysis record: timing settings, images, background subtraction, fit model, uncertainty, and the dominant systematic errors.
 
 **[Open the Lab &#8594;](lab.md)**

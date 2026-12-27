@@ -422,7 +422,7 @@
 .interactive-plot {
   display: block;
   margin: 30px 0;
-  padding: 16px 16px 8px;
+  padding: 16px;
   border: 1px solid var(--docs-line);
   border-radius: 8px;
   background: #181818;
@@ -438,15 +438,71 @@
 .plot-controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px 22px;
+  align-items: end;
+  gap: 16px 28px;
   margin-top: 14px;
-  padding-top: 14px;
+  padding-top: 16px;
   border-top: 1px solid rgba(245, 242, 235, 0.12);
+}
+
+/* Controls placed above the plot, next to what they move. */
+.plot-controls-top {
+  margin: 0 0 4px;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* A figure with a single slider: center it and its readout under the plot. */
+.plot-controls-center {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+}
+
+/* the slider stays a comfortable width; the readout gets the full row so it fits on one line */
+.plot-controls-center .plot-slider {
+  width: 100%;
+  max-width: 420px;
+}
+
+.plot-controls-center .plot-slider-label {
+  justify-content: center;
+}
+
+/* Three or more sliders: centered, two to a row. */
+.plot-controls-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.plot-controls-wrap .plot-slider {
+  flex: 0 1 320px;
+}
+
+.plot-controls-wrap .plot-slider-label {
+  justify-content: center;
+}
+
+.plot-controls-wrap .plot-buttons,
+.plot-controls-center .plot-buttons {
+  flex-basis: 100%;
+  justify-content: center;
+}
+
+/* A slider that sets a plotted axis spans exactly that axis. --ax0 and --ax1 are the
+   axis ends in the 760-wide SVG's units, so the thumb sits above the value it sets.
+   Doubled class so it outranks .plot-controls-center's 420px cap. */
+.plot-controls.plot-controls-axis .plot-slider {
+  justify-self: start;
+  width: calc((var(--ax1) - var(--ax0)) / 760 * 100%);
+  max-width: none;
+  margin-left: calc(var(--ax0) / 760 * 100%);
 }
 
 .plot-slider {
   display: grid;
-  gap: 5px;
+  gap: 8px;
 }
 
 .plot-slider-label {
@@ -463,16 +519,105 @@
   font-weight: 600;
 }
 
+.plot-slider-track {
+  position: relative;
+  display: block;
+}
+
+/* Zero mark: a short tick through the track. 7px is half the thumb, which the browser keeps inside the track ends. */
+.plot-slider-zero {
+  position: absolute;
+  top: 50%;
+  left: calc(7px + (100% - 14px) * var(--at) / 100);
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: rgba(245, 242, 235, 0.45);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
 .plot-slider input[type='range'] {
   width: 100%;
-  accent-color: #89161a;
+  height: 18px;
+  margin: 0;
+  background: transparent;
   cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.plot-slider input[type='range']:focus {
+  outline: none;
+}
+
+.plot-slider input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    rgba(245, 242, 235, 0.16) var(--lo, 0%),
+    #d8491d var(--lo, 0%),
+    #d8491d var(--hi, 50%),
+    rgba(245, 242, 235, 0.16) var(--hi, 50%)
+  );
+}
+
+.plot-slider input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    rgba(245, 242, 235, 0.16) var(--lo, 0%),
+    #d8491d var(--lo, 0%),
+    #d8491d var(--hi, 50%),
+    rgba(245, 242, 235, 0.16) var(--hi, 50%)
+  );
+}
+
+.plot-slider input[type='range']::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  /* centers the 14px thumb on the 4px track */
+  margin-top: -5px;
+  border: 2px solid #d8491d;
+  border-radius: 50%;
+  background: #fffaf3;
+  box-sizing: border-box;
+  transition: box-shadow 150ms ease;
+  -webkit-appearance: none;
+}
+
+.plot-slider input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #d8491d;
+  border-radius: 50%;
+  background: #fffaf3;
+  box-sizing: border-box;
+  transition: box-shadow 150ms ease;
+}
+
+.plot-slider input[type='range']:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px rgba(216, 73, 29, 0.18);
+}
+
+.plot-slider input[type='range']:hover::-moz-range-thumb {
+  box-shadow: 0 0 0 6px rgba(216, 73, 29, 0.18);
+}
+
+.plot-slider input[type='range']:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px rgba(216, 73, 29, 0.35);
+}
+
+.plot-slider input[type='range']:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 6px rgba(216, 73, 29, 0.35);
 }
 
 .interactive-plot .plot-caption {
   display: block;
   max-width: 760px;
-  margin: 14px auto 6px;
+  margin: 14px auto 0;
   color: rgba(245, 242, 235, 0.62);
   font-size: 13px;
   line-height: 1.5;
@@ -486,18 +631,39 @@
 }
 
 .plot-button {
-  padding: 6px 14px;
-  border: 1px solid rgba(245, 242, 235, 0.22);
-  border-radius: 6px;
-  background: #242424;
-  color: #fffaf3;
+  /* --swatch: the color this toggle controls in the figure */
+  --swatch: #d8491d;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid rgba(245, 242, 235, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 250, 243, 0.04);
+  color: #babbb7;
   font: inherit;
   font-size: 12.5px;
+  line-height: 1.2;
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 .plot-button:hover:not(:disabled) {
-  border-color: #d8491d;
+  border-color: rgba(245, 242, 235, 0.32);
+  background: rgba(255, 250, 243, 0.08);
+  color: #fffaf3;
+}
+
+.plot-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.plot-button:focus-visible {
+  outline: 2px solid rgba(216, 73, 29, 0.7);
+  outline-offset: 2px;
 }
 
 .plot-button:disabled {
@@ -505,9 +671,26 @@
   cursor: default;
 }
 
+/* Toggles carry a status dot: hollow when off, filled when on. */
+.plot-button[aria-pressed]::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border: 1.5px solid var(--swatch);
+  border-radius: 50%;
+  box-sizing: border-box;
+  transition: background-color 150ms ease;
+}
+
 .plot-button[aria-pressed='true'] {
-  border-color: #d8491d;
-  color: #d8491d;
+  border-color: color-mix(in srgb, var(--swatch) 70%, transparent);
+  background: color-mix(in srgb, var(--swatch) 14%, transparent);
+  color: #fffaf3;
+}
+
+.plot-button[aria-pressed='true']::before {
+  background: var(--swatch);
 }
 
 /* Clickable levels in the level tree. */
@@ -550,6 +733,8 @@
 }
 
 .plot-readout {
+  /* a sentence, not a control: give it its own row under the sliders */
+  grid-column: 1 / -1;
   align-self: center;
   color: rgba(245, 242, 235, 0.66);
   font-size: 12.5px;

@@ -52,6 +52,96 @@ function curve(f: (x: number) => number, x0: number, x1: number, X: (x: number) 
 const gauss = (x: number, c: number, w: number) => Math.exp(-0.5 * ((x - c) / w) ** 2)
 
 /* ------------------------------------------------------------------ *
+ * Module 0
+ * ------------------------------------------------------------------ */
+
+function AlkaliValence() {
+  const els = [
+    ['Li', '2s'],
+    ['Na', '3s'],
+    ['K', '4s'],
+    ['Rb', '5s'],
+    ['Cs', '6s'],
+  ]
+  const A = { x: 540, y: 128 }
+  const e = { x: A.x + 80 * Math.cos(-Math.PI / 5), y: A.y + 80 * Math.sin(-Math.PI / 5) }
+  return (
+    <svg viewBox="0 0 760 256" role="img" aria-label="The alkali metals lithium to cesium each have one valence electron; rubidium has 36 core electrons in closed shells and one 5s valence electron">
+      <Title x={20} y={24}>Alkali metals: one valence electron each</Title>
+      {els.map(([sym, orb], i) => {
+        const x = 20 + i * 74
+        const rb = sym === 'Rb'
+        return (
+          <g key={sym}>
+            <rect x={x} y={96} width={64} height={64} rx="7" fill={rb ? 'rgba(216, 73, 29, 0.12)' : PANEL_FILL} stroke={rb ? ORANGE : SUB} strokeOpacity={rb ? 0.9 : 0.5} strokeWidth={rb ? 2 : 1} />
+            <text x={x + 32} y={128} fill={TEXT} fontSize="20" fontWeight={rb ? 600 : 400} textAnchor="middle">
+              {sym}
+            </text>
+            <text x={x + 32} y={148} fill={rb ? ORANGE : SUB} fontSize="12" textAnchor="middle" style={MAIN}>
+              {orb}
+              <tspan fontSize="8" dy="-5">1</tspan>
+            </text>
+          </g>
+        )
+      })}
+      {/* rubidium: closed core plus one valence electron */}
+      <circle cx={A.x} cy={A.y} r={80} fill="none" stroke={SUB} strokeOpacity="0.45" strokeDasharray="3 4" />
+      <circle cx={A.x} cy={A.y} r={34} fill={NUTMEG} fillOpacity="0.16" stroke={NUTMEG} strokeOpacity="0.7" />
+      <text x={A.x} y={A.y + 6} fill={TEXT} fontSize="17" fontWeight="600" textAnchor="middle">
+        Rb
+      </text>
+      <circle cx={e.x} cy={e.y} r={7} fill={ORANGE} />
+      <Label x={e.x + 16} y={e.y - 2} color={ORANGE} size={12.5}>valence electron</Label>
+      <Label x={e.x + 16} y={e.y + 14} size={11.5}>5s orbital</Label>
+      <Label x={A.x} y={A.y + 112} anchor="middle" size={11.5}>closed-shell core: 36 electrons</Label>
+    </svg>
+  )
+}
+
+function TermSymbol() {
+  // italic variable names inside Geist callout text
+  const v = (t: string) => <tspan style={MATH}>{t}</tspan>
+  const callouts: { x: number; y: number; anchor: 'start' | 'middle' | 'end'; from: [number, number]; to: [number, number]; title: ReactNode; rule: ReactNode }[] = [
+    { x: 236, y: 44, anchor: 'end', from: [292, 108], to: [242, 56], title: 'spin states', rule: '2 for one electron' },
+    { x: 360, y: 44, anchor: 'start', from: [326, 102], to: [356, 56], title: <>orbital, {v('l')}</>, rule: <>S, P, D = 0, 1, 2</> },
+    { x: 160, y: 236, anchor: 'middle', from: [262, 168], to: [176, 218], title: <>shell, {v('n')}</>, rule: '1, 2, 3, …' },
+    { x: 372, y: 236, anchor: 'middle', from: [368, 180], to: [372, 218], title: <>orbit + spin, {v('j')}</>, rule: <>{v('l')} ± 1/2</> },
+    { x: 590, y: 44, anchor: 'start', from: [520, 108], to: [586, 56], title: <>electron + nucleus, {v('F')}</>, rule: <>|{v('j')} − {v('I')}| to {v('j')} + {v('I')}</> },
+  ]
+  return (
+    <svg viewBox="0 0 760 270" role="img" aria-label="The term symbol 5 squared P three halves with F prime equals 4, each part labeled with the quantum number it stands for and its allowed values">
+      {callouts.map((c, k) => (
+        <g key={k}>
+          <line x1={c.from[0]} y1={c.from[1]} x2={c.to[0]} y2={c.to[1]} stroke={SUB} strokeOpacity="0.6" />
+          <Label x={c.x} y={c.y} anchor={c.anchor} color={TEXT} size={13}>
+            {c.title}
+          </Label>
+          <Label x={c.x} y={c.y + 18} anchor={c.anchor} size={12}>
+            {c.rule}
+          </Label>
+        </g>
+      ))}
+      <text y={158} fill={TEXT} style={MAIN}>
+        <tspan x={246} fontSize="60">5</tspan>
+        <tspan x={282} dy="-34" fontSize="32" fill={ORANGE}>2</tspan>
+        <tspan x={302} dy="34" fontSize="60">P</tspan>
+        <tspan x={346} dy="16" fontSize="30">3/2</tspan>
+      </text>
+      <text x={448} y={158} fill={TEXT} fontSize="44">
+        <tspan style={MATH}>F</tspan>
+        {/* KaTeX's prime glyph is drawn large, meant to be set as a superscript */}
+        <tspan style={MAIN} fontSize="26" dy="-18">
+          ′
+        </tspan>
+        <tspan style={MAIN} dy="18">
+          {' '}= 4
+        </tspan>
+      </text>
+    </svg>
+  )
+}
+
+/* ------------------------------------------------------------------ *
  * Module 1
  * ------------------------------------------------------------------ */
 
@@ -1760,6 +1850,8 @@ function TimingSequence() {
 }
 
 const FIGURES: Record<string, () => ReactNode> = {
+  'alkali-valence': AlkaliValence,
+  'term-symbol': TermSymbol,
   'lasing-chain': LasingChain,
   'dbr-feedback': DbrFeedback,
   'tuning-map': TuningMap,

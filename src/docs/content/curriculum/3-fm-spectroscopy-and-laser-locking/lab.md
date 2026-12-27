@@ -6,10 +6,10 @@ Generate a frequency-modulated absorption signal, demodulate it to produce a zer
 
 ## Safety Check
 
-* Keep all spectroscopy beams blocked and enclosed as in Module 2.
-* Do not exceed the approved current modulation amplitude or laser current limits.
-* Confirm that the feedback output cannot drive the laser outside safe operating conditions.
-* Make changes slowly when the feedback loop is closed.
+* Keep the spectroscopy beams blocked and enclosed as in Module 2.
+* Stay within the approved modulation amplitude and current limits.
+* Confirm the feedback output cannot drive the laser outside safe operation.
+* Make changes slowly while the loop is closed.
 
 ## Apparatus
 
@@ -21,55 +21,53 @@ Generate a frequency-modulated absorption signal, demodulate it to produce a zer
 * Oscilloscope with at least two channels
 * Optional frequency counter, wavemeter, or diagnostic photodiode
 
-### Reference Hardware
+### Hardware
 
-On the OpenQuantum reference platform, this loop runs on a RedPitaya FPGA via the Linien locking software, and locks a microwave-generated sideband to the F=2 &#8594; F'=3 repump feature rather than the carrier directly (see the "Reference Implementation" section of the module background). Reference operating parameters, as a starting point rather than a fixed prescription: modulation frequency 3 MHz, modulation amplitude 0.6 Vpp, sweep speed 59 Hz, 1st-order filter 18000 Hz, 2nd-order filter 9000 Hz. Starting PID gains: P = 900, I = 30, D = 0 — tune from there using the loop's own noise-analysis tool.
+In OpenQuantum the loop runs on a Red Pitaya with Linien and locks a microwave sideband to the F=2 &#8594; F'=3 repump feature (see "Sideband Locking in OpenQuantum" in the module background). Starting parameters: modulation 3 MHz at 0.6 Vpp, sweep 59 Hz, filters 18000 Hz (1st order) and 9000 Hz (2nd order), and gains P = 900, I = 30, D = 0. Tune from there with Linien's noise-analysis tool.
 
 ## Procedure
 
 ### 1. Recover Saturated Absorption
 
-Start with the pump-probe spectroscopy signal working and documented. Record a reference trace before adding modulation. This gives a baseline for identifying whether later changes are caused by modulation, demodulation, or feedback.
+Start with the Module 2 spectroscopy working, and record a trace before adding modulation. It is the baseline for telling whether later changes come from modulation, demodulation, or feedback.
 
 ### 2. Apply A Small Frequency Modulation
 
-Apply a small sinusoidal modulation to the laser actuator. Begin with conservative amplitude. Observe the detector signal on the oscilloscope while scanning the laser. The modulation should be visible but should not wash out the spectroscopy feature or drive the laser across multiple resonances.
+Apply a small sinusoidal modulation and watch the detector while scanning. It should be visible without washing out the feature or sweeping across several resonances. Record its frequency, amplitude, and input, and note any visible amplitude modulation.
 
-Record modulation frequency, amplitude, and coupling point. Note whether the modulation introduces visible amplitude modulation.
-
-If a frequency scale was estimated in Module 2, compare the modulation-induced frequency excursion with the width of the chosen feature. A useful starting point is usually small compared with the separation between neighboring features. If the modulation depth is too large, the demodulated signal can become distorted or contain contributions from multiple resonances.
+Using the Module 2 frequency scale, keep the excursion small compared with the spacing between neighboring features; too large, and the error signal distorts or mixes several resonances.
 
 ### 3. Demodulate The Signal
 
-Send the detector signal and reference into the lock-in. Adjust the time constant or low-pass filter so that the demodulated output is smooth but still responds during a scan. Tune the demodulation phase to maximize a clean dispersive shape around the chosen feature.
+Demodulate the detector signal against the reference. Set the low-pass filter so the output is smooth but still follows the scan, and tune the phase for a clean dispersive shape around the chosen feature.
 
-<docs-figure name="phase-rotation" caption="In-phase and quadrature signals rotating as demodulation phase changes, with the useful error slope highlighted."></docs-figure>
+<docs-figure name="phase-rotation" caption="In-phase and quadrature signals as the demodulation phase turns."></docs-figure>
 
-Record both in-phase and quadrature outputs if possible. A strong quadrature component can indicate phase error, residual amplitude modulation, or a delay in the detection chain. The selected phase should produce a steep zero crossing and minimal offset drift near the desired lock point.
+Record both quadratures. A strong quadrature component points to a phase error, residual amplitude modulation, or a delay in the detection chain. The right phase gives a steep zero crossing with little offset drift.
 
 ### 4. Choose The Lock Point
 
-Identify a zero crossing with a steep, clean slope and enough capture range. Adjust offset if needed so the desired crossing is at zero volts. Record the unlocked error signal and the corresponding absorption trace.
+Pick a zero crossing with a steep, clean slope and enough capture range, adjusting the offset so it sits at zero volts. Record the unlocked error signal and its absorption trace.
 
 ### 5. Close The Loop
 
-Start with low servo gain. Close the feedback loop and watch the error signal. If the lock runs away immediately, open the loop and reverse the sign or reduce gain as instructed. Increase gain gradually until the error signal is held near zero without oscillation.
+Close the loop at low gain and watch the error signal. If it runs away at once, open the loop and reverse the sign. Raise the gain gradually until the error is held near zero without oscillating.
 
-Watch the actuator monitor if one is available. A locked error signal is not sufficient if the actuator is quietly drifting toward its voltage or current limit. A healthy lock should keep the error near zero while leaving correction range for future disturbances.
+Watch the actuator output too. A locked error signal is not enough if the actuator is quietly drifting toward its limit; a healthy lock leaves correction range for future disturbances.
 
 ### 6. Stress Test The Lock
 
-Gently disturb the system within safe limits: tap the table lightly away from optics, change scan offset slightly, or introduce a small controlled frequency perturbation. Observe whether the lock recovers. Record the failure mode when gain is too low, gain is too high, or the laser begins too far from the lock point.
+Disturb the system gently: tap the table away from the optics, or nudge the offset. Check that the lock recovers. Record the failure modes with gain too low, gain too high, and the laser starting too far from the lock point.
 
 ### 7. Measure Short-Term Lock Quality
 
-With the lock closed, record the error signal for a fixed time interval. Estimate peak-to-peak noise and root-mean-square noise if the instrument supports it. If the spectroscopy trace can be scanned before and after the lock, compare how far the laser drifts over the same time with the loop open and closed. This measurement does not need to be a full noise spectrum; it should show that feedback improves frequency stability on the time scale needed for the next modules.
+Record the locked error signal for a fixed interval and estimate its peak-to-peak and RMS noise. Compare how far the laser drifts over the same time with the loop open and closed. No full noise spectrum is needed, only evidence that feedback improves stability on the timescales the next modules need.
 
 ## Deliverables
 
-* Reference saturated absorption trace before modulation.
-* Error signal trace with modulation settings and demodulation phase.
-* Locked error signal or frequency record.
-* Notes on feedback sign, gain range, and failure modes.
-* A short explanation of why the selected zero crossing was chosen.
-* A short record of lock stability or drift reduction with the loop closed.
+* The saturated absorption trace before modulation.
+* The error signal, with modulation settings and demodulation phase.
+* The locked error signal.
+* Feedback sign, gain range, and failure modes.
+* Why you chose that zero crossing.
+* Lock stability, or drift with the loop open versus closed.

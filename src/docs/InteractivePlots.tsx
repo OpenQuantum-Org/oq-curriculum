@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { arrowHead, CRIMSON, GRID, lerp, MAIN, MATH, NUTMEG, ORANGE, squiggle, SUB, TEXT, toPath, type Pt } from './figureKit'
 
 /**
@@ -29,20 +29,32 @@ function Slider({
   display: string
   onChange: (v: number) => void
 }) {
+  const pct = (x: number) => ((x - min) / (max - min)) * 100
+  // A range that spans zero fills from zero and marks it, so the sign of the value reads at a glance.
+  const zero = min < 0 && max > 0 ? pct(0) : undefined
+  const from = zero ?? 0
+  const at = pct(value)
   return (
     <label className="plot-slider">
       <span className="plot-slider-label">
         {label}
         <strong>{display}</strong>
       </span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-      />
+      <span className="plot-slider-track">
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          // --lo/--hi bound the filled part of the track in docs.css
+          style={{ '--lo': `${Math.min(from, at)}%`, '--hi': `${Math.max(from, at)}%` } as CSSProperties}
+        />
+        {zero !== undefined && (
+          <span className="plot-slider-zero" style={{ '--at': zero } as CSSProperties} aria-hidden="true" />
+        )}
+      </span>
     </label>
   )
 }
@@ -56,12 +68,12 @@ function Slider({
 // three crossover resonances at the midpoints. Offset so the plot centers
 // near the middle of the group.
 const PEAKS: Array<{ f: number; a: number; label: string }> = [
-  { f: -92.2, a: 0.10, label: "F'=2" },
+  { f: -92.2, a: 0.10, label: 'F′=2' },
   { f: -60.5, a: 0.24, label: 'CO' },
-  { f: -28.8, a: 0.15, label: "F'=3" },
+  { f: -28.8, a: 0.15, label: 'F′=3' },
   { f: 0.0, a: 0.32, label: 'CO' },
   { f: 31.7, a: 0.30, label: 'CO' },
-  { f: 92.1, a: 0.20, label: "F'=4" },
+  { f: 92.1, a: 0.20, label: 'F′=4' },
 ]
 
 const LINEWIDTH = 9 // MHz, power-broadened
@@ -142,6 +154,12 @@ export function ErrorSignalExplorer() {
 
   return (
     <span className="interactive-plot">
+      <span className="plot-controls plot-controls-top plot-controls-wrap">
+        <Slider label="Modulation depth" value={depth} min={1} max={70} step={1} display={`${depth} MHz`} onChange={setDepth} />
+        <Slider label="Demodulation phase" value={phase} min={0} max={180} step={5} display={`${phase}°`} onChange={setPhase} />
+        <Slider label="Residual AM" value={am} min={0} max={0.4} step={0.02} display={am.toFixed(2)} onChange={setAm} />
+        <Slider label="Carrier position" value={carrier} min={F_MIN} max={F_MAX} step={1} display={`${carrier} MHz`} onChange={setCarrier} />
+      </span>
       <svg viewBox={`0 0 ${W} 380`} role="img" aria-label="Saturated absorption spectrum and the demodulated error signal derived from it">
         <text x={PAD_L} y={24} fill={TEXT} fontSize="14" fontWeight="600">
           Saturated absorption signal
@@ -197,19 +215,7 @@ export function ErrorSignalExplorer() {
         </text>
       </svg>
 
-      <span className="plot-controls">
-        <Slider label="Modulation depth" value={depth} min={1} max={70} step={1} display={`${depth} MHz`} onChange={setDepth} />
-        <Slider label="Demodulation phase" value={phase} min={0} max={180} step={5} display={`${phase}°`} onChange={setPhase} />
-        <Slider label="Residual AM" value={am} min={0} max={0.4} step={0.02} display={am.toFixed(2)} onChange={setAm} />
-        <Slider label="Carrier position" value={carrier} min={F_MIN} max={F_MAX} step={1} display={`${carrier} MHz`} onChange={setCarrier} />
-      </span>
 
-      <span className="plot-caption">
-        The orange band is the frequency range the dither sweeps out; the dot marks the resulting lock-in output at that carrier
-        position. Small modulation depth reproduces the derivative of the spectrum. Increasing it broadens and flattens the error
-        signal. Rotating the demodulation phase scales the dispersive signal by cos&#966; and, once residual amplitude modulation is
-        present, mixes in an absorption-shaped term that drags the zero crossing off the true line center.
-      </span>
     </span>
   )
 }
@@ -288,17 +294,19 @@ export function PidServoSimulator() {
   // crude stability read-out: RMS of the last quarter of the error trace
   const tail = e.slice(Math.floor(N_STEPS * 0.75))
   const rms = Math.sqrt(tail.reduce((s, v) => s + v * v, 0) / tail.length)
-  const verdict = rms > 0.8 ? 'oscillating / unstable' : rms > 0.18 ? 'poorly damped' : 'locked'
+  const verdict = rms > 0.8 ? 'oscillating or unstable' : rms > 0.18 ? 'poorly damped' : 'locked'
   const verdictColor = rms > 0.8 ? CRIMSON : rms > 0.18 ? ORANGE : NUTMEG
 
   return (
     <span className="interactive-plot">
+      <span className="plot-controls plot-controls-top plot-controls-wrap">
+        <Slider label="Proportional (P)" value={kp} min={0} max={6} step={0.1} display={kp.toFixed(1)} onChange={setKp} />
+        <Slider label="Integral (I)" value={ki} min={0} max={0.4} step={0.005} display={ki.toFixed(3)} onChange={setKi} />
+        <Slider label="Derivative (D)" value={kd} min={0} max={4} step={0.1} display={kd.toFixed(1)} onChange={setKd} />
+      </span>
       <svg viewBox={`0 0 ${W} 360`} role="img" aria-label="Closed-loop error signal and control output for a PID servo with adjustable gains">
         <text x={PAD_L} y={24} fill={TEXT} fontSize="14" fontWeight="600">
           Error signal vs time
-        </text>
-        <text x={W - PAD_R} y={24} fill={verdictColor} fontSize="13" fontWeight="600" textAnchor="end">
-          {verdict}
         </text>
         <text x={PAD_L} y={222} fill={TEXT} fontSize="14" fontWeight="600">
           Control output to the laser
@@ -323,6 +331,9 @@ export function PidServoSimulator() {
         {/* actuator rails */}
         <line x1={PAD_L} y1={yBot(U_LIMIT)} x2={W - PAD_R} y2={yBot(U_LIMIT)} stroke={CRIMSON} strokeDasharray="2 4" opacity="0.55" />
         <line x1={PAD_L} y1={yBot(-U_LIMIT)} x2={W - PAD_R} y2={yBot(-U_LIMIT)} stroke={CRIMSON} strokeDasharray="2 4" opacity="0.55" />
+        <text x={W - PAD_R - 4} y={yBot(U_LIMIT) - 4} fill={CRIMSON} fontSize="10" textAnchor="end" opacity="0.8">
+          actuator limit
+        </text>
 
         <path d={toPath(e.map((v, n) => ({ x: xOf(n), y: yTop(v) })))} fill="none" stroke={CRIMSON} strokeWidth="1.8" />
         <path d={toPath(u.map((v, n) => ({ x: xOf(n), y: yBot(v) })))} fill="none" stroke={NUTMEG} strokeWidth="1.8" />
@@ -330,23 +341,15 @@ export function PidServoSimulator() {
         <text x={PAD_L} y={352} fill={SUB} fontSize="11">
           time &#8594;
         </text>
-        <text x={W - PAD_R} y={352} fill={SUB} fontSize="11" textAnchor="end">
-          dashed red = actuator limit
-        </text>
       </svg>
 
-      <span className="plot-controls">
-        <Slider label="Proportional (P)" value={kp} min={0} max={6} step={0.1} display={kp.toFixed(1)} onChange={setKp} />
-        <Slider label="Integral (I)" value={ki} min={0} max={0.4} step={0.005} display={ki.toFixed(3)} onChange={setKi} />
-        <Slider label="Derivative (D)" value={kd} min={0} max={4} step={0.1} display={kd.toFixed(1)} onChange={setKd} />
+      <span className="plot-controls plot-controls-center">
+        <span className="plot-readout">
+          The loop is <strong style={{ color: verdictColor }}>{verdict}</strong>.
+        </span>
       </span>
 
-      <span className="plot-caption">
-        The loop includes a round-trip delay, which is what makes high gain unstable — exactly as on real hardware. Start with
-        P only and raise it until the response rings. Add I to remove the steady-state offset the proportional term leaves behind,
-        and watch the control output walk toward its rail if I is too aggressive. D can damp the ringing but amplifies the noise
-        riding on the error signal.
-      </span>
+
     </span>
   )
 }
@@ -370,6 +373,8 @@ function randomEmission(): Kick {
 }
 
 const RP_MAX = 300
+// Play speed: fast enough to build up the average, slow enough to follow each photon
+const RP_RATE = 8
 
 const addEvents = (k: Kick[], count: number) => {
   const next = k.slice()
@@ -380,15 +385,14 @@ const addEvents = (k: Kick[], count: number) => {
 export function RadiationPressureExplorer() {
   const [kicks, setKicks] = useState<Kick[]>([])
   const [playing, setPlaying] = useState(false)
-  const [rate, setRate] = useState(6)
   const n = kicks.length
   const running = playing && n < RP_MAX
 
   useEffect(() => {
     if (!running) return
-    const id = window.setInterval(() => setKicks((k) => addEvents(k, 1)), 1000 / rate)
+    const id = window.setInterval(() => setKicks((k) => addEvents(k, 1)), 1000 / RP_RATE)
     return () => window.clearInterval(id)
-  }, [running, rate])
+  }, [running])
 
   // atom momentum after each absorption and each emission, in units of hbar*k
   const path = useMemo(() => {
@@ -408,9 +412,10 @@ export function RadiationPressureExplorer() {
 
   // ---- left: the latest scattering event
   const ax = 175
-  const ay = 165
+  // vertically centered, level with the momentum axis on the right
+  const ay = 190
   const latest = kicks[n - 1]
-  const dur = Math.min(0.9, 0.85 / rate)
+  const dur = 0.85 / RP_RATE
   const outDeg = latest ? (-Math.atan2(latest.ey, latest.ex) * 180) / Math.PI : -50
   const history = kicks.slice(-24)
 
@@ -430,10 +435,29 @@ export function RadiationPressureExplorer() {
 
   return (
     <span className="interactive-plot">
+      <span className="plot-controls plot-controls-top plot-controls-center">
+        <span className="plot-buttons">
+          <button type="button" className="plot-button" onClick={() => setKicks((k) => addEvents(k, 1))} disabled={n >= RP_MAX}>
+            Scatter one
+          </button>
+          <button type="button" className="plot-button" onClick={() => setPlaying((p) => !p)} disabled={n >= RP_MAX}>
+            {running ? 'Pause' : 'Play'}
+          </button>
+          <button
+            type="button"
+            className="plot-button"
+            onClick={() => {
+              setPlaying(false)
+              setKicks([])
+            }}
+          >
+            Reset
+          </button>
+        </span>
+      </span>
       <svg viewBox="0 0 760 370" role="img" aria-label="An atom absorbing photons from a beam and emitting them in random directions, with its momentum plotted after each scattering event">
         <defs>
           {arrowHead('rp-ah-orange', ORANGE)}
-          {arrowHead('rp-ah-nutmeg', NUTMEG)}
           {arrowHead('rp-ah-sub', SUB)}
           <radialGradient id="rp-glow">
             <stop offset="0%" stopColor={NUTMEG} stopOpacity="0.35" />
@@ -442,7 +466,7 @@ export function RadiationPressureExplorer() {
         </defs>
 
         <text x={20} y={26} fill={TEXT} fontSize="15" fontWeight="600">
-          The latest scattering event
+          Latest scattering event
         </text>
         <text x={X0} y={26} fill={TEXT} fontSize="15" fontWeight="600">
           Atom momentum after {n} {n === 1 ? 'event' : 'events'}
@@ -488,38 +512,6 @@ export function RadiationPressureExplorer() {
         <circle cx={ax} cy={ay} r={34} fill="url(#rp-glow)" />
         <circle cx={ax} cy={ay} r={14} fill={NUTMEG} />
 
-        {/* recoil kicks from the latest event */}
-        {latest ? (
-          <g>
-            <line x1={ax - 70} y1={300} x2={ax - 6} y2={300} stroke={ORANGE} strokeWidth="3" markerEnd="url(#rp-ah-orange)" />
-            <text x={ax - 50} y={290} fill={ORANGE} fontSize="15">
-              <tspan style={MAIN}>+ℏ</tspan>
-              <tspan style={MATH}>k</tspan>
-            </text>
-            <line
-              x1={ax - 4}
-              y1={300}
-              x2={ax - 4 - latest.ex * 60}
-              y2={300 + latest.ey * 60}
-              stroke={NUTMEG}
-              strokeWidth="3"
-              markerEnd="url(#rp-ah-nutmeg)"
-            />
-            <text x={ax + 46} y={305} fill={NUTMEG} fontSize="15">
-              <tspan style={MAIN}>−ℏ</tspan>
-              <tspan style={MATH}>k</tspan>
-              <tspan style={MAIN}> ê</tspan>
-            </text>
-            <text x={ax} y={350} fill={SUB} fontSize="12" textAnchor="middle">
-              recoil: along the beam, then a random direction
-            </text>
-          </g>
-        ) : (
-          <text x={ax} y={320} fill={SUB} fontSize="12.5" textAnchor="middle">
-            press Scatter or Play
-          </text>
-        )}
-
         {/* momentum-space axes */}
         <line x1={X(xMin)} y1={YC} x2={X1 + 8} y2={YC} stroke={SUB} strokeWidth="1.2" markerEnd="url(#rp-ah-sub)" />
         <line x1={X(0)} y1={YC + HALF + 6} x2={X(0)} y2={YC - HALF - 10} stroke={SUB} strokeWidth="1.2" markerEnd="url(#rp-ah-sub)" />
@@ -550,34 +542,14 @@ export function RadiationPressureExplorer() {
         <path d={toPath(path.map((p) => ({ x: X(p.x), y: Y(p.y) })))} fill="none" stroke={NUTMEG} strokeWidth="1.4" opacity="0.9" />
         <circle cx={X(end.x)} cy={Y(end.y)} r="4.5" fill={TEXT} />
 
-        <text x={X0} y={336} fill={ORANGE} fontSize="13">
-          orange: {n} absorptions = {n}ℏk along the beam
-        </text>
-        <text x={X0} y={354} fill={SUB} fontSize="13">
-          wiggly path: emissions only add a random spread
+        <text x={X0} y={350} fill={SUB} fontSize="12.5">
+          <tspan fill={ORANGE}>orange: absorptions alone</tspan>
+          {'  ·  '}
+          <tspan fill={NUTMEG}>path: with random emissions</tspan>
         </text>
       </svg>
 
-      <span className="plot-controls">
-        <span className="plot-buttons">
-          <button type="button" className="plot-button" onClick={() => setKicks((k) => addEvents(k, 1))} disabled={n >= RP_MAX}>
-            Scatter one
-          </button>
-          <button type="button" className="plot-button" onClick={() => setPlaying((p) => !p)} disabled={n >= RP_MAX}>
-            {running ? 'Pause' : 'Play'}
-          </button>
-          <button
-            type="button"
-            className="plot-button"
-            onClick={() => {
-              setPlaying(false)
-              setKicks([])
-            }}
-          >
-            Reset
-          </button>
-        </span>
-        <Slider label="Events per second" value={rate} min={1} max={40} step={1} display={`${rate}`} onChange={setRate} />
+      <span className="plot-controls plot-controls-center">
         <span className="plot-readout">
           Average push per event:{' '}
           <strong>{n > 0 ? (end.x / n).toFixed(2) : '—'} ℏk</strong> along the beam, <strong>{n > 0 ? (end.y / n).toFixed(2) : '—'} ℏk</strong>{' '}
@@ -585,11 +557,7 @@ export function RadiationPressureExplorer() {
         </span>
       </span>
 
-      <span className="plot-caption">
-        Every absorption pushes the atom one ℏk along the beam. Every emission kicks it the same amount in a random direction.
-        Run it for a while: the average push per event settles near 1 ℏk along the beam and near 0 sideways, which is why the
-        force is F = ℏk Γ<sub>scat</sub>.
-      </span>
+
     </span>
   )
 }
@@ -600,54 +568,28 @@ export function RadiationPressureExplorer() {
 
 // Scattering rate in units of Gamma, for detuning in units of Gamma.
 const rateOf = (det: number, s: number) => (0.5 * s) / (1 + s + 4 * det * det)
-// Beam A travels +x, beam B travels -x; v in units of Gamma/k.
-// An atom moving at +v sees beam A shifted down (det - v) and beam B shifted up (det + v).
-const forceOf = (v: number, det: number, s: number) => rateOf(det - v, s) - rateOf(det + v, s)
 
 const V_MAX = 5
-// Converts force to acceleration for the "Let go" animation; only sets how fast it plays.
-const RELEASE_GAIN = 8
+// Intensity is fixed at saturation so velocity and detuning are the only things to vary.
+const DC_S = 1
 
+// Figure 1: the Doppler shift makes the beam the atom moves toward scatter more.
 export function DopplerCoolingExplorer() {
   const [v, setV] = useState(1.5)
   const [det, setDet] = useState(-1)
-  const [s, setS] = useState(1)
-  const [pos, setPos] = useState(0)
-  const [released, setReleased] = useState(false)
 
-  // Fixed-step integration, one step per frame while released.
-  useEffect(() => {
-    if (!released) return
-    const raf = requestAnimationFrame(() => {
-      const dt = 1 / 60
-      const v1 = v + RELEASE_GAIN * forceOf(v, det, s) * dt
-      setPos((p) => Math.max(-140, Math.min(140, p + v1 * dt * 45)))
-      if (Math.abs(v1) < 0.005 || Math.abs(v1) >= V_MAX) {
-        setV(Math.abs(v1) < 0.005 ? 0 : Math.sign(v1) * V_MAX)
-        setReleased(false)
-      } else {
-        setV(v1)
-      }
-    })
-    return () => cancelAnimationFrame(raf)
-  }, [released, v, det, s])
+  // Beam A travels +x, beam B travels -x; v in units of Gamma/k.
+  // An atom moving at +v sees beam A shifted down (det - v) and beam B shifted up (det + v).
+  const rA = rateOf(det - v, DC_S)
+  const rB = rateOf(det + v, DC_S)
+  const rPeak = rateOf(0, DC_S)
+  const moving = Math.abs(v) > 0.05
 
-  const rA = rateOf(det - v, s)
-  const rB = rateOf(det + v, s)
-  const rPeak = rateOf(0, s)
-  const F = rA - rB
-  const slope = (forceOf(1e-3, det, s) - forceOf(-1e-3, det, s)) / 2e-3
-
-  // ---- left top: beams and atom
-  const ax = 190 + pos
-  const beamY = { a: 66, b: 112 }
-  const beamStyle = (r: number) => ({ strokeWidth: 2 + 9 * (r / rPeak), opacity: 0.35 + 0.65 * (r / rPeak) })
-
-  // ---- left bottom: the absorption line seen by the atom
-  const SX0 = 30
-  const SX1 = 350
-  const SBASE = 318
-  const SH = 112
+  // ---- the absorption line, with each beam's frequency as the atom sees it
+  const SX0 = 170
+  const SX1 = 590
+  const SBASE = 240
+  const SH = 120
   const D_RANGE = 5
   const SX = (d: number) => SX0 + ((Math.max(-D_RANGE, Math.min(D_RANGE, d)) + D_RANGE) / (2 * D_RANGE)) * (SX1 - SX0)
   const SY = (h: number) => SBASE - h * SH
@@ -655,51 +597,43 @@ export function DopplerCoolingExplorer() {
     const pts: Pt[] = []
     for (let i = 0; i <= 200; i++) {
       const d = lerp(-D_RANGE, D_RANGE, i / 200)
-      pts.push({ x: SX(d), y: SY(rateOf(d, s) / rateOf(0, s)) })
+      pts.push({ x: SX(d), y: SY(rateOf(d, DC_S) / rateOf(0, DC_S)) })
     }
     return toPath(pts)
-  }, [s])
-
-  // ---- right: force versus velocity
-  const PX0 = 410
-  const PX1 = 735
-  const PYC = 190
-  const PHALF = 130
-  const fScale = rPeak * 1.15
-  const PX = (vv: number) => PX0 + ((vv + V_MAX) / (2 * V_MAX)) * (PX1 - PX0)
-  const PY = (f: number) => PYC - (f / fScale) * PHALF
-  const curves = useMemo(() => {
-    const a: Pt[] = []
-    const b: Pt[] = []
-    const t: Pt[] = []
-    for (let i = 0; i <= 240; i++) {
-      const vv = lerp(-V_MAX, V_MAX, i / 240)
-      const fa = rateOf(det - vv, s)
-      const fb = -rateOf(det + vv, s)
-      a.push({ x: PX(vv), y: PY(fa) })
-      b.push({ x: PX(vv), y: PY(fb) })
-      t.push({ x: PX(vv), y: PY(fa + fb) })
-    }
-    return { a: toPath(a), b: toPath(b), t: toPath(t) }
-    // PX/PY depend only on s through fScale
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [det, s])
-
-  // tangent at v = 0, trimmed so it stays inside the plot
-  const tanV = Math.min(1, (0.9 * fScale) / Math.max(Math.abs(slope), 1e-6))
-  const damping = slope < 0
-  const tanColor = damping ? CRIMSON : ORANGE
-
+  }, [])
   const dotA = det - v
   const dotB = det + v
 
+  // ---- atom above the line; beams on either side, thickness showing how hard each scatters
+  const ax = 380
+  const ay = 46
+  const beamY = ay
+  const dir = v >= 0 ? 1 : -1
+  const F = rA - rB
+  const fDir = F >= 0 ? 1 : -1
+  const opposes = F * v < 0
+  const fColor = opposes ? CRIMSON : ORANGE
+  // force arrow length, px: the largest possible force draws at 90 px
+  const fLen = (Math.abs(F) / rPeak) * 90
+  // when the force points along the motion it shares a side with v, so it drops below it
+  const fy = opposes ? ay : ay + 16
+  const beamStyle = (r: number) => ({ strokeWidth: 2 + 9 * (r / rPeak), opacity: 0.35 + 0.65 * (r / rPeak) })
+
+  const [more, less] = rB >= rA ? ['B', 'A'] : ['A', 'B']
+  const ratio = Math.max(rA, rB) / Math.min(rA, rB)
+
   return (
     <span className="interactive-plot">
-      <svg viewBox="0 0 760 370" role="img" aria-label="Doppler cooling: an atom between two counter-propagating laser beams, the absorption line it sees, and the resulting force versus velocity">
+      <span className="plot-controls plot-controls-top plot-controls-center plot-controls-axis" style={{ '--ax0': 170, '--ax1': 590 } as CSSProperties}>
+        <Slider label="Atom velocity v" value={v} min={-V_MAX} max={V_MAX} step={0.05} display={`${v.toFixed(2)} Γ/k`} onChange={setV} />
+        <Slider label="Laser detuning δ" value={det} min={-D_RANGE} max={D_RANGE} step={0.1} display={`${det.toFixed(1)} Γ`} onChange={setDet} />
+      </span>
+      <svg viewBox="0 0 760 290" role="img" aria-label="A moving atom, the two counter-propagating laser beams, and the absorption line showing each beam's Doppler-shifted frequency as the atom sees it">
         <defs>
           {arrowHead('dc-ah-orange', ORANGE)}
           {arrowHead('dc-ah-nutmeg', NUTMEG)}
           {arrowHead('dc-ah-text', TEXT)}
+          {arrowHead('dc-ah-crimson', CRIMSON)}
           {arrowHead('dc-ah-sub', SUB)}
           <radialGradient id="dc-glow">
             <stop offset="0%" stopColor={NUTMEG} stopOpacity="0.35" />
@@ -707,34 +641,35 @@ export function DopplerCoolingExplorer() {
           </radialGradient>
         </defs>
 
-        <line x1={385} y1={14} x2={385} y2={356} stroke={GRID} strokeDasharray="4 5" />
-
-        {/* beams: thickness shows how hard each one is scattering */}
-        <line x1={20} y1={beamY.a} x2={352} y2={beamY.a} stroke={NUTMEG} markerEnd="url(#dc-ah-nutmeg)" {...beamStyle(rA)} />
-        <line x1={352} y1={beamY.b} x2={20} y2={beamY.b} stroke={ORANGE} markerEnd="url(#dc-ah-orange)" {...beamStyle(rB)} />
-        <text x={20} y={beamY.a - 14} fill={NUTMEG} fontSize="12.5">
-          beam A · scatters {(rA / rPeak).toFixed(2)} of max
+        {/* beams: A travels right from the left side, B travels left from the right side */}
+        <line x1={20} y1={beamY} x2={140} y2={beamY} stroke={NUTMEG} markerEnd="url(#dc-ah-nutmeg)" {...beamStyle(rA)} />
+        <line x1={740} y1={beamY} x2={620} y2={beamY} stroke={ORANGE} markerEnd="url(#dc-ah-orange)" {...beamStyle(rB)} />
+        <text x={20} y={beamY - 18} fill={NUTMEG} fontSize="13">
+          beam A
         </text>
-        <text x={352} y={beamY.b + 26} fill={ORANGE} fontSize="12.5" textAnchor="end">
-          beam B · scatters {(rB / rPeak).toFixed(2)} of max
+        <text x={740} y={beamY - 18} fill={ORANGE} fontSize="13" textAnchor="end">
+          beam B
         </text>
 
-        <circle cx={ax} cy={(beamY.a + beamY.b) / 2} r={30} fill="url(#dc-glow)" />
-        <circle cx={ax} cy={(beamY.a + beamY.b) / 2} r={12} fill={NUTMEG} />
-        {Math.abs(v) > 0.05 && (
-          <line
-            x1={ax}
-            y1={148}
-            x2={ax + v * 22}
-            y2={148}
-            stroke={TEXT}
-            strokeWidth="2.5"
-            markerEnd="url(#dc-ah-text)"
-          />
+        {/* the atom, with its velocity on one side and the net force on the other */}
+        <circle cx={ax} cy={ay} r={30} fill="url(#dc-glow)" />
+        <circle cx={ax} cy={ay} r={12} fill={NUTMEG} />
+        {moving && (
+          <g>
+            <line x1={ax + dir * 12} y1={ay} x2={ax + dir * (12 + Math.abs(v) * 14)} y2={ay} stroke={TEXT} strokeWidth="2.5" markerEnd="url(#dc-ah-text)" />
+            <text x={ax + dir * (24 + Math.abs(v) * 14)} y={ay + 5} fill={TEXT} fontSize="15" textAnchor={dir > 0 ? 'start' : 'end'} style={MATH}>
+              v
+            </text>
+            {fLen > 3 && (
+              <g>
+                <line x1={ax + fDir * 12} y1={fy} x2={ax + fDir * (12 + fLen)} y2={fy} stroke={fColor} strokeWidth="2.5" markerEnd={`url(#dc-ah-${opposes ? 'crimson' : 'orange'})`} />
+                <text x={ax + fDir * (34 + fLen)} y={fy + 5} fill={fColor} fontSize="15" textAnchor={fDir > 0 ? 'start' : 'end'} style={MATH}>
+                  F
+                </text>
+              </g>
+            )}
+          </g>
         )}
-        <text x={ax + v * 22 + (v >= 0 ? 10 : -10)} y={153} fill={TEXT} fontSize="15" textAnchor={v >= 0 ? 'start' : 'end'} style={MATH}>
-          v
-        </text>
 
         {/* absorption line in the atom's frame */}
         <path d={lineShape} fill="none" stroke={TEXT} strokeWidth="2" />
@@ -748,12 +683,6 @@ export function DopplerCoolingExplorer() {
         <text x={SX(det)} y={SBASE + 17} fill={CRIMSON} fontSize="12" textAnchor="middle">
           laser
         </text>
-        {Math.abs(v) > 0.05 && (
-          <g>
-            <line x1={SX(det)} y1={SBASE - 14} x2={SX(dotA)} y2={SBASE - 14} stroke={NUTMEG} strokeWidth="1.6" markerEnd="url(#dc-ah-nutmeg)" />
-            <line x1={SX(det)} y1={SBASE - 22} x2={SX(dotB)} y2={SBASE - 22} stroke={ORANGE} strokeWidth="1.6" markerEnd="url(#dc-ah-orange)" />
-          </g>
-        )}
         <line x1={SX(dotA)} y1={SBASE} x2={SX(dotA)} y2={SY(rA / rPeak)} stroke={NUTMEG} strokeWidth="3" />
         <circle cx={SX(dotA)} cy={SY(rA / rPeak)} r="5" fill={NUTMEG} />
         <line x1={SX(dotB)} y1={SBASE} x2={SX(dotB)} y2={SY(rB / rPeak)} stroke={ORANGE} strokeWidth="3" />
@@ -764,105 +693,25 @@ export function DopplerCoolingExplorer() {
         <text x={SX(dotB)} y={SY(rB / rPeak) - 10} fill={ORANGE} fontSize="12" textAnchor="middle">
           B
         </text>
-        <text x={(SX0 + SX1) / 2} y={SBASE + 40} fill={SUB} fontSize="12" textAnchor="middle">
-          each beam's frequency as the moving atom sees it
-        </text>
-        <text x={SX0 - 6} y={SY(1) - 6} fill={SUB} fontSize="12">
+        <text x={(SX0 + SX1) / 2} y={SY(1.08) - 8} fill={SUB} fontSize="12" textAnchor="middle">
           absorption
         </text>
-
-        {/* force versus velocity */}
-        <text x={PX0} y={26} fill={TEXT} fontSize="15" fontWeight="600">
-          Force on the atom vs. its velocity
-        </text>
-        <line x1={PX0} y1={PYC} x2={PX1 + 8} y2={PYC} stroke={SUB} strokeWidth="1.2" markerEnd="url(#dc-ah-sub)" />
-        <line x1={PX(0)} y1={PYC + PHALF + 4} x2={PX(0)} y2={PYC - PHALF - 8} stroke={SUB} strokeWidth="1.2" markerEnd="url(#dc-ah-sub)" />
-        {[-4, -2, 2, 4].map((t) => (
-          <g key={t}>
-            <line x1={PX(t)} y1={PYC - 3} x2={PX(t)} y2={PYC + 3} stroke={SUB} />
-            <text x={PX(t)} y={PYC + 16} fill={SUB} fontSize="11" textAnchor="middle" style={MAIN}>
-              {t > 0 ? t : `−${-t}`}
-            </text>
-          </g>
-        ))}
-        <text x={PX1 + 4} y={PYC - 10} fill={SUB} fontSize="14" textAnchor="end">
-          <tspan style={MATH}>v</tspan>
-          <tspan style={MAIN} fontSize="11">{'  '}(Γ/</tspan>
-          <tspan style={MATH} fontSize="11">k</tspan>
-          <tspan style={MAIN} fontSize="11">)</tspan>
-        </text>
-        <text x={PX(0) - 8} y={PYC - PHALF - 2} fill={SUB} fontSize="14" textAnchor="end">
-          <tspan style={MATH}>F</tspan>
-          <tspan style={MAIN} fontSize="11">{'  '}(ℏ</tspan>
-          <tspan style={MATH} fontSize="11">k</tspan>
-          <tspan style={MAIN} fontSize="11">Γ)</tspan>
-        </text>
-
-        <path d={curves.a} fill="none" stroke={NUTMEG} strokeWidth="1.8" strokeDasharray="5 4" />
-        <path d={curves.b} fill="none" stroke={ORANGE} strokeWidth="1.8" strokeDasharray="5 4" />
-        <path d={curves.t} fill="none" stroke={TEXT} strokeWidth="3" />
-        <line x1={PX(-tanV)} y1={PY(-slope * tanV)} x2={PX(tanV)} y2={PY(slope * tanV)} stroke={tanColor} strokeWidth="3" />
-        <circle cx={PX(v)} cy={PY(F)} r="6" fill={TEXT} stroke="#181818" strokeWidth="2" />
-
-        <text x={PX1} y={58} fill={NUTMEG} fontSize="12" textAnchor="end">
-          - - beam A alone
-        </text>
-        <text x={PX1} y={74} fill={ORANGE} fontSize="12" textAnchor="end">
-          - - beam B alone
-        </text>
-        <text x={PX1} y={90} fill={TEXT} fontSize="12" textAnchor="end">
-          —  both beams
-        </text>
-
-        <text x={PX0} y={336} fill={tanColor} fontSize="16">
-          <tspan style={MATH}>F</tspan>
-          <tspan style={MAIN}>{damping ? ' ≈ −' : ' ≈ +'}</tspan>
-          <tspan style={MATH}>βv</tspan>
-          <tspan fontSize="13">{damping ? '   friction: motion is damped' : '   blue detuning: motion is amplified'}</tspan>
-        </text>
-        <text x={PX0} y={356} fill={SUB} fontSize="12.5">
-          force on this atom: {F.toFixed(3)} ℏkΓ {Math.abs(v) > 0.05 && (Math.sign(F) === -Math.sign(v) ? '(opposes its motion)' : F === 0 ? '' : '(along its motion)')}
+        <text x={(SX0 + SX1) / 2} y={SBASE + 40} fill={SUB} fontSize="12" textAnchor="middle">
+          each beam's frequency, as the moving atom sees it
         </text>
       </svg>
 
-      <span className="plot-controls">
-        <Slider
-          label="Atom velocity v"
-          value={v}
-          min={-V_MAX}
-          max={V_MAX}
-          step={0.05}
-          display={`${v.toFixed(2)} Γ/k`}
-          onChange={(x) => {
-            setReleased(false)
-            setV(x)
-          }}
-        />
-        <Slider label="Laser detuning δ" value={det} min={-3} max={1.5} step={0.1} display={`${det.toFixed(1)} Γ`} onChange={setDet} />
-        <Slider label="Beam intensity s = I/Isat" value={s} min={0.2} max={5} step={0.1} display={s.toFixed(1)} onChange={setS} />
-        <span className="plot-buttons">
-          <button type="button" className="plot-button" onClick={() => setReleased((r) => !r)}>
-            {released ? 'Stop' : 'Let go'}
-          </button>
-          <button
-            type="button"
-            className="plot-button"
-            onClick={() => {
-              setReleased(false)
-              setV(1.5)
-              setPos(0)
-            }}
-          >
-            Reset
-          </button>
+      <span className="plot-controls plot-controls-center">
+        <span className="plot-readout">
+          {!moving || ratio < 1.01 ? (
+            'Both beams scatter equally, so the pushes cancel.'
+          ) : (
+            <>
+              Beam {more} scatters <strong>{ratio.toFixed(1)}×</strong> more than beam {less}, so the net push{' '}
+              {opposes ? 'opposes the motion: friction.' : 'speeds the atom up: heating.'}
+            </>
+          )}
         </span>
-      </span>
-
-      <span className="plot-caption">
-        Drag the velocity: the beam the atom moves toward is Doppler-shifted closer to resonance and scatters more, so the net
-        force always points against the motion. Press Let go to watch the atom slow down. It stops wherever it happens to be,
-        because molasses damps motion but does not trap. Push the detuning above zero (blue) and the same mechanism speeds the
-        atom up instead.
       </span>
     </span>
   )
@@ -901,8 +750,14 @@ function FLabel({ F, prime }: { F: number; prime?: boolean }) {
   return (
     <>
       <tspan style={MATH}>F</tspan>
-      <tspan style={MAIN}>
-        {prime ? '′' : ''} = {F}
+      {/* KaTeX's prime glyph is drawn large, meant to be set as a superscript */}
+      {prime && (
+        <tspan style={MAIN} fontSize="9" dy="-6">
+          ′
+        </tspan>
+      )}
+      <tspan style={MAIN} dy={prime ? 6 : undefined}>
+        {' '}= {F}
       </tspan>
     </>
   )
@@ -960,7 +815,8 @@ const ancestorsOf = (id: string) => {
 
 export function Rb85LevelTree() {
   const [selected, setSelected] = useState('g3')
-  const [B, setB] = useState(5)
+  // field for the Zeeman column, gauss: what an atom a few mm from the MOT center feels
+  const B = 5
   const [showCool, setShowCool] = useState(true)
   const [showRepump, setShowRepump] = useState(true)
 
@@ -993,6 +849,16 @@ export function Rb85LevelTree() {
 
   return (
     <span className="interactive-plot">
+      <span className="plot-controls plot-controls-top plot-controls-center">
+        <span className="plot-buttons">
+          <button type="button" className="plot-button" style={{ '--swatch': ORANGE } as CSSProperties} aria-pressed={showCool} onClick={() => setShowCool((x) => !x)}>
+            Cooling F=3 → F′=4
+          </button>
+          <button type="button" className="plot-button" style={{ '--swatch': NUTMEG } as CSSProperties} aria-pressed={showRepump} onClick={() => setShowRepump((x) => !x)}>
+            Repump F=2 → F′=3
+          </button>
+        </span>
+      </span>
       <svg viewBox="0 0 760 400" role="img" aria-label="Rubidium-85 energy level tree, splitting from gross structure through fine and hyperfine structure to Zeeman sublevels">
         <defs>
           {arrowHead('lt-ah-orange', ORANGE)}
@@ -1017,13 +883,6 @@ export function Rb85LevelTree() {
           <tspan dy="-2"> m</tspan>
           <tspan fontSize="8" dy="2">F</tspan>
         </text>
-        <text x={COLS[0].x0} y={215} fill={SUB} fontSize="11" opacity="0.7">
-          each column zooms in
-        </text>
-        <text x={COLS[0].x0} y={229} fill={SUB} fontSize="11" opacity="0.7">
-          ~1000× (not to scale)
-        </text>
-
         {/* connectors from each level to its children */}
         {LEVELS.filter((l) => l.parent).map((l) => {
           const p = LEVEL_BY_ID.get(l.parent!)!
@@ -1118,22 +977,10 @@ export function Rb85LevelTree() {
         <span className="plot-info-body">{sel.info}</span>
       </span>
 
-      <span className="plot-controls">
-        <Slider label="Magnetic field B" value={B} min={0} max={15} step={0.5} display={`${B} G`} onChange={setB} />
-        <span className="plot-buttons">
-          <button type="button" className="plot-button" aria-pressed={showCool} onClick={() => setShowCool((x) => !x)}>
-            Cooling F=3 → F′=4
-          </button>
-          <button type="button" className="plot-button" aria-pressed={showRepump} onClick={() => setShowRepump((x) => !x)}>
-            Repump F=2 → F′=3
-          </button>
-        </span>
-      </span>
 
       <span className="plot-caption">
-        Click any level. Each column splits the one before it into finer levels, roughly a thousand times smaller each step. Pick
-        an F level and raise the field: its 2F+1 sublevels fan out by g<sub>F</sub> m<sub>F</sub> × 1.4 MHz per gauss. That
-        position-dependent shift is what the MOT coils exploit in Module 7.
+        Click any level to see what it is. Click an F level to see how a magnetic field splits it, the effect the MOT uses in
+        Module 7.
       </span>
     </span>
   )
@@ -1213,14 +1060,14 @@ const MOT_REF: MotParams = { det: -2, b: 12, s: 2, d: 10 }
 export function MotCaptureExplorer() {
   const [det, setDet] = useState(MOT_REF.det)
   const [b, setB] = useState(MOT_REF.b)
-  const [s, setS] = useState(MOT_REF.s)
+  // intensity stays at the reference value: Module 7's lesson is detuning, gradient, and beam size
+  const s = MOT_REF.s
   const [d, setD] = useState(MOT_REF.d)
   const [reversed, setReversed] = useState(false)
 
   const runs = useMemo(() => MOT_LAUNCH.map((v0) => motFly(v0, { det, b: reversed ? -b : b, s, d }, true)), [det, b, s, d, reversed])
   const vc = useMemo(() => motCaptureVelocity({ det, b: reversed ? -b : b, s, d }), [det, b, s, d, reversed])
   const vcRef = useMemo(() => motCaptureVelocity(MOT_REF), [])
-  const vMaxEstimate = Math.sqrt(2 * MOT_A_MAX * d * 1e-3)
   // Loading rate ~ capture area x slow-tail flux ~ d^2 v_c^4.
   const loading = vc > 0 ? (d / MOT_REF.d) ** 2 * (vc / vcRef) ** 4 : 0
 
@@ -1247,11 +1094,21 @@ export function MotCaptureExplorer() {
           : b === 0
             ? 'No field: molasses stops atoms but leaves them where they stop.'
             : 'Nothing is trapped.'
-      : `Atoms slower than ${vc.toFixed(1)} m/s are trapped.`
+      : null
 
   return (
     <span className="interactive-plot">
-      <svg viewBox="0 0 760 360" role="img" aria-label="Phase-space trajectories of atoms entering a one-dimensional MOT at different speeds">
+      <span className="plot-controls plot-controls-top plot-controls-wrap">
+        <Slider label="Cooling detuning δ" value={det} min={-5} max={1} step={0.1} display={`${det.toFixed(1)} Γ  (${(det * MOT_GAMMA_MHZ).toFixed(0)} MHz)`} onChange={setDet} />
+        <Slider label="Field gradient" value={b} min={0} max={25} step={0.5} display={`${b.toFixed(1)} G/cm`} onChange={setB} />
+        <Slider label="Beam diameter d" value={d} min={4} max={24} step={1} display={`${d} mm`} onChange={setD} />
+        <span className="plot-buttons">
+          <button type="button" className="plot-button" aria-pressed={reversed} onClick={() => setReversed((r) => !r)}>
+            Reverse coil current
+          </button>
+        </span>
+      </span>
+      <svg viewBox="0 0 760 316" role="img" aria-label="Phase-space trajectories of atoms entering a one-dimensional MOT at different speeds">
         <defs>
           {arrowHead('mot-ah-sub', SUB)}
         </defs>
@@ -1331,47 +1188,22 @@ export function MotCaptureExplorer() {
           escaped ({counts.lost})
         </text>
 
-        <text x={X0} y={330} fill={TEXT} fontSize="14">
-          {verdict}
-        </text>
-        <text x={X0} y={350} fill={SUB} fontSize="12.5">
-          {vc > 0
-            ? `${(fractionBelow(vc) * 100).toFixed(3)}% of room-temperature vapor is this slow · loading rate ≈ ${loading.toFixed(2)}× the reference settings · full-force estimate √(2a·d) = ${vMaxEstimate.toFixed(0)} m/s`
-            : `full-force estimate √(2a·d) = ${vMaxEstimate.toFixed(0)} m/s, but only if the force points inward`}
-        </text>
       </svg>
 
-      <span className="plot-controls">
-        <Slider label="Cooling detuning δ" value={det} min={-5} max={1} step={0.1} display={`${det.toFixed(1)} Γ  (${(det * MOT_GAMMA_MHZ).toFixed(0)} MHz)`} onChange={setDet} />
-        <Slider label="Field gradient" value={b} min={0} max={25} step={0.5} display={`${b.toFixed(1)} G/cm`} onChange={setB} />
-        <Slider label="Intensity per beam s = I/Isat" value={s} min={0.2} max={6} step={0.1} display={s.toFixed(1)} onChange={setS} />
-        <Slider label="Beam diameter d" value={d} min={4} max={24} step={1} display={`${d} mm`} onChange={setD} />
-        <span className="plot-buttons">
-          <button type="button" className="plot-button" aria-pressed={reversed} onClick={() => setReversed((r) => !r)}>
-            Reverse coil current
-          </button>
-          <button
-            type="button"
-            className="plot-button"
-            onClick={() => {
-              setDet(MOT_REF.det)
-              setB(MOT_REF.b)
-              setS(MOT_REF.s)
-              setD(MOT_REF.d)
-              setReversed(false)
-            }}
-          >
-            Reset
-          </button>
+      <span className="plot-controls plot-controls-center">
+        <span className="plot-readout">
+          {verdict ?? (
+            <>
+              Atoms slower than <strong>{vc.toFixed(1)} m/s</strong> are trapped: {(fractionBelow(vc) * 100).toFixed(3)}% of the vapor, loading{' '}
+              <strong>{loading.toFixed(2)}×</strong> as fast as the starting settings.
+            </>
+          )}
         </span>
       </span>
 
+
       <span className="plot-caption">
-        Twelve atoms enter the beams from the left at 4–48 m/s. Each curve traces one atom's position and velocity. Atoms slow
-        enough to stop inside the beams spiral in to the field zero. Faster ones cross the beams and escape. Set the gradient to
-        zero and the atoms still stop, because molasses still damps them, but they stay wherever they stopped. The simulated
-        capture velocity comes out well below the full-force estimate, because an atom scatters at the maximum rate only while
-        it is close to resonance.
+        Twelve atoms enter from the left at 4–48 m/s: slow ones spiral into the field zero, fast ones escape.
       </span>
     </span>
   )
@@ -1384,9 +1216,9 @@ export function MotCaptureExplorer() {
 // Rubidium-85 D2, F=3 -> F'. Frequencies in MHz relative to F'=4; relative
 // strengths S_FF' from Steck. Doppler width for 293 K: sigma_v = sqrt(kT/m).
 const SAS_LINES = [
-  { f: 0, S: 9 / 14, label: "F'=4" },
-  { f: -120.86, S: 5 / 18, label: "F'=3" },
-  { f: -184.31, S: 5 / 63, label: "F'=2" },
+  { f: 0, S: 9 / 14, label: 'F′=4' },
+  { f: -120.86, S: 5 / 18, label: 'F′=3' },
+  { f: -184.31, S: 5 / 63, label: 'F′=2' },
 ]
 const SAS_LAMBDA = 0.780241 // m/s of velocity per MHz of Doppler shift (= wavelength in um)
 const SAS_SIGMA_V = 169 // m/s
@@ -1481,6 +1313,10 @@ export function SaturatedAbsorptionExplorer() {
 
   return (
     <span className="interactive-plot">
+      <span className="plot-controls plot-controls-top plot-controls-center plot-controls-axis" style={{ '--ax0': 60, '--ax1': 730 } as CSSProperties}>
+        <Slider label="Laser frequency" value={f} min={SAS_F_MIN} max={SAS_F_MAX} step={0.5} display={`${f.toFixed(1)} MHz`} onChange={setF} />
+        <Slider label="Pump intensity s = I/Isat" value={s} min={0} max={20} step={0.5} display={s.toFixed(1)} onChange={setS} />
+      </span>
       <svg viewBox="0 0 760 400" role="img" aria-label="Saturated absorption: ground-state atoms by velocity with the holes the pump burns, and the probe transmission spectrum">
         <defs>
           {arrowHead('sas-ah-sub', SUB)}
@@ -1531,9 +1367,6 @@ export function SaturatedAbsorptionExplorer() {
         <text x={TX1} y={60} fill={NUTMEG} fontSize="12" textAnchor="end">
           atoms the probe can absorb on
         </text>
-        <text x={TX1} y={76} fill={shared ? ORANGE : SUB} fontSize="12" textAnchor="end">
-          {shared ? 'probe is sampling a hole: less absorption' : 'probe and pump address different atoms'}
-        </text>
 
         {/* probe spectrum */}
         <text x={BX0} y={BTOP - 14} fill={TEXT} fontSize="14" fontWeight="600">
@@ -1558,26 +1391,21 @@ export function SaturatedAbsorptionExplorer() {
           </g>
         ))}
         <text x={BX1 + 4} y={BBASE - 4} fill={SUB} fontSize="12" textAnchor="end">
-          MHz from F=3 → F'=4
+          MHz from F=3 → F′=4
         </text>
         <text x={BX0} y={392} fill={SUB} fontSize="12">
-          - - pump blocked · — pump on{near ? ` · on the ${near.label === 'CO' ? 'crossover' : near.label} feature at ${near.f.toFixed(1)} MHz` : ''}
+          - - pump blocked · — pump on
         </text>
       </svg>
 
-      <span className="plot-controls">
-        <Slider label="Laser frequency" value={f} min={-400} max={220} step={0.5} display={`${f.toFixed(1)} MHz`} onChange={setF} />
-        <Slider label="Pump intensity s = I/Isat" value={s} min={0} max={20} step={0.5} display={s.toFixed(1)} onChange={setS} />
+      <span className="plot-controls plot-controls-center">
+        <span className="plot-readout">
+          {shared ? 'The probe meets a hole the pump burnt, so it is absorbed less' : 'The probe and pump address different atoms'}
+          {near ? `: the ${near.label === 'CO' ? 'crossover' : `${near.label} line`} at ${near.f.toFixed(1)} MHz.` : '.'}
+        </span>
       </span>
 
-      <span className="plot-caption">
-        The pump travels one way and the probe the other, so at a given laser frequency they are resonant with atoms of
-        opposite velocity. Scan the laser: the probe absorbs only where the pump has not already emptied the ground state.
-        At a true transition both beams address the zero-velocity atoms. Halfway between two transitions, one moving class is
-        resonant with the pump on one line and the probe on the other, which makes a crossover. Set the pump to zero, as a
-        misaligned return beam would, and only the Doppler dip is left. The model ignores optical pumping, which changes the
-        real relative heights.
-      </span>
+
     </span>
   )
 }
@@ -1663,6 +1491,31 @@ export function BeamWalkingExplorer() {
 
   return (
     <span className="interactive-plot">
+      <span className="plot-controls plot-controls-top plot-controls-center">
+        <Slider label="Far mirror M1 tilt" value={t1} min={-3} max={3} step={0.01} display={`${t1.toFixed(2)} mrad`} onChange={(v) => move(v, t2)} />
+        <Slider label="Near mirror M2 tilt" value={t2} min={-4} max={3} step={0.01} display={`${t2.toFixed(2)} mrad`} onChange={(v) => move(t1, v)} />
+        <span className="plot-buttons">
+          <button type="button" className="plot-button" aria-pressed={showMap} onClick={() => setShowMap((m) => !m)}>
+            {showMap ? 'Hide the map' : 'Reveal the map'}
+          </button>
+          <button
+            type="button"
+            className="plot-button"
+            onClick={() => {
+              const o1 = Math.round((Math.random() * 3 - 1.5) * 100) / 100
+              const o2 = Math.round((Math.random() * 3 - 2) * 100) / 100
+              const start = bwBeam(0, 0, o1, o2)
+              setOpt({ o1, o2 })
+              setT1(0)
+              setT2(0)
+              setTrail([[0, 0]])
+              setBest(bwCoupling(start.x, start.a))
+            }}
+          >
+            New alignment
+          </button>
+        </span>
+      </span>
       <svg viewBox="0 0 760 380" role="img" aria-label="Coupled power as a function of two steering-mirror tilts, with the beam's landing spot on the fiber core">
         <text x={MX0} y={20} fill={TEXT} fontSize="14" fontWeight="600">
           Coupled power over the two mirror tilts
@@ -1674,7 +1527,7 @@ export function BeamWalkingExplorer() {
           ))
         ) : (
           <text x={MX0 + MS / 2} y={MY0 + MS / 2} fill={SUB} fontSize="13" textAnchor="middle">
-            Hidden, as it is at the bench: you only see the power meter.
+            Hidden, as at the bench
           </text>
         )}
         <path
@@ -1724,51 +1577,18 @@ export function BeamWalkingExplorer() {
         <text x={FCX} y={FCY + 52} fill={NUTMEG} fontSize="12" textAnchor="middle">
           fiber mode (2.5 µm radius)
         </text>
-        <text x={FCX} y={FCY + 80} fill={SUB} fontSize="12.5" textAnchor="middle">
-          spot offset {spotUm.toFixed(2)} µm · entry angle {coneMrad.toFixed(0)} mrad
-        </text>
-        <text x={FCX} y={FCY + 98} fill={SUB} fontSize="12.5" textAnchor="middle">
-          (fiber accepts about ±{((BW_W / 4.5) * 1000).toFixed(0)} mrad)
-        </text>
-        <text x={FCX} y={FCY + 140} fill={TEXT} fontSize="12.5" textAnchor="middle">
-          spot position follows the beam angle;
-        </text>
-        <text x={FCX} y={FCY + 157} fill={TEXT} fontSize="12.5" textAnchor="middle">
-          entry angle follows its position at the lens
-        </text>
       </svg>
 
-      <span className="plot-controls">
-        <Slider label="Far mirror M1 tilt" value={t1} min={-3} max={3} step={0.01} display={`${t1.toFixed(2)} mrad`} onChange={(v) => move(v, t2)} />
-        <Slider label="Near mirror M2 tilt" value={t2} min={-4} max={3} step={0.01} display={`${t2.toFixed(2)} mrad`} onChange={(v) => move(t1, v)} />
-        <span className="plot-buttons">
-          <button type="button" className="plot-button" aria-pressed={showMap} onClick={() => setShowMap((m) => !m)}>
-            {showMap ? 'Hide the map' : 'Reveal the map'}
-          </button>
-          <button
-            type="button"
-            className="plot-button"
-            onClick={() => {
-              const o1 = Math.round((Math.random() * 3 - 1.5) * 100) / 100
-              const o2 = Math.round((Math.random() * 3 - 2) * 100) / 100
-              const start = bwBeam(0, 0, o1, o2)
-              setOpt({ o1, o2 })
-              setT1(0)
-              setT2(0)
-              setTrail([[0, 0]])
-              setBest(bwCoupling(start.x, start.a))
-            }}
-          >
-            New alignment
-          </button>
+      <span className="plot-controls plot-controls-center">
+        <span className="plot-readout">
+          The spot is <strong>{spotUm.toFixed(2)} µm</strong> off the core and enters at <strong>{coneMrad.toFixed(0)} mrad</strong>; the
+          fiber accepts about ±{((BW_W / 4.5) * 1000).toFixed(0)} mrad.
         </span>
       </span>
 
+
       <span className="plot-caption">
-        Try it blind first. Peak the power with the near mirror alone, then with the far mirror alone, and watch both stall
-        short of 100%. Then walk: nudge the far mirror, recover with the near mirror, and keep the change only if the new peak
-        is higher. Reveal the map to see why: the region of high coupling is a long, thin diagonal ridge, and each single-knob
-        move only crosses it. One axis is shown, with a 4.5 mm coupling lens and mirrors 300 mm and 100 mm from it.
+        One axis, with a 4.5 mm coupling lens and mirrors 300 mm and 100 mm from it.
       </span>
     </span>
   )
@@ -1813,7 +1633,8 @@ function lineFit(xs: number[], ys: number[]) {
 }
 
 export function TimeOfFlightExplorer() {
-  const [T, setT] = useState(150) // uK
+  // true temperature, uK: fixed, since the lesson is what the fit recovers, not the value itself
+  const T = 150
   const [s0, setS0] = useState(0.6) // mm
   const [tMax, setTMax] = useState(12) // ms
   const [late, setLate] = useState(0) // ms; atoms freed this long after the programmed release
@@ -1862,7 +1683,18 @@ export function TimeOfFlightExplorer() {
 
   return (
     <span className="interactive-plot">
-      <svg viewBox="0 0 760 380" role="img" aria-label="Simulated time-of-flight images of an expanding atom cloud and a linear fit of width squared against time squared">
+      <span className="plot-controls plot-controls-top plot-controls-wrap">
+        <Slider label="Initial cloud size σ₀" value={s0} min={0.2} max={1.5} step={0.05} display={`${s0.toFixed(2)} mm`} onChange={setS0} />
+        <Slider label="Longest release time" value={tMax} min={3} max={20} step={0.5} display={`${tMax.toFixed(1)} ms`} onChange={setTMax} />
+        <Slider label="Release happens late by" value={late} min={-1.5} max={1.5} step={0.05} display={`${late.toFixed(2)} ms`} onChange={setLate} />
+        <Slider label="Magnification calibration error" value={magErr} min={-10} max={10} step={0.5} display={`${magErr > 0 ? '+' : ''}${magErr.toFixed(1)}%`} onChange={setMagErr} />
+        <span className="plot-buttons">
+          <button type="button" className="plot-button" onClick={() => setSeed((n) => n + 1)}>
+            Retake the series
+          </button>
+        </span>
+      </span>
+      <svg viewBox="0 0 760 340" role="img" aria-label="Simulated time-of-flight images of an expanding atom cloud and a linear fit of width squared against time squared">
         <defs>
           {arrowHead('tof-ah-sub', SUB)}
           <radialGradient id="tof-cloud">
@@ -1935,36 +1767,19 @@ export function TimeOfFlightExplorer() {
           </g>
         ))}
 
-        <text x={PX0} y={352} fill={TEXT} fontSize="14">
-          fitted <tspan style={MATH}>T</tspan> = {Tfit.toFixed(0)} ± {dT.toFixed(0)} µK
-          <tspan fill={Math.abs(bias) > 2 * (dT / T) ? ORANGE : SUB}>
-            {'   '}({bias >= 0 ? '+' : '−'}
-            {Math.abs(bias * 100).toFixed(0)}% from the true {T} µK)
-          </tspan>
-        </text>
-        <text x={PX0} y={372} fill={fit.intercept < 0 ? ORANGE : SUB} fontSize="12.5">
-          intercept σ₀² = {fit.intercept.toFixed(3)} mm²{fit.intercept < 0 ? ' — negative: suspect a timing offset' : ` (true ${(s0 * s0).toFixed(3)})`}
-        </text>
       </svg>
 
-      <span className="plot-controls">
-        <Slider label="True temperature" value={T} min={20} max={400} step={5} display={`${T} µK`} onChange={setT} />
-        <Slider label="Initial cloud size σ₀" value={s0} min={0.2} max={1.5} step={0.05} display={`${s0.toFixed(2)} mm`} onChange={setS0} />
-        <Slider label="Longest release time" value={tMax} min={3} max={20} step={0.5} display={`${tMax.toFixed(1)} ms`} onChange={setTMax} />
-        <Slider label="Release happens late by" value={late} min={-1.5} max={1.5} step={0.05} display={`${late.toFixed(2)} ms`} onChange={setLate} />
-        <Slider label="Magnification calibration error" value={magErr} min={-10} max={10} step={0.5} display={`${magErr > 0 ? '+' : ''}${magErr.toFixed(1)}%`} onChange={setMagErr} />
-        <span className="plot-buttons">
-          <button type="button" className="plot-button" onClick={() => setSeed((n) => n + 1)}>
-            Retake the series
-          </button>
+      <span className="plot-controls plot-controls-center">
+        <span className="plot-readout">
+          The fit gives <strong>{Tfit.toFixed(0)} ± {dT.toFixed(0)} µK</strong>, {bias >= 0 ? '+' : '−'}
+          {Math.abs(bias * 100).toFixed(0)}% from the true {T} µK
+          {fit.intercept < 0 ? '; the negative intercept points to a timing offset.' : '.'}
         </span>
       </span>
 
+
       <span className="plot-caption">
-        Eight release times, each width with 3% scatter. With no systematics the fit recovers the true temperature within
-        its error bar. A late release shrinks every true expansion time, so the slope and the intercept both drop, and for a small cloud the intercept goes negative.
-        A magnification error scales every width, which the fit cannot detect: the residuals stay flat and the temperature is
-        off by twice the error. Shorten the longest release time to see the error bar grow as the lever arm shrinks.
+        True temperature 150 µK; eight release times, each width with 3% scatter.
       </span>
     </span>
   )
@@ -2006,7 +1821,12 @@ export function SaturationCalculator() {
 
   return (
     <span className="interactive-plot">
-      <svg viewBox="0 0 760 370" role="img" aria-label="Intensity profile across a Gaussian MOT beam, in units of the saturation intensity">
+      <span className="plot-controls plot-controls-top plot-controls-wrap">
+        <Slider label="Power per beam P" value={P} min={0.5} max={30} step={0.5} display={`${P.toFixed(1)} mW`} onChange={setP} />
+        <Slider label="1/e² radius w" value={w} min={1} max={15} step={0.25} display={`${w.toFixed(2)} mm`} onChange={setW} />
+        <Slider label="Cooling detuning δ" value={det} min={-4} max={0} step={0.1} display={`${det.toFixed(1)} Γ`} onChange={setDet} />
+      </span>
+      <svg viewBox="0 0 760 344" role="img" aria-label="Intensity profile across a Gaussian MOT beam, in units of the saturation intensity">
         <defs>
           {arrowHead('sat-ah-sub', SUB)}
         </defs>
@@ -2056,27 +1876,16 @@ export function SaturationCalculator() {
           s
         </text>
 
-        <text x={X0} y={352} fill={TEXT} fontSize="13.5">
-          peak <tspan style={MATH}>I</tspan>
-          <tspan fontSize="9" dy="3">0</tspan>
-          <tspan dy="-3"> = {I0.toFixed(1)} mW/cm² · peak </tspan>
-          <tspan style={MATH}>s</tspan> = {s0.toFixed(2)} · scattering at the center: {(rate * 100).toFixed(1)}% of the maximum
-          {rCore > 0 ? ` · s > 1 across ${(2 * rCore).toFixed(1)} mm` : ' · s < 1 everywhere'}
-        </text>
       </svg>
 
-      <span className="plot-controls">
-        <Slider label="Power per beam P" value={P} min={0.5} max={30} step={0.5} display={`${P.toFixed(1)} mW`} onChange={setP} />
-        <Slider label="1/e² radius w" value={w} min={1} max={15} step={0.25} display={`${w.toFixed(2)} mm`} onChange={setW} />
-        <Slider label="Cooling detuning δ" value={det} min={-4} max={0} step={0.1} display={`${det.toFixed(1)} Γ`} onChange={setDet} />
+      <span className="plot-controls plot-controls-center">
+        <span className="plot-readout">
+          Peak intensity <strong>{I0.toFixed(1)} mW/cm²</strong>, so <i>s</i> = <strong>{s0.toFixed(2)}</strong>; the center scatters at{' '}
+          {(rate * 100).toFixed(1)}% of the maximum{rCore > 0 ? `, and s > 1 across ${(2 * rCore).toFixed(1)} mm.` : ', and s < 1 everywhere.'}
+        </span>
       </span>
 
-      <span className="plot-caption">
-        Peak intensity is 2P/πw², so halving the radius quadruples the saturation parameter. Near resonance the scattering
-        rate saturates: going from s = 2 to s = 8 raises it by only a third. Large beams at moderate s usually trap
-        more atoms than small, intense ones, because the capture volume grows with the beam. Isat = 1.67 mW/cm² is the
-        Rb-85 cycling-transition value.
-      </span>
+
     </span>
   )
 }
@@ -2143,7 +1952,20 @@ export function PolarityMatchExplorer() {
 
   return (
     <span className="interactive-plot">
-      <svg viewBox="0 0 760 360" role="img" aria-label="Excited-state Zeeman sublevels versus position in a quadrupole field, and the resulting force for the chosen coil polarity and beam handedness">
+      <span className="plot-controls plot-controls-top plot-controls-center">
+        <span className="plot-buttons">
+          <button type="button" className="plot-button" style={{ '--swatch': TEXT } as CSSProperties} aria-pressed={coil < 0} onClick={() => setCoil((c) => -c)}>
+            Reverse coil current
+          </button>
+          <button type="button" className="plot-button" style={{ '--swatch': NUTMEG } as CSSProperties} aria-pressed={hL < 0} onClick={() => setHL((h) => -h)}>
+            Flip handedness of beam →
+          </button>
+          <button type="button" className="plot-button" style={{ '--swatch': ORANGE } as CSSProperties} aria-pressed={hR < 0} onClick={() => setHR((h) => -h)}>
+            Flip handedness of beam ←
+          </button>
+        </span>
+      </span>
+      <svg viewBox="0 0 760 344" role="img" aria-label="Excited-state Zeeman sublevels versus position in a quadrupole field, and the resulting force for the chosen coil polarity and beam handedness">
         <defs>
           {arrowHead('pm-ah-sub', SUB)}
           {arrowHead('pm-ah-nutmeg', NUTMEG)}
@@ -2201,30 +2023,17 @@ export function PolarityMatchExplorer() {
           F
         </text>
         <path d={fPath} fill="none" stroke={color} strokeWidth="3" />
-        <text x={RX0} y={334} fill={color} fontSize="13.5">
-          {verdict}
-        </text>
       </svg>
 
-      <span className="plot-controls">
-        <span className="plot-buttons">
-          <button type="button" className="plot-button" aria-pressed={coil < 0} onClick={() => setCoil((c) => -c)}>
-            Reverse coil current
-          </button>
-          <button type="button" className="plot-button" aria-pressed={hL < 0} onClick={() => setHL((h) => -h)}>
-            Flip handedness of beam →
-          </button>
-          <button type="button" className="plot-button" aria-pressed={hR < 0} onClick={() => setHR((h) => -h)}>
-            Flip handedness of beam ←
-          </button>
+      <span className="plot-controls plot-controls-center">
+        <span className="plot-readout" style={{ color }}>
+          {verdict}
         </span>
       </span>
 
+
       <span className="plot-caption">
-        Handedness is defined relative to each beam's own direction, but the selection rule is set by the field axis. Two
-        counter-propagating beams with the same handedness therefore drive opposite transitions, σ⁺ and σ⁻. That is what a
-        MOT needs. Reverse the coils and the trap pushes atoms out until both beams are flipped too. Flip only one beam and
-        both drive the same transition, so the restoring force disappears. Simplified to a J = 0 → J = 1 atom on one axis.
+        Simplified to a J = 0 → J = 1 atom on one axis.
       </span>
     </span>
   )
@@ -2320,7 +2129,11 @@ export function DbrModeExplorer() {
   const near = Math.abs(toRb) < 0.5
   return (
     <span className="interactive-plot">
-      <svg viewBox="0 0 760 370" role="img" aria-label="Cavity modes and the Bragg reflection band of a DBR laser, and the lasing frequency versus current with mode hops">
+      <span className="plot-controls plot-controls-top plot-controls-center">
+        <Slider label="Temperature" value={T} min={20} max={30} step={0.05} display={`${T.toFixed(2)} °C`} onChange={setT} />
+        <Slider label="Current" value={I} min={I_MIN} max={I_MAX} step={0.1} display={`${I.toFixed(1)} mA`} onChange={setI} />
+      </span>
+      <svg viewBox="0 0 760 332" role="img" aria-label="Cavity modes and the Bragg reflection band of a DBR laser, and the lasing frequency versus current with mode hops">
         <defs>
           {arrowHead('dbr-ah-sub', SUB)}
         </defs>
@@ -2390,25 +2203,25 @@ export function DbrModeExplorer() {
           current (mA)
         </text>
 
-        <text x={SX0} y={352} fill={near ? ORANGE : TEXT} fontSize="13.5">
-          {near
-            ? `On the Rb-85 D2 line (${(toRb * 1000).toFixed(0)} MHz away): close enough for the spectroscopy scan in Module 2.`
-            : `Laser is ${Math.abs(toRb).toFixed(1)} GHz ${toRb > 0 ? 'above' : 'below'} the Rb-85 D2 line.`}
-        </text>
       </svg>
 
-      <span className="plot-controls">
-        <Slider label="Temperature" value={T} min={20} max={30} step={0.05} display={`${T.toFixed(2)} °C`} onChange={setT} />
-        <Slider label="Current" value={I} min={I_MIN} max={I_MAX} step={0.1} display={`${I.toFixed(1)} mA`} onChange={setI} />
+      <span className="plot-controls plot-controls-center">
+        <span className="plot-readout">
+          {near ? (
+            <>
+              <strong>{Math.abs(toRb * 1000).toFixed(0)} MHz</strong> from the rubidium-85 D2 line: close enough for the Module 2 scan.
+            </>
+          ) : (
+            <>
+              The laser is <strong>{Math.abs(toRb).toFixed(1)} GHz</strong> {toRb > 0 ? 'above' : 'below'} the rubidium-85 D2 line.
+            </>
+          )}
+        </span>
       </span>
 
+
       <span className="plot-caption">
-        Current and temperature drag the cavity modes faster than they drag the grating's reflection peak, so the modes
-        slide through the Bragg band. The laser runs on the mode nearest the peak. When a neighbor gets closer, the laser
-        hops by one mode spacing, which shows up as a jump in the tuning curve. Try to land on the rubidium line away from a
-        hop. The gain curve is left out: it is terahertz-wide and barely changes across this window. The coefficients are
-        typical of a 780 nm DBR diode, not taken from the reference laser's datasheet, and real lasers also show hysteresis
-        at the hops.
+        Typical DBR tuning coefficients, not the OpenQuantum laser's own.
       </span>
     </span>
   )
@@ -2505,7 +2318,11 @@ export function VacuumPressureExplorer() {
 
   return (
     <span className="interactive-plot">
-      <svg viewBox="0 0 760 340" role="img" aria-label="Pressure from atmosphere to ultrahigh vacuum, with the number density, mean free path, and estimated MOT lifetime at the chosen pressure">
+      <span className="plot-controls plot-controls-top plot-controls-center plot-controls-axis" style={{ '--ax0': 40, '--ax1': 720 } as CSSProperties}>
+        {/* measured from atmosphere so the thumb moves the same way as the pressure axis, which runs high to low */}
+        <Slider label="Pressure" value={2.88 - logP} min={0} max={14.88} step={0.04} display={`${sci(P)} Torr`} onChange={(v) => setLogP(2.88 - v)} />
+      </span>
+      <svg viewBox="0 0 760 300" role="img" aria-label="Pressure from atmosphere to ultrahigh vacuum, with the number density, mean free path, and estimated MOT lifetime at the chosen pressure">
         <text x={AX0} y={22} fill={TEXT} fontSize="14" fontWeight="600">
           Pressure (Torr)
         </text>
@@ -2551,21 +2368,17 @@ export function VacuumPressureExplorer() {
           )
         })}
 
-        <text x={AX0} y={326} fill={TEXT} fontSize="13.5">
-          {flow} · {tau > 1 ? 'a MOT can load and hold atoms' : 'background collisions empty the trap faster than it can load'}
-        </text>
       </svg>
 
-      <span className="plot-controls">
-        <Slider label="Pressure" value={logP} min={-12} max={2.88} step={0.05} display={`${sci(P)} Torr`} onChange={setLogP} />
+      <span className="plot-controls plot-controls-center">
+        <span className="plot-readout">
+          {flow[0].toUpperCase() + flow.slice(1)}: {tau > 1 ? 'a MOT can load and hold atoms.' : 'background collisions empty the trap faster than it can load.'}
+        </span>
       </span>
 
+
       <span className="plot-caption">
-        Every quantity here is proportional or inversely proportional to pressure, so each decade on the gauge is a decade
-        of lifetime. The lifetime uses 1/τ = nσv with an effective cross section of 3 × 10⁻¹⁴ cm², which gives
-        τ ≈ 2 × 10⁻⁸ Torr·s / P. Treat it as an order-of-magnitude guide: the real value depends on the gas species and the
-        trap depth. Molecular flow begins once the mean free path exceeds the chamber size, which is where pumps stop
-        pushing gas and can only wait for molecules to wander in.
+        Lifetime from 1/τ = nσv with σ = 3 × 10⁻¹⁴ cm².
       </span>
     </span>
   )
@@ -2604,8 +2417,6 @@ export function SidebandLockExplorer() {
   const carrier = SB_REPUMP - vco
   const detG = carrier / SB_GAMMA
   const p0 = besselJ(0, beta) ** 2
-  const p1 = besselJ(1, beta) ** 2
-  const p2 = besselJ(2, beta) ** 2
 
   // ---- top: the whole optical spectrum
   const X0 = 40
@@ -2637,16 +2448,20 @@ export function SidebandLockExplorer() {
 
   const verdict =
     detG > 0
-      ? 'Blue of the cooling line: this heats, no MOT.'
+      ? 'blue, which heats, so no MOT.'
       : detG > -0.5
-        ? 'Barely red: weak damping.'
+        ? 'barely red, so damping is weak.'
         : detG >= -4
-          ? 'Red-detuned in the useful MOT range.'
-          : 'Far red: capture weakens.'
+          ? 'red-detuned in the useful MOT range.'
+          : 'far red, so capture weakens.'
 
   return (
     <span className="interactive-plot">
-      <svg viewBox="0 0 760 380" role="img" aria-label="Optical spectrum of a phase-modulated laser with its first sideband locked to the repump transition, and a zoom showing the carrier's detuning from the cooling transition">
+      <span className="plot-controls plot-controls-top plot-controls-center">
+        <Slider label="VCO frequency Ω₀/2π" value={vco} min={2880} max={2960} step={0.5} display={`${(vco / 1000).toFixed(4)} GHz`} onChange={setVco} />
+        <Slider label="Modulation index β" value={beta} min={0} max={2.4} step={0.02} display={beta.toFixed(2)} onChange={setBeta} />
+      </span>
+      <svg viewBox="0 0 760 344" role="img" aria-label="Optical spectrum of a phase-modulated laser with its first sideband locked to the repump transition, and a zoom showing the carrier's detuning from the cooling transition">
         <defs>
           {arrowHead('sb-ah-sub', SUB)}
         </defs>
@@ -2666,7 +2481,7 @@ export function SidebandLockExplorer() {
             <g key={c.n}>
               <line x1={FX(c.f)} y1={BASE} x2={FX(c.f)} y2={BASE - H * c.p} stroke={c.n === 0 ? ORANGE : c.n === 1 ? NUTMEG : SUB} strokeWidth="5" />
               <text x={FX(c.f) + (c.n === 0 ? -8 : 8)} y={BASE - H * c.p - 6} fill={c.n === 0 ? ORANGE : c.n === 1 ? NUTMEG : SUB} fontSize="11" textAnchor={c.n === 0 ? 'end' : 'start'}>
-                {c.n === 0 ? 'carrier' : `n = ${c.n > 0 ? '+' : '−'}${Math.abs(c.n)}`}
+                {c.n === 0 ? `carrier ${(p0 * 100).toFixed(0)}%` : `n = ${c.n > 0 ? '+' : '−'}${Math.abs(c.n)} · ${(c.p * 100).toFixed(Math.abs(c.n) === 1 ? 0 : 1)}%`}
               </text>
             </g>
           ) : null,
@@ -2696,27 +2511,17 @@ export function SidebandLockExplorer() {
             </text>
           </g>
         ))}
-        <text x={X1} y={238} fill={ORANGE} fontSize="13" textAnchor="end">
-          carrier detuning {carrier.toFixed(1)} MHz = {detG.toFixed(2)} Γ
-        </text>
-        <text x={X1} y={256} fill={SUB} fontSize="12.5" textAnchor="end">
-          {verdict}
-        </text>
-        <text x={X0} y={368} fill={SUB} fontSize="12.5">
-          power in the carrier {(p0 * 100).toFixed(0)}% · in each first sideband {(p1 * 100).toFixed(0)}% · in each second sideband {(p2 * 100).toFixed(1)}%
-        </text>
       </svg>
 
-      <span className="plot-controls">
-        <Slider label="VCO frequency Ω₀/2π" value={vco} min={2880} max={2960} step={0.5} display={`${(vco / 1000).toFixed(4)} GHz`} onChange={setVco} />
-        <Slider label="Modulation index β" value={beta} min={0} max={2.4} step={0.02} display={beta.toFixed(2)} onChange={setBeta} />
+      <span className="plot-controls plot-controls-center">
+        <span className="plot-readout">
+          The carrier is <strong>{carrier.toFixed(1)} MHz ({detG.toFixed(2)} Γ)</strong> from the cooling line: {verdict}
+        </span>
       </span>
 
+
       <span className="plot-caption">
-        The lock holds the n = +1 sideband on the repump line, so the carrier always sits one VCO frequency below it. Turning
-        the VCO up moves the carrier further red of the cooling line, without unlocking. Zero detuning needs a VCO at the
-        repump–cooling spacing, 2.9149 GHz; 2.927 GHz gives about −12 MHz, or −2Γ. The modulation index sets how the power
-        is shared: more sideband for repumping means less carrier for cooling, and near β = 2.4 the carrier vanishes.
+        Zero detuning needs a VCO at 2.9149 GHz.
       </span>
     </span>
   )

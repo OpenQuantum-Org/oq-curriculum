@@ -1,108 +1,91 @@
 # 2 - Absorption Spectroscopy
 
-This module makes quantization visible. Module 0 introduced rubidium's energy levels as a set of quantum numbers on a diagram; here they become a measurable signal. Sweeping a laser across the D2 line and watching the transmitted light shows the atoms absorbing only at specific frequencies — direct evidence that the level structure is discrete rather than continuous.
-
-Students first observe broad absorption from a vapor cell, then build [saturated absorption spectroscopy](https://en.wikipedia.org/wiki/Saturated_absorption_spectroscopy) to reveal the Doppler-free features hidden inside the thermal envelope. The technique belongs to the Doppler-free laser spectroscopy work recognized by the [1981 Nobel Prize in Physics](https://www.nobelprize.org/prizes/physics/1981/summary/), awarded to Nicolaas Bloembergen and Arthur Schawlow: it lets a room-temperature vapor cell behave like a precise atomic frequency reference.
+Sweep a laser across rubidium's D2 line and watch the light that gets through a vapor cell: the atoms absorb only at specific frequencies, the energy levels of [Module 0](../0-introduction-to-atomic-physics.md) made visible. This module first observes that broad absorption, then builds [saturated absorption spectroscopy](https://en.wikipedia.org/wiki/Saturated_absorption_spectroscopy) to reveal the narrow features hidden inside it. The technique, part of the work recognized by the [1981 Nobel Prize in Physics](https://www.nobelprize.org/prizes/physics/1981/summary/) (Bloembergen and Schawlow), turns a room-temperature vapor cell into a precise frequency reference.
 
 ## Background
 
-A sealed glass cell containing rubidium metal is not empty. Even at room temperature some of the metal evaporates until the gas reaches its **vapor pressure** — for rubidium near 25 °C, of order $$10^{-7}$$ Torr, corresponding to roughly $$10^{10}$$ atoms per cm³. That is a thin gas by everyday standards, but over a few centimetres of path length it is more than enough to absorb a measurable fraction of a resonant laser beam.
+A sealed glass cell of rubidium metal is not empty. At 25 °C some of the metal evaporates to a **vapor pressure** of about $$10^{-7}$$ Torr, roughly $$10^{10}$$ atoms per cm³: thin, but over a few centimeters enough to absorb a measurable fraction of a resonant beam.
 
-Those atoms are in constant random thermal motion. They travel in every direction, with a spread of speeds described by the Maxwell–Boltzmann distribution — hundreds of metres per second on average at room temperature. There is no preferred direction and no single speed.
-
-This matters because **an atom does not care about the frequency of the light in the lab frame — only the frequency it sees in its own frame**, which depends on its velocity relative to the beam. An atom moving *toward* the oncoming light runs into the wavefronts more often and sees a higher frequency: an upward, or blue, Doppler shift. An atom moving *away* sees a lower frequency, a red shift. An atom with no velocity component along the beam sees the laser frequency unshifted.
-
-For an atom with velocity component $$v_z$$ along the laser axis, the resonance condition shifts by approximately
-
-$$
-\Delta \omega \approx -k v_z
-$$
-
-where $$k = 2\pi/\lambda$$. Every atom in the cell therefore experiences a slightly different laser frequency, set by its own velocity. Essentially all of the behaviour in this module follows from that single fact.
+The atoms move in every direction, at hundreds of meters per second. Each one sees the laser Doppler-shifted by its own velocity component along the beam, $$\Delta\omega \approx -k v_z$$ (see [Module 0](../0-introduction-to-atomic-physics.md)). Almost everything in this module follows from that.
 
 ## Setup
 
-The measurement itself is simple. The laser frequency is swept — in this platform by ramping the diode current, using the current-tuning behaviour characterised in Module 1 — while a photodetector watches the light that makes it through the cell. Whenever the light is absorbed by the atoms, less of it reaches the detector, so the detector voltage dips. Sweeping the frequency and recording the detector output traces out the absorption spectrum.
+The laser frequency is swept by ramping the diode current (Module 1) while a photodetector watches the light that makes it through the cell. Where the atoms absorb, the detector voltage dips, so the recorded sweep traces out the absorption spectrum.
 
 <figure class="animation-figure">
-<img src="/docs-assets/images/absorption-spectroscopy-basic.svg" alt="Basic absorption spectroscopy beam path: laser through an optical isolator, through a rubidium vapour cell, onto a photodetector" style="width:100%;display:block;border:1px solid var(--docs-line);border-radius:8px;background:#181818;"/>
-<figcaption>The minimum absorption measurement: sweep the laser, pass it through the vapour cell, and watch the transmitted intensity on a photodetector.</figcaption>
+<img src="/docs-assets/images/absorption-spectroscopy-basic.svg" alt="Basic absorption spectroscopy beam path: laser through an optical isolator, through a rubidium vapor cell, onto a photodetector" style="width:100%;display:block;border:1px solid var(--docs-line);border-radius:8px;background:#181818;"/>
+<figcaption>The minimum absorption measurement.</figcaption>
 </figure>
 
-A few practical notes on the pieces:
-
-* **The vapour cell** contains natural rubidium, which is a mixture of two isotopes — about 72% rubidium-85 and 28% rubidium-87. Both absorb near 780 nm, so a full sweep shows features from *both* isotopes interleaved. Knowing which group belongs to which isotope is part of reading the trace.
-* **The optical isolator** prevents light reflected from downstream optics from travelling back into the laser, where it would destabilise the diode. Its role is covered in more detail in the Lab page.
-* **The photodetector** converts transmitted optical power to a voltage. Absorption shows up as a decrease.
-* **Linien, running on the RedPitaya FPGA**, generates the frequency sweep and records the detector signal against it — the same software and hardware that will close the frequency lock in Module 3.
+* **The vapor cell** holds natural rubidium, 72% rubidium-85 and 28% rubidium-87. Both absorb near 780 nm, so a full sweep shows both isotopes' features interleaved.
+* **The optical isolator** keeps reflections from traveling back into the laser, where they would destabilize the diode.
+* **The photodetector** converts transmitted power to a voltage.
+* **Linien, on the Red Pitaya FPGA**, generates the sweep and records the detector against it. The same hardware closes the frequency lock in Module 3.
 
 ## Ordinary Absorption
 
-When a laser passes through a vapor cell, atoms absorb light near resonance. The transmitted intensity is lower when the laser frequency matches an allowed transition. A simple model is the Beer-Lambert law:
+Near an allowed transition the atoms absorb, and the transmitted intensity drops. A simple model is the Beer–Lambert law:
 
 $$
 I = I_0 e^{-\alpha L}
 $$
 
-where $$I_0$$ is incident intensity, $$I$$ is transmitted intensity, $$\alpha$$ is the absorption coefficient, and $$L$$ is the path length through the vapor. In practice, $$\alpha$$ depends strongly on laser frequency.
+where $$I_0$$ is the incident intensity, $$I$$ the transmitted intensity, $$\alpha$$ the absorption coefficient, and $$L$$ the path length. $$\alpha$$ depends strongly on laser frequency.
 
-<docs-figure name="beer-lambert" caption="Laser through vapor cell with transmitted intensity dipping as the scan crosses resonance."></docs-figure>
+<docs-figure name="beer-lambert" caption="Transmitted intensity dips as the scan crosses resonance."></docs-figure>
 
 ## Doppler Broadening
 
-Now combine the two facts above: every atom sees a different frequency, and the detector sums the absorption of all of them at once.
+Every atom sees a different frequency, and the detector sums them all. Set the laser slightly *off* resonance: some velocity class is Doppler-shifted into resonance and absorbs. Move further off and a faster class takes over. The atoms take turns absorbing as the sweep proceeds.
 
-Sweep the laser across a transition and set it to a frequency that is *off* resonance in the lab frame. Naively nothing should absorb. But somewhere in the thermal distribution there is a velocity class whose motion Doppler-shifts that laser frequency into resonance in its own frame — and those atoms absorb. Move the laser a little further off resonance and a different, faster velocity class comes into resonance instead. Atoms take turns absorbing as the sweep proceeds.
+So the absorption dip is **broad**. Its width reflects the spread of thermal velocities, not the sharpness of the transition. This Doppler broadening is about 500 MHz for rubidium at room temperature.
 
-The result is that the absorption dip is **broad**: its width reflects the spread of thermal velocities in the cell, not anything about how sharp the atomic transition actually is. This is Doppler broadening, and for rubidium at room temperature it is about 500 MHz wide.
+<docs-figure name="line-broadening" caption="A narrow natural line broadened into a thermal Doppler envelope."></docs-figure>
 
-<docs-figure name="line-broadening" caption="Narrow natural line broadening into a thermal Doppler envelope with velocity classes labeled."></docs-figure>
-
-That 500 MHz should be compared with two other numbers. The natural linewidth of the rubidium D2 transition — the width the atom would show if it were standing still — is only about 6 MHz. And the excited-state hyperfine manifolds ($$F' = 1$$ through $$F' = 4$$, from the Module 0 level diagram) are separated by roughly 30 to 120 MHz.
-
-Both are far smaller than the Doppler width. **The entire excited-state hyperfine structure is buried inside a single broad absorption dip.** Ordinary absorption in a room-temperature vapour simply cannot resolve the transitions this course needs to lock to; the structure is still there in the atom, but thermal motion smears the measurement over it. The Doppler envelope is useful for finding roughly where the line is, and useless as a precision frequency reference.
+Compare that with the 6 MHz natural linewidth and the 30 to 120 MHz spacings between the excited hyperfine levels $$F' = 1$$ to $$4$$. **The entire excited-state hyperfine structure is buried inside one broad dip.** The Doppler envelope shows roughly where the line is, but it is useless as a precision frequency reference.
 
 ## Saturated Absorption
 
-The trick that recovers the hidden structure is to send a second, counter-propagating beam through the same atoms — in this platform, by retro-reflecting the beam back through the cell with a mirror.
+The trick is a second, counter-propagating beam through the same atoms. In OpenQuantum, a mirror retro-reflects the beam back through the cell.
 
-The two beams travel in opposite directions, so they Doppler-shift in opposite senses. An atom moving toward one beam is moving away from the other. **At almost every laser frequency the two beams therefore talk to two entirely different velocity classes**, and neither knows the other exists.
+The two beams Doppler-shift in opposite senses: an atom moving toward one is moving away from the other. **At almost every laser frequency, the two beams address different velocity classes.**
 
-The exception is at the true transition frequency. There, the atoms in resonance are the ones with *zero* velocity along the beam axis — and an atom with zero velocity is equally resonant with both beams at once. Now the two beams compete for the same atoms, and something measurable happens: the strong beam **saturates** that velocity class, driving so many of those atoms into the excited state that there are few ground-state atoms left to absorb. A saturated atom cannot absorb any more light. The counter-propagating beam consequently passes through with noticeably *less* absorption than it would otherwise suffer.
+The exception is the true transition frequency. There, the resonant atoms are the ones with *zero* velocity along the beam, and they are resonant with both beams at once. The strong beam (the pump) **saturates** them, leaving few ground-state atoms, so the weak beam (the probe) is absorbed *less*.
 
-On the detector this appears as a narrow spike of increased transmission sitting on top of the broad Doppler dip — and, crucially, it sits at the **true transition frequency**, because that is the only place the zero-velocity class is addressed by both beams. These narrow Doppler-free peaks are the actual atomic transitions, resolved at last, and they are what Module 3 locks the laser to.
+On the detector this is a narrow spike of extra transmission on top of the broad Doppler dip, sitting exactly at the **true transition frequency**. These Doppler-free peaks (with the crossovers below) are what Module 3 locks the laser to.
 
-This is also why beam overlap matters so much. If the two passes do not overlap inside the vapour cell, they never address the same atoms, the saturation effect never happens, and the narrow peaks vanish — leaving only the broad Doppler background.
+If the two passes do not overlap inside the cell, they never address the same atoms and the narrow peaks vanish, leaving only the Doppler background.
+
+In the figure, the laser frequency is measured from the F=3 &#8594; F'=4 transition, and the pump intensity is $$s = I/I_\text{sat}$$, its intensity relative to the saturation intensity, where it starts to empty the ground state. CO marks a crossover, explained below.
 
 <saturated-absorption-explorer></saturated-absorption-explorer>
 
-The probe should generally be weaker than the pump. If the probe itself strongly saturates the transition, it can distort the interpretation and reduce contrast. The pump should be strong enough to change the population of the addressed atoms, but excessive pump power can power-broaden features and add optical pumping complications.
+The probe should be weaker than the pump: a probe that saturates the transition itself broadens the features and lowers contrast. The pump must be strong enough to change the population, but too much power-broadens the features.
 
-In rubidium, optical pumping among hyperfine and Zeeman sublevels can change the line strengths. This is one reason saturated absorption spectra are rich: they contain true hyperfine peaks, cross-over resonances, and relative amplitudes that depend on intensity, polarization, beam overlap, and magnetic fields.
+Optical pumping among hyperfine and Zeeman sublevels also changes the line strengths, so relative peak heights depend on intensity, polarization, beam overlap, and magnetic field.
 
 ## Double-Pass Geometry
 
-Many saturated absorption setups use a double-pass or retro-reflected geometry. A beam passes through the vapor cell, reflects from a mirror, and passes back through the cell in the opposite direction. With suitable pickoff or detection geometry, one direction acts as the pump and the other as the probe.
+OpenQuantum uses a double-pass geometry: the beam crosses the cell, reflects from a mirror, and crosses back. One direction acts as the pump, the other as the probe.
 
-The double-pass geometry is compact and naturally creates counter-propagating beams, but it is alignment-sensitive. The return beam must overlap the forward beam through the cell. Small angular errors can move the beams apart over the cell length and erase the Doppler-free signal.
+It is compact but alignment-sensitive. A small angular error separates the two passes along the cell and erases the Doppler-free signal.
 
-A useful alignment test is to place two irises separated by a long distance and make the retro-reflected beam return through both. Overlap at only one iris is not enough; the forward and return beams must be collinear. In practice, students should also check that the return beam does not feed directly back into the laser unless an isolator or optical layout is designed for it.
+To check alignment, make the return beam pass back through two irises spaced far apart; overlap at one iris is not enough. Also check that the return beam is not feeding back into the laser.
 
 ## Cross-Over Resonances
 
-Rubidium has multiple hyperfine transitions close enough that saturated absorption also produces cross-over resonances. A cross-over occurs when atoms moving at a particular velocity see the pump resonant with one transition and the probe resonant with another. These features appear between true transitions. They are not mistakes; they are expected parts of alkali saturated absorption spectra. In the explorer above, set the laser to −60.4 MHz: the probe on F'=3 and the pump on F'=4 address the same moving atoms, and the crossover between them is one of the largest features in the spectrum.
-
+When two transitions share a ground level and lie within the Doppler width, saturated absorption also shows a **crossover** halfway between them. Atoms at one particular velocity see the pump resonant with one transition and the probe with the other. Crossovers are expected, not mistakes. In the explorer above, set the laser to −60.4 MHz: the probe on F'=3 and the pump on F'=4 address the same moving atoms, and their crossover is one of the largest features in the spectrum.
 
 ## Reading A Saturated Absorption Trace
 
-A useful trace has several layers:
+A trace has several layers:
 
-* a broad Doppler envelope, which says the laser is crossing a thermally broadened absorption band;
-* narrow peaks or dips, which appear when pump and probe address the same velocity class;
-* cross-over resonances between real hyperfine transitions;
-* possible sloped backgrounds from scan nonlinearity, power drift, etalons, or detector offsets.
+* the broad Doppler envelope;
+* narrow peaks where pump and probe address the same atoms;
+* crossovers between true transitions;
+* sloped backgrounds from scan nonlinearity, power drift, etalons, or detector offsets.
 
-Students should not expect the trace to look exactly like a textbook plot on the first attempt. The first goal is to distinguish physical atomic structure from electronics saturation, scan artifacts, or beam-overlap failure.
+The first trace will not look like a textbook plot. The first goal is to tell atomic structure apart from detector saturation, scan artifacts, and poor beam overlap.
 
 ## Review Questions
 
@@ -114,6 +97,6 @@ Students should not expect the trace to look exactly like a textbook plot on the
 
 ## The Lab
 
-The endpoint is a stable saturated absorption signal on a scope or data-acquisition trace. Students should be able to identify the broad Doppler envelope, narrow Doppler-free features, photodetector saturation, poor beam overlap, and the effect of changing pump power.
+The endpoint is a stable saturated absorption trace in which you can identify the Doppler envelope, the Doppler-free features, photodetector saturation, poor beam overlap, and the effect of pump power.
 
 **[Open the Lab &#8594;](lab.md)**

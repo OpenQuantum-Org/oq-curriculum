@@ -6,15 +6,15 @@ Energize the quadrupole coils, release rubidium vapor into the chamber, and sear
 
 ## Safety Check
 
-* Confirm all MOT beams and retro-reflections are blocked outside the intended paths.
-* Do not look through the chamber along a beam axis.
-* Confirm coil current limits and cooling requirements before energizing the anti-Helmholtz coils.
-* Treat the dispenser supply as capable of damaging the vacuum system: monitor ion-pump pressure continuously while it is on.
+* Block all MOT beams and retro-reflections outside their intended paths.
+* Never look through the chamber along a beam axis.
+* Confirm the coil current limits and cooling before energizing the coils.
+* The dispenser can damage the vacuum: watch the ion-pump pressure the whole time it is on.
 
 ## Apparatus
 
-* Prepared MOT optical system from Module 6 — beams shaped, balanced, and circularly polarized
-* Locked cooling laser with repump available
+* The MOT optical system from Module 6
+* The locked laser with its repump sideband
 * Anti-Helmholtz coils and current supply
 * Rubidium dispenser and its current supply
 * Ion-pump controller with pressure readout
@@ -22,23 +22,23 @@ Energize the quadrupole coils, release rubidium vapor into the chamber, and sear
 
 ## Procedure
 
-Start from the search ranges predicted at the end of Module 6. Those predictions are the point of comparison for everything below — if the trap appears far outside them, something upstream is not what you think it is.
+Start from the search ranges predicted at the end of Module 6. If the trap appears far outside them, something upstream is not what you think.
 
 ### 1. Energize The Coils
 
-Bring the anti-Helmholtz coils to the target current within approved limits. Reference target: a gradient of 10&#8211;15 G/cm, roughly 1 A through the reference coil geometry. Confirm the polarity convention recorded in Module 6 has not changed.
+Bring the coils to about 1 A, for a gradient of 10&#8211;15 G/cm, and confirm the polarity recorded in Module 6 has not changed.
 
 ### 2. Start The Dispenser
 
-The chamber is held under UHV, so rubidium must be released deliberately before there is anything to trap. Set the dispenser to 4 A, wait 30 seconds, and watch for a diffuse glow from the cell — fluorescence, not yet a trap. If none appears, increase by 0.5 A and wait again, up to a 7 A maximum.
+Set the dispenser to 4 A, wait 30 seconds, and watch for a diffuse glow in the cell: fluorescence, not yet a trap. If none appears, raise it by 0.5 A and wait again, up to 7 A.
 
-**Monitor ion-pump pressure at every step. Abort — turn the dispenser off — immediately if pressure rises above 10⁻⁷ Torr**, and wait for pressure to recover before retrying at a lower current.
+**Watch the ion-pump pressure at every step. If it rises above 10⁻⁷ Torr, turn the dispenser off at once**, let the pressure recover, and retry at a lower current.
 
-Do not proceed to the search until fluorescence is visible. If there is no fluorescence, there is nothing to trap, and adjusting the optics will not help.
+Do not search until fluorescence is visible: without it there is nothing to trap, and no optics adjustment will help.
 
 ### 3. Search For The MOT
 
-With cooling and repump light present, scan detuning, coil current, and beam power around the predicted settings. A MOT appears as a localized bright cloud near the field zero — not merely a diffuse glow along the beams. Optimize gently:
+Scan detuning, coil current, and beam power around the predicted settings. A MOT is a localized bright cloud near the field zero, not a diffuse glow along the beams. Optimize gently:
 
 * adjust cooling detuning;
 * adjust repump power;
@@ -47,13 +47,13 @@ With cooling and repump light present, scan detuning, coil current, and beam pow
 * check polarization signs;
 * verify vapor pressure or dispenser state.
 
-A systematic search changes one parameter at a time. Suggested order: recover laser lock, confirm repump, set coil current near the expected gradient, scan cooling detuning, check camera exposure, then adjust power balance and polarization. If many knobs are changed at once, a successful MOT may be hard to reproduce.
+Change one thing at a time, in this order: lock, repump, coil current near the expected gradient, cooling detuning, camera exposure, then power balance and polarization. A MOT found by turning many knobs at once is hard to reproduce.
 
-**Reference detuning target:** on the rubidium-85 platform, the cooling light should be red-detuned by 10&#8211;14 MHz from the F=3 &#8594; F'=4 cycling transition — this range produces the velocity-dependent damping force; at zero or blue detuning the force reverses and heats atoms instead.
+**Detuning target:** 10&#8211;14 MHz red of the F=3 &#8594; F'=4 cooling transition. At zero detuning there is no damping; blue detuning heats.
 
 ### 4. Confirm It Is A Real Trap
 
-A bright spot is not automatically a trap. A genuine MOT is confined by a restoring force and should respond to the things that create that force:
+A bright spot is not necessarily a trap. A real MOT responds to whatever makes its restoring force:
 
 * **Block one beam.** The cloud should disappear, and return when the beam is restored.
 * **Switch off the coils.** Without the field gradient there is no restoring force; the localized cloud should vanish, leaving at most diffuse fluorescence.
@@ -63,26 +63,26 @@ If the bright region survives all three tests unchanged, it is scattered light o
 
 ### 5. Record Operating Parameters
 
-Once a MOT is visible, record the settings immediately. Then intentionally change one parameter at a time to learn sensitivity. For example, reduce repump, reverse coil polarity if safe, detune the cooling light, or spoil a polarization setting. Return to the working settings after each test.
+Record the settings as soon as a MOT appears. Then change one parameter at a time to learn its sensitivity (reduce the repump, reverse the coils if safe, detune, spoil a polarization), returning to the working settings after each.
 
 ## Deliverables
 
-* First-MOT image or camera frame.
-* Operating settings that produce trapping, compared against the ranges predicted in Module 6.
-* Results of the three trap-verification tests.
-* Two deliberate failure cases and the observed symptoms.
-* Dispenser current and the pressure response observed while it was on.
+* An image of the first MOT.
+* The trapping settings, compared with the ranges predicted in Module 6.
+* The results of the three trap tests.
+* Two deliberate failure cases and their symptoms.
+* The dispenser current and the pressure response.
 
 ## Troubleshooting Reference
 
-A MOT requires five conditions to hold simultaneously: correct laser frequency, adequate intensity, correct polarization, correct magnetic field, and adequate vacuum with rubidium vapor present. If any one fails, there is no MOT — and because the symptoms can look similar (dim or absent fluorescence, glow with no localized cloud), it helps to work through them in a fixed order rather than guessing. The order below goes from the most common failure point to the least.
+A MOT needs five things at once: the right laser frequency, enough intensity, the right polarization, the right magnetic field, and good vacuum with rubidium present. The symptoms of each failure look alike, so check them in this order, most common first.
 
-**A. Laser frequency.** Is the laser on? Is repump on — without it, there is no usable error signal for locking (see Module 3's sideband-lock discussion) and searching for a MOT is pointless. Does the spectroscopy signal show troughs? A flat signal near 0 V usually means the beam isn't reaching the photodetector; a railed signal near full scale usually means too much power is reaching it. Once locked, verify the carrier sits on the correct transition: the sideband should be locked to F=2 &#8594; F'=3, and the carrier should then be offset by roughly the VCO frequency, landing on F=3 &#8594; F'=4. Common failure modes: a **mode hop** (spectrum disappears suddenly — fix with a small temperature adjustment), a **lock to the wrong feature** such as a cross-over resonance (stable lock, but no MOT ever appears — re-identify peaks and relock), or **oscillating/frequently unlocking** behavior (PID gains too high — reduce P first).
+**A. Laser frequency.** Is the laser on, and the repump? Without the repump sideband there is no error signal to lock to (Module 3). Does the spectroscopy show troughs? A flat signal near 0 V means the beam is missing the photodetector; a railed one means too much power on it. Once locked, the sideband should sit on F=2 &#8594; F'=3 and the carrier, one VCO frequency below, on F=3 &#8594; F'=4. Common failures: a **mode hop** (the spectrum vanishes; adjust the temperature slightly), a **lock to the wrong feature** such as a crossover (a stable lock but never a MOT; re-identify the peaks and relock), and **oscillation or frequent unlocking** (gains too high; reduce P first).
 
-**B. Intensity and alignment.** Each arm needs enough power to comfortably exceed $$I_\text{sat}$$ (reference: &#8805;3 mW per arm, ~1 cm beam). Only correctly circularly polarized light contributes to the cooling force, so a beam that measures adequate power but has poor circularity is still underpowered in practice. Common failure modes: HWP set wrong before the spectroscopy splitter (too much power diverted away from the main path), low fiber-coupling efficiency (revisit Module 4's alignment — key misalignment, collimator position, or a misplaced asphere are the usual suspects), or one arm significantly weaker than the others (dirty fiber end-face or bad splitter connection).
+**B. Intensity and alignment.** Each arm needs well above $$I_\text{sat}$$: at least 3 mW in a ~1 cm beam. Only correctly circular light cools, so a beam with enough power but poor circularity is still too weak. Common failures: the half-wave plate before the spectroscopy splitter diverting too much power, low fiber coupling (Module 4: key misalignment, collimator position, a misplaced asphere), or one weak arm (a dirty fiber face or bad splitter connection).
 
-**C. Polarization.** Verify the PM fiber key is aligned vertically at each fiber port, and that each optic in a rotating mount is actually a QWP, not a HWP — parts get mixed up during assembly and a HWP cannot produce circular polarization at any rotation angle. For the beam along the anti-Helmholtz axis, the output should be LHCP; all other beams should be RHCP.
+**C. Polarization.** Check the PM fiber key is vertical at each port, and that every rotating optic really is a quarter-wave plate: parts get swapped in assembly, and a half-wave plate cannot make circular light at any angle. The beam along the coil axis should be LHCP; all others RHCP.
 
-**D. Magnetic field.** Confirm current is flowing (target ~1 A) and the coils are wired anti-Helmholtz, not Helmholtz (see the compass check in Module 6). If a MOT is present, the trap should visibly compress as coil current increases — if it doesn't respond to current at all, suspect a disconnected or shorted coil.
+**D. Magnetic field.** Confirm about 1 A is flowing and the coils are anti-Helmholtz (the compass check in Module 6). A MOT should compress as the current rises; one that ignores the current suggests a disconnected or shorted coil.
 
-**E. Vacuum and rubidium.** Confirm fluorescence (a diffuse glow, not yet a trap) is visible before searching for a MOT — if there's no fluorescence, there's nothing to trap regardless of how correct the other four conditions are. If pressure won't recover below 10⁻⁸ Torr after the dispenser is turned off, suspect a vacuum leak rather than a dispenser problem.
+**E. Vacuum and rubidium.** Confirm fluorescence before searching; without it there is nothing to trap. If the pressure will not recover below 10⁻⁸ Torr after the dispenser is off, suspect a leak rather than the dispenser.

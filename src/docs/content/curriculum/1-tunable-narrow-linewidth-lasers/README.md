@@ -1,36 +1,29 @@
 # 1 - Tunable, Narrow-Linewidth Lasers
 
-This module covers the laser diode that powers the whole experiment: what a laser actually needs to work, why an ordinary laser diode isn't narrow or stable enough for laser cooling on its own, and what makes the diode used in this course different. It also covers what current and temperature actually do to the output, and how to find a clean operating point before spectroscopy.
-
-## Why This Matters
-
-A magneto-optical trap only works when the laser frequency is close to an atomic resonance and remains close while the experiment runs. A generic laser diode can produce plenty of optical power near 780 nm, but its free-running spectrum is usually too broad, too unstable, and too poorly controlled for laser cooling. Understanding what these things mean and why they matter require starting with what a laser actually is.
+Laser cooling needs a laser that sits within a few megahertz of an atomic resonance and stays there. An ordinary laser diode gives plenty of power near 780 nm, but its spectrum is too broad and too unstable. This module explains why, and how the diode OpenQuantum uses fixes it.
 
 ## What Is A Laser?
 
-**LASER** stands for **L**ight **A**mplification by **S**timulated **E**mission of **R**adiation. Every word is doing work and this section will explain.
+**LASER** stands for **L**ight **A**mplification by **S**timulated **E**mission of **R**adiation. Every laser needs three ingredients:
 
-Every laser, regardless of type, needs three ingredients:
-
-* A **gain medium with population inversion** — more carriers sitting in an upper energy state than a lower one. This is the opposite of thermal equilibrium, and it's required: without it, a photon passing through is more likely to be absorbed than to stimulate a matching photon, and there's no net amplification.
-* An **optical cavity** — reflective boundaries that send light back through the gain medium repeatedly, so amplification builds up over many passes instead of just one.
-* A way to **couple light out** — one boundary of the cavity is only partially reflective, leaking a usable beam.
+* A **gain medium with population inversion**: more carriers in an upper energy state than a lower one. Without it, a passing photon is more likely to be absorbed than to stimulate a matching photon, and nothing is amplified.
+* An **optical cavity**: reflective boundaries that send light back through the gain medium, so amplification builds over many passes.
+* A way to **couple light out**: one boundary is only partially reflective, leaking a usable beam.
 
 <docs-figure name="lasing-chain" caption="Stimulated emission, resonator feedback, and the buildup of directional narrowband light."></docs-figure>
 
-Here's how those three ingredients show up in the actual diode used in this course, not some unrelated textbook laser:
+In the OpenQuantum diode:
 
-* **Gain medium:** the diode's semiconductor active region — a direct-bandgap III-V material engineered to emit near 780 nm.
-* **Pumping:** forward current across the diode's p-n junction injects electrons and holes into the active region. Above a threshold current, the injected carrier population is large enough to invert the normal (equilibrium) distribution — more electrons ready to recombine and emit than are being absorbed. This is population inversion, achieved electrically instead of by gas discharge or flash lamp.
-* **Cavity:** on a basic Fabry-Perot diode, the chip's own cleaved facets — a refractive-index mismatch at the edge of the crystal — act as partially-reflective mirrors, forming a cavity just hundreds of microns long. On the Photodigm DBR used here specifically, one facet plus an on-chip Bragg grating form the cavity instead of two plain facets.
-* **Stimulated emission cascade:** photons from electron-hole recombination that match the cavity's resonance stimulate further recombination events on each pass between the reflective boundaries, building up coherent, amplified light instead of the random, incoherent photons an LED emits.
-* **Threshold:** below threshold current, spontaneous emission dominates — dim, broad, incoherent, LED-like. Above threshold, stimulated emission takes over and coherent output turns on. This is the same threshold behavior students identify in the lab procedure's turn-on step.
+* **Gain medium:** the semiconductor active region, a direct-bandgap III-V material that emits near 780 nm.
+* **Pumping:** forward current across the p-n junction injects electrons and holes. Above a threshold current there are enough of them to invert the population, electrically.
+* **Cavity:** in a basic Fabry-Perot diode, the chip's cleaved facets act as partial mirrors, forming a cavity a few hundred microns long. In the Photodigm DBR used here, one facet and an on-chip Bragg grating form the cavity.
+* **Threshold:** below it, spontaneous emission dominates and the diode glows like an LED: dim, broad, incoherent. Above it, stimulated emission takes over and coherent output turns on. You find this threshold in the lab's turn-on step.
 
-The rest of this section unpacks each of those steps properly. The treatment follows the standard framework in Siegman's *Lasers* — Einstein processes, inversion, gain, threshold, and cavity Q — applied to the diode in front of you.
+The sections below follow the framework of Siegman's *Lasers*.
 
 ### The Three Einstein Processes
 
-Einstein showed that a two-level system interacting with a radiation field of spectral energy density $$\rho(\nu)$$ has exactly three processes available. Everything a laser does follows from their competition:
+A two-level system in a radiation field of spectral energy density $$\rho(\nu)$$ has exactly three processes available, and everything a laser does follows from their competition:
 
 | Process | Rate per unit volume | What happens |
 | --- | --- | --- |
@@ -46,9 +39,9 @@ $$
 
 where $$g_1, g_2$$ are the state degeneracies and $$n$$ is the refractive index. Two consequences matter for everything that follows.
 
-**Stimulated emission produces a clone.** The photon created by stimulated emission shares the frequency, phase, direction, and polarization of the photon that triggered it. This is the entire source of laser coherence — an ordinary lamp or LED is dominated by spontaneous emission, so every photon is independent and the output is broadband and incoherent.
+**Stimulated emission produces a clone.** The new photon shares the frequency, phase, direction, and polarization of the one that triggered it. This is the entire source of laser coherence. A lamp or LED is dominated by spontaneous emission, so its photons are independent and its output is broadband.
 
-**Spontaneous emission is the enemy, and it grows as $$\nu^3$$.** That $$A_{21}/B_{21} \propto \nu^3$$ scaling means the ratio of "random" to "coherent" emission climbs steeply with frequency. It is why the maser (microwave) preceded the laser (optical) by several years, and — as the linewidth discussion below shows — spontaneous emission into the lasing mode is the fundamental noise floor that sets how narrow any laser can ever be.
+**Spontaneous emission grows as $$\nu^3$$.** The ratio of random to coherent emission climbs steeply with frequency, which is why the maser (microwave) preceded the laser (optical) by several years. Spontaneous emission into the lasing mode is also the noise floor that sets how narrow any laser can be, as shown below.
 
 ### Population Inversion: Why It Is Hard
 
@@ -58,66 +51,66 @@ $$
 \frac{N_2}{N_1} = \frac{g_2}{g_1}\exp\!\left(-\frac{E_2-E_1}{k_B T}\right)
 $$
 
-For the rubidium D2 photon energy of 1.59 eV at room temperature, $$(E_2-E_1)/k_BT \approx 62$$, so the excited-state population is of order $$10^{-27}$$ of the ground state. A medium in thermal equilibrium at optical frequencies is a near-perfect absorber and can never amplify. Inversion is a genuinely non-equilibrium state — it is sometimes described as a formal "negative temperature," since it would require $$T < 0$$ to fit the Boltzmann expression.
+For the rubidium D2 photon energy of 1.59 eV at room temperature, $$(E_2-E_1)/k_BT \approx 62$$, so the excited state holds about $$10^{-27}$$ of the population. In thermal equilibrium, a medium at optical frequencies only absorbs. Inversion is a non-equilibrium state, sometimes called a "negative temperature" because it would need $$T < 0$$ to fit the Boltzmann expression.
 
-Worse, **you cannot invert a strict two-level system by pumping it optically.** The same field that pumps atoms up also stimulates them back down, and the two rates are equal (up to degeneracy). Pumping harder drives the system asymptotically toward $$N_2 = (g_2/g_1)N_1$$ — transparency — and never past it. Real lasers therefore use three- or four-level schemes, where the pump populates a state that decays into the upper laser level, and the lower laser level empties quickly so it never accumulates population.
+**A strict two-level system cannot be inverted by optical pumping.** The field that pumps atoms up stimulates them back down at the same rate (up to degeneracy), so pumping harder only approaches transparency, $$N_2 = (g_2/g_1)N_1$$. Real lasers use three- or four-level schemes: the pump fills a state that decays into the upper laser level, and the lower laser level empties quickly.
 
-A semiconductor diode sidesteps this with a different mechanism entirely. Instead of discrete atomic levels there are conduction and valence *bands*, and instead of optical pumping there is electrical injection. Forward current pushes electrons into the conduction band and holes into the valence band fast enough that each band reaches its own internal equilibrium but the two are not in equilibrium with each other — they are described by separate quasi-Fermi levels $$E_{Fc}$$ and $$E_{Fv}$$. The condition for gain at photon energy $$h\nu$$, the semiconductor analogue of population inversion, is the **Bernard–Duraffourg condition**:
+A semiconductor diode sidesteps this. It has conduction and valence *bands* instead of discrete levels, and it is pumped by current instead of light. Electrons and holes are injected fast enough that each band reaches its own equilibrium, but the two bands are not in equilibrium with each other: each has its own quasi-Fermi level, $$E_{Fc}$$ and $$E_{Fv}$$. Gain at photon energy $$h\nu$$ requires the **Bernard–Duraffourg condition**:
 
 $$
 E_{Fc} - E_{Fv} > h\nu > E_g
 $$
 
-The quasi-Fermi level separation must exceed the photon energy, which must in turn exceed the bandgap. Below that current the diode is an LED, and an absorber at its own wavelength; above it, the same structure amplifies.
+Below the current that meets this condition, the diode absorbs at its own wavelength; above it, the same structure amplifies.
 
 ### Gain
 
-Once inverted, the medium amplifies. Light travelling through it grows exponentially — the sign-flipped version of Beer–Lambert absorption:
+Light traveling through an inverted medium grows exponentially, the sign-flipped version of Beer–Lambert absorption:
 
 $$
 \frac{dI}{dz} = \gamma I \quad\Longrightarrow\quad I(z) = I(0)\,e^{\gamma z}, \qquad \gamma(\nu) = \Delta N\,\sigma(\nu)
 $$
 
-The gain coefficient $$\gamma$$ (units of cm⁻¹) is the product of the inversion density $$\Delta N = N_2 - (g_2/g_1)N_1$$ and the **stimulated emission cross section** $$\sigma(\nu)$$. The cross section is not a free parameter — it is fixed by the same physics as spontaneous emission, scaling roughly as $$\sigma \sim \lambda^2/(2\pi)$$ times the fraction of the transition's linewidth that is radiative. Narrow transitions with short spontaneous lifetimes have large cross sections and make efficient gain media.
+The gain coefficient $$\gamma$$ (cm⁻¹) is the inversion density $$\Delta N = N_2 - (g_2/g_1)N_1$$ times the **stimulated emission cross section** $$\sigma(\nu)$$. The cross section is fixed by the same physics as spontaneous emission: roughly $$\lambda^2/(2\pi)$$ times the fraction of the linewidth that is radiative.
 
 Two corrections matter for a real diode:
 
-* **Confinement factor.** The optical mode is physically larger than the thin active layer, so only a fraction $$\Gamma$$ of the mode overlaps the gain region. What matters for lasing is the *modal* gain $$\Gamma\gamma$$, and $$\Gamma$$ is often well below unity.
-* **Gain bandwidth.** A semiconductor's gain curve is enormously wide — tens of nanometres, roughly 10 THz at 780 nm — because it comes from a continuum of band states rather than a single sharp atomic transition. As the mode-spacing numbers below show, that means on the order of a hundred cavity modes sit under the gain curve simultaneously. This is precisely why an unaided diode is prone to running multimode and hopping between modes, and why wavelength-selective feedback is not a luxury.
+* **Confinement factor.** The optical mode is larger than the thin active layer, so only a fraction $$\Gamma$$ of it overlaps the gain. What matters is the *modal* gain $$\Gamma\gamma$$, and $$\Gamma$$ is often well below 1.
+* **Gain bandwidth.** A semiconductor's gain curve is tens of nanometers wide, roughly 10 THz at 780 nm, because it comes from a continuum of band states. About a hundred cavity modes fit under it at once, so an unaided diode tends to run multimode and hop between modes. This is why wavelength-selective feedback is essential.
 
 ### Threshold: Turning an Amplifier into an Oscillator
 
-A gain medium alone is an amplifier. Adding feedback makes it an oscillator. Consider one round trip in a cavity of length $$L$$ with mirror reflectivities $$R_1, R_2$$, modal gain $$\Gamma\gamma$$, and distributed internal loss $$\alpha_i$$. The intensity returns to its starting point multiplied by
+A gain medium alone is an amplifier; feedback makes it an oscillator. In one round trip of a cavity of length $$L$$, with mirror reflectivities $$R_1, R_2$$, modal gain $$\Gamma\gamma$$, and internal loss $$\alpha_i$$, the intensity is multiplied by
 
 $$
 R_1 R_2 \exp\!\left[2(\Gamma\gamma - \alpha_i)L\right]
 $$
 
-Oscillation begins when that round-trip factor reaches unity — gain exactly replaces loss — which defines the **threshold gain**:
+Oscillation begins when this factor reaches 1, gain exactly replacing loss. That defines the **threshold gain**:
 
 $$
 \Gamma\gamma_\text{th} = \alpha_i + \underbrace{\frac{1}{2L}\ln\!\frac{1}{R_1R_2}}_{\text{mirror loss }\alpha_m}
 $$
 
-A diode's cleaved facets need no coating to work as mirrors: the index step from semiconductor ($$n \approx 3.5$$) to air gives $$R = \left(\frac{n-1}{n+1}\right)^2 \approx 31\%$$ by Fresnel reflection alone. For a 500 µm cavity that is a mirror loss of roughly 23 cm⁻¹, comparable to typical internal losses of order 10 cm⁻¹.
+A diode's cleaved facets need no coating: the index step from semiconductor ($$n \approx 3.5$$) to air gives $$R = \left(\frac{n-1}{n+1}\right)^2 \approx 31\%$$ by Fresnel reflection. For a 500 µm cavity that is a mirror loss of about 23 cm⁻¹, comparable to internal losses of about 10 cm⁻¹.
 
-The consequence of threshold is **gain clamping**, and it explains the kink students will see in the lab. Below threshold, increasing current raises carrier density and therefore gain. Once gain reaches $$\gamma_\text{th}$$, it cannot rise further: any excess gain would make the photon density grow exponentially, and that growing photon field consumes carriers by stimulated emission faster than the current supplies them. The carrier density — and hence the gain, and hence the optical frequency contribution from carriers — pins itself at the threshold value. Every additional electron injected above threshold is converted into a photon in the lasing mode. That is why the light-versus-current curve is nearly flat below threshold and steeply linear above it, with a sharp corner between.
+Threshold causes **gain clamping**, the kink you will see in the lab. Below threshold, more current means more carriers and more gain. Once gain reaches $$\gamma_\text{th}$$ it cannot rise further: any excess would grow the photon density exponentially, and those photons consume carriers faster than the current supplies them. Carrier density, and with it the gain, pins at the threshold value, and every extra electron becomes a photon in the lasing mode. So the light-versus-current curve is nearly flat below threshold and steeply linear above it.
 
 ### Cavity Modes, Photon Lifetime, and Q
 
-The cavity only supports frequencies whose round trip is an integer number of wavelengths. Successive longitudinal modes are separated by the **free spectral range**
+The cavity supports only frequencies whose round trip is a whole number of wavelengths. Neighboring longitudinal modes are separated by the **free spectral range**
 
 $$
 \Delta\nu_\text{FSR} = \frac{c}{2 n_g L}
 $$
 
-using the group index $$n_g$$ rather than the phase index, because the material is dispersive. How long a photon survives in the cavity before being absorbed or leaking out is the **photon lifetime**:
+using the group index $$n_g$$, because the material is dispersive. How long a photon survives before being absorbed or leaking out is the **photon lifetime**:
 
 $$
 \frac{1}{\tau_p} = \frac{c}{n_g}\left(\alpha_i + \alpha_m\right)
 $$
 
-which sets the cavity's passive linewidth $$\Delta\nu_c = 1/(2\pi\tau_p)$$, its quality factor $$Q = 2\pi\nu\tau_p = \nu/\Delta\nu_c$$, and its finesse $$\mathcal{F} = \Delta\nu_\text{FSR}/\Delta\nu_c$$. Working these through for a representative 500 µm diode cavity ($$n_g \approx 3.6$$, $$\alpha_i \approx 10\ \text{cm}^{-1}$$, $$\alpha_m \approx 23\ \text{cm}^{-1}$$) against a classic 30 cm helium-neon tube with high-reflectivity mirrors:
+It sets the cavity linewidth $$\Delta\nu_c = 1/(2\pi\tau_p)$$, the quality factor $$Q = \nu/\Delta\nu_c$$, and the finesse $$\mathcal{F} = \Delta\nu_\text{FSR}/\Delta\nu_c$$. For a 500 µm diode cavity ($$n_g \approx 3.6$$, $$\alpha_i \approx 10\ \text{cm}^{-1}$$, $$\alpha_m \approx 23\ \text{cm}^{-1}$$) and a 30 cm helium-neon tube with high-reflectivity mirrors:
 
 | Quantity | Diode chip (500 µm) | HeNe tube (30 cm) |
 | --- | --- | --- |
@@ -127,13 +120,13 @@ which sets the cavity's passive linewidth $$\Delta\nu_c = 1/(2\pi\tau_p)$$, its 
 | Quality factor $$Q$$ | ~10⁴ | ~10⁸ |
 | Finesse $$\mathcal{F}$$ | ~2 | ~several hundred |
 
-The diode's numbers look terrible by comparison, and in a sense they are: a short cavity with 31%-reflective facets is a very leaky, very low-finesse resonator. What the diode gets in exchange is enormous gain per unit length — enough to reach threshold in half a millimetre — plus the ability to be tuned electrically and packaged in a can. The photon-lifetime column is the one to remember, because the next section shows that laser linewidth depends on it *quadratically*.
+A short cavity with 31% facets is a very leaky resonator. In exchange, the diode has enormous gain per unit length, enough to reach threshold in half a millimeter, and it tunes electrically. The photon-lifetime row matters most: laser linewidth depends on it *quadratically*.
 
 ### The Transverse Mode and the Beam You Actually Get
 
-Longitudinal modes set the frequency; the transverse mode sets the beam shape. The diode's active region is a waveguide roughly 1 µm × 3 µm, small enough to support only the fundamental transverse mode — good news, since it means a clean, single-lobed, diffraction-limited beam rather than a messy multi-lobed one.
+Longitudinal modes set the frequency; the transverse mode sets the beam shape. The active region is a waveguide roughly 1 µm × 3 µm, small enough to support only the fundamental transverse mode, so the beam is clean and single-lobed.
 
-The bad news is the same fact: an aperture that small diffracts hard. The far-field half-angle is approximately $$\theta \approx \lambda/\pi w_0$$, so the tightly-confined ~0.5 µm direction diverges by roughly 30° while the ~1.5 µm direction diverges by roughly 10°. That is exactly the 8° × 32° elliptical, 4:1 output quoted for this diode — the beam is elliptical for a fundamental waveguide reason, not because anything is misaligned. Module 4 spends real effort on high-numerical-aperture collimation and mode matching precisely because of this.
+An aperture that small also diffracts hard. The far-field half-angle is about $$\theta \approx \lambda/\pi w_0$$, so the ~0.5 µm direction diverges by roughly 30° and the ~1.5 µm direction by roughly 10°. That matches the 8° × 32° divergence quoted for this diode: the beam is elliptical because of the waveguide, not misalignment. Module 4 deals with collimating and mode-matching it.
 
 ### Dynamics: Rate Equations and Relaxation Oscillations
 
@@ -144,84 +137,76 @@ $$
 \frac{dS}{dt} = \Gamma v_g\,g(N)\,S - \frac{S}{\tau_p} + \Gamma\beta\frac{N}{\tau_n}
 $$
 
-The terms are, in order: injection, spontaneous carrier decay, stimulated recombination; then modal gain, cavity loss, and the small fraction $$\beta$$ of spontaneous emission that happens to land in the lasing mode (the seed that starts oscillation, and the noise that ultimately limits linewidth). These equations reproduce gain clamping directly: the steady-state solution above threshold pins $$g(N)$$ at the loss.
+The terms are injection, spontaneous carrier decay, and stimulated recombination; then modal gain, cavity loss, and the small fraction $$\beta$$ of spontaneous emission that lands in the lasing mode (the seed that starts oscillation, and the noise that limits linewidth). Above threshold, the steady state pins $$g(N)$$ at the loss: gain clamping.
 
-They also predict a resonance. Perturb the system and carriers and photons exchange energy back and forth with a characteristic **relaxation oscillation frequency** of order gigahertz in a diode, set by the geometric mean of the carrier and photon lifetimes. It is the fundamental dynamical timescale of the device, and it is the reason a laser diode's response to current modulation is flat only up to that resonance — relevant when Module 3 closes a feedback loop through this same current input.
+They also predict a resonance. Disturbed, carriers and photons trade energy back and forth at the **relaxation oscillation frequency**, of order gigahertz in a diode, set by the two lifetimes and how far above threshold the laser runs. The diode's response to current modulation is flat only up to this resonance, which matters when Module 3 closes a feedback loop through the current.
 
 ## What Makes A Laser Narrow?
 
-Everything so far explains how a laser oscillates. What sets the *width* of the line it oscillates on is a separate question, and the answer traces back to the one process that cannot be engineered away: spontaneous emission into the lasing mode.
-
-Every spontaneously emitted photon that lands in the lasing mode adds a small vector of random phase to the circulating field. Individually these are tiny; accumulated, they cause the laser's phase to random-walk, and a phase that diffuses is a frequency that is not perfectly sharp. Working this out gives the **Schawlow–Townes limit**:
+The width of a laser line traces back to the one process that cannot be engineered away: spontaneous emission into the lasing mode. Each such photon adds a small random phase to the circulating field. Accumulated, these make the phase random-walk, and a diffusing phase means a frequency that is not perfectly sharp. The result is the **Schawlow–Townes limit**:
 
 $$
 \Delta\nu_\text{ST} \;\sim\; \frac{2\pi h\nu\,(\Delta\nu_c)^2}{P_\text{out}}\,n_\text{sp}
 $$
 
-where $$n_\text{sp} \ge 1$$ is the spontaneous emission factor, which approaches unity for a perfectly inverted medium. The prefactor convention varies between references; the scaling is what matters, and it is worth stating explicitly:
+where $$n_\text{sp} \ge 1$$ is the spontaneous emission factor, near 1 for a fully inverted medium. Prefactor conventions vary; the scaling is what matters:
 
-* **Linewidth falls as $$1/P_\text{out}$$.** More photons in the mode means each random spontaneous kick perturbs the total phase less. Running a laser harder makes it spectrally purer.
-* **Linewidth falls as $$(\Delta\nu_c)^2$$, and therefore as $$1/\tau_p^2$$.** This is the crucial one. Photon lifetime enters *quadratically*. Doubling how long a photon survives in the cavity narrows the line by a factor of four. Every technique in this course for narrowing a laser — the on-chip Bragg grating here, an external cavity, and eventually locking to an atomic reference in Module 3 — is ultimately a way of buying effective photon lifetime or frequency discrimination.
+* **Linewidth falls as $$1/P_\text{out}$$.** With more photons in the mode, each random kick moves the total phase less.
+* **Linewidth scales as $$(\Delta\nu_c)^2$$, so as $$1/\tau_p^2$$.** Doubling the photon lifetime narrows the line fourfold. Every narrowing technique in this course (the on-chip Bragg grating, an external cavity, locking to an atomic reference in Module 3) buys effective photon lifetime or frequency discrimination.
 
-Semiconductor lasers then pay a penalty no gas laser does. In a diode, carrier density changes both the gain *and* the refractive index — the imaginary and real parts of the susceptibility are coupled. Every spontaneous emission event that perturbs the photon number also perturbs the carrier density, which shifts the index, which shifts the phase. This amplitude-to-phase coupling is quantified by **Henry's linewidth enhancement factor** $$\alpha_H$$, the ratio of the index change to the gain change with carrier density, and it multiplies the linewidth:
+Semiconductor lasers pay an extra penalty. Carrier density changes both the gain *and* the refractive index, so each spontaneous emission event that disturbs the photon number also shifts the index, and with it the phase. **Henry's linewidth enhancement factor** $$\alpha_H$$, the ratio of index change to gain change, measures this coupling and multiplies the linewidth:
 
 $$
 \Delta\nu = \Delta\nu_\text{ST}\left(1 + \alpha_H^2\right)
 $$
 
-Typical semiconductor values are $$\alpha_H \approx 2$$–$$6$$, so the line is broadened by a factor of 5 to 37 relative to the Schawlow–Townes floor. A HeNe has $$\alpha_H \approx 0$$. Between the low cavity Q from the table above and this factor, a bare Fabry–Perot diode typically runs tens of megahertz wide — comparable to or worse than the rubidium features it is supposed to resolve.
+Typical values are $$\alpha_H \approx 2$$–$$6$$, broadening the line 5 to 37 times beyond the Schawlow–Townes floor; a HeNe has $$\alpha_H \approx 0$$. Between its low Q and this factor, a bare Fabry–Perot diode runs tens of megahertz wide, wider than the rubidium features it must resolve.
 
-This is what the Bragg grating fixes. A DBR's grating reflects only wavelengths near $$\lambda \approx 2n_\text{eff}\Lambda$$ (where $$\Lambda$$ is the grating period); everything else sees weak feedback. It buys three things at once:
+The Bragg grating fixes this. A DBR's grating reflects only wavelengths near $$\lambda \approx 2n_\text{eff}\Lambda$$, where $$\Lambda$$ is the grating period. It buys three things:
 
-* **Single-mode selection.** Of the ~100 cavity modes under the broad semiconductor gain curve, only the one inside the grating's narrow reflection band gets strong feedback. That suppresses mode partition and delivers a clean single-frequency output, typically with 30–40 dB of side-mode suppression.
-* **Longer effective cavity.** Reflection from a grating is distributed, not abrupt: light penetrates some effective depth before turning around. The mode therefore behaves as though the cavity were longer than the gain section alone, raising $$\tau_p$$ — which, being a quadratic lever on linewidth, is worth more than it first appears.
-* **Dispersive feedback.** Near the Bragg condition the grating's reflection phase varies steeply with frequency. That steep $$d\phi/d\omega$$ resists frequency excursions, adding frequency discrimination that a plain mirror simply does not provide.
+* **Single-mode selection.** Of the ~100 modes under the gain curve, only the one inside the grating's narrow reflection band gets strong feedback, giving single-frequency output with typically 30–40 dB of side-mode suppression.
+* **Longer effective cavity.** Light penetrates some depth into the grating before turning around, so the cavity acts longer than the gain section, raising $$\tau_p$$, a quadratic lever on linewidth.
+* **Dispersive feedback.** Near the Bragg condition the reflection phase varies steeply with frequency, which resists frequency excursions.
 
-The net result is roughly a megahertz or better, versus tens of megahertz for a bare diode. An external-cavity laser (ECL) plays the same game by a different route — a centimetre-scale physical cavity gives a much longer photon lifetime and reaches ~100 kHz — at the cost of alignment, mechanical stability, and acoustic sensitivity. The DBR trades some ultimate linewidth for a monolithic device with nothing to align, which is the right trade for a teaching platform.
+The result is about 1 MHz or better, versus tens of megahertz for a bare diode, and well inside rubidium's 6 MHz natural linewidth. An external-cavity laser (ECL) reaches ~100 kHz with a centimeter-scale cavity, at the cost of alignment and mechanical and acoustic sensitivity. The DBR gives up some linewidth for a monolithic device with nothing to align.
 
-Linewidth matters here because rubidium transitions are narrow. The natural linewidth of the D2 transition is only a few megahertz. Laser cooling does not require an infinitely narrow laser, but it does require the laser frequency to be well controlled on the scale of atomic linewidths and detunings — which a DBR at ~1 MHz satisfies, and a bare Fabry–Perot diode does not.
-
-<docs-figure name="dbr-feedback" caption="Internal wavelength-selective feedback in a DBR diode: the on-chip Bragg grating narrows the output spectrum, the same role an external cavity's grating plays in an ECL."></docs-figure>
+<docs-figure name="dbr-feedback" caption="The on-chip Bragg grating gives wavelength-selective feedback and narrows the output spectrum."></docs-figure>
 
 ## Cavity Modes and Feedback Selection
 
-The cavity resonance condition from above — an integer number of half-wavelengths fitting the round trip, $$m\lambda = 2nL$$ — is the key to understanding how this laser tunes at all. Nothing in the experiment moves the facets. What current and temperature actually change is the refractive index and, slightly, the physical length, and since the mode frequencies depend on the product $$nL$$, changing either drags the whole comb of cavity modes across the spectrum.
+The resonance condition $$m\lambda = 2nL$$ explains how this laser tunes. Nothing moves the facets; current and temperature change the refractive index and, slightly, the length. Since the mode frequencies depend on $$nL$$, either one drags the whole comb of modes across the spectrum.
 
-But three things move independently as you tune, and they do not move together:
+Three things move as you tune, at different rates:
 
 * the **cavity modes**, spaced by the free spectral range, dragged by changes in $$nL$$;
 * the **gain curve**, whose peak follows the semiconductor bandgap and shifts mainly with temperature;
 * the **Bragg reflection peak**, set by $$\lambda \approx 2n_\text{eff}\Lambda$$ — fixed by the fabricated grating period $$\Lambda$$, and moving only through the index $$n_\text{eff}$$.
 
-Clean single-mode operation happens when all three overlap: a cavity mode sits inside the grating's reflection band, near enough the gain peak to win. Because they tune at different rates, they eventually walk out of alignment — at which point a neighbouring mode becomes the favoured one and the laser hops. That is the underlying reason the tuning behaviour in the next two sections is piecewise-continuous rather than smooth.
+Clean single-mode operation needs all three to overlap: a cavity mode inside the grating's reflection band, near enough the gain peak to win. As they drift apart, a neighboring mode takes over and the laser hops. That is why tuning is piecewise-continuous rather than smooth.
 
 <dbr-mode-explorer></dbr-mode-explorer>
 
 ## Current Tuning
 
-Changing diode current changes several things at once. More current usually increases optical power, but it also changes carrier density and heating inside the diode. Those changes alter the refractive index and effective cavity length, which shifts the laser frequency.
+More current raises the optical power, but it also changes the carrier density and heats the diode. Both shift the refractive index, and so the frequency.
 
-Current tuning is useful because it can be relatively fast. It is also dangerous to treat current as just a frequency knob. Too much current can damage the diode, and current changes can also change power, mode stability, and noise. Students should always respect the current limit set by the instructor or hardware documentation.
+Current is not just a frequency knob: it also changes power, mode stability, and noise, and too much damages the diode. Always respect the current limit in the hardware documentation.
 
-Current tuning often has a small-signal frequency response that is useful for modulation and locking. At low frequencies, current changes heat the diode as well as changing carrier density. At higher frequencies, the thermal part cannot follow as strongly, and the response can be dominated by faster electronic and refractive-index effects. This is one reason the same current input can be used both for slow tuning and for small frequency modulation in Module 3.
+Current tuning is fast. At low frequencies it works mostly by heating; at higher frequencies the heat cannot follow and faster carrier effects dominate. That is why the same input serves both for slow tuning and for the small, fast modulation of Module 3.
 
 ## Temperature Tuning
 
-Changing the laser temperature changes the semiconductor bandgap, refractive index, and cavity length. Temperature tuning is slower than current tuning, but it provides a larger coarse tuning range. A small temperature change can move the wavelength significantly over time.
+Temperature changes the bandgap, the refractive index, and the cavity length. It tunes more slowly than current but over a larger range: a fraction of a degree moves the wavelength by many atomic linewidths.
 
-Temperature tuning also introduces patience into the experiment. A setpoint change may appear to settle electronically before the optical module is fully thermally stable. When recording tuning behavior, wait for the output to settle before deciding whether a feature is real.
+The controller may report a settled temperature before the diode is thermally stable. Wait for the output to settle before deciding whether a feature is real.
 
-Temperature also shifts the gain curve. If the gain maximum moves away from the feedback-selected mode, output power and mode stability can change even when the controller reports a stable temperature. A practical tuning map should therefore record optical power and stability, not only wavelength.
+Temperature also moves the gain curve. If its peak drifts away from the grating-selected mode, power and mode stability change even at a steady setpoint, so a tuning map should record power and stability, not only wavelength.
 
 ## Mode Hops
 
-The laser does not tune smoothly forever. As current or temperature changes, the preferred cavity mode can jump. This is called a mode hop. On a wavemeter, spectrometer, or spectroscopy signal, a mode hop appears as a sudden discontinuity rather than a smooth drift.
+As current or temperature changes, the favored cavity mode eventually jumps: a mode hop. On a wavemeter or a spectroscopy trace it appears as a sudden discontinuity, not a smooth drift.
 
-For later modules, students should learn to identify stable operating regions. A good operating point is not merely "near 780 nm"; it is a point where the laser can be scanned across spectroscopy features and then held near a chosen transition.
-
-## What The Next Module Needs
-
-Saturated absorption spectroscopy needs a laser that can be scanned across the rubidium D2 features without repeatedly hopping away. The scan does not have to be perfectly linear, but it must be slow and continuous enough that broad absorption can be found and narrow saturated absorption features can be resolved. If the laser mode hops in the middle of the rubidium spectrum, the spectroscopy trace may look broken or misleading.
+A good operating point is not merely "near 780 nm". It is one where the laser scans continuously across the rubidium D2 features and can be held near a chosen transition. Module 2's spectroscopy needs exactly that: a hop in the middle of the rubidium spectrum makes the trace look broken or misleading.
 
 ## Review Questions
 

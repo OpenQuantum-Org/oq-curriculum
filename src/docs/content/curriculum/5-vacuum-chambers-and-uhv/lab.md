@@ -2,7 +2,7 @@
 
 ## Objective
 
-Clean, inspect, assemble, and prepare a vacuum chamber for pumpdown and bake-out. If the chamber is already assembled, students should perform the same workflow as an inspection and operating-readiness exercise.
+Clean, inspect, and assemble a vacuum chamber, then pump it down and bake it out. If the chamber arrives assembled, follow the same steps as an inspection.
 
 ## Safety Check
 
@@ -27,57 +27,51 @@ Clean, inspect, assemble, and prepare a vacuum chamber for pumpdown and bake-out
 
 ### 1. Prepare A Clean Work Area
 
-Clear the bench, lay down clean foil or wipes, and separate vacuum-facing parts from ordinary tools. Put on clean gloves. Assign one student to document the order of parts and another to check cleanliness.
+Clear the bench, lay down clean foil, keep vacuum parts apart from ordinary tools, and put on clean gloves. One person records the order of parts; another checks cleanliness.
 
 ### 2. Inspect Parts
 
-Inspect viewports, flanges, knife edges, feedthroughs, dispenser mounts, and internal hardware. Do not attempt to repair a damaged knife edge without instructor approval. Record any scratches, particles, stains, or questionable parts before assembly.
+Inspect the viewports, flanges, knife edges, feedthroughs, dispenser mounts, and internal hardware, and record any scratches, particles, or stains. Do not repair a damaged knife edge without approval.
 
 ### 3. Clean Vacuum-Facing Components
 
-Follow the local cleaning procedure. A typical workflow may include solvent rinsing, wiping only approved surfaces, drying, and covered storage. Never leave cleaned parts exposed to dust. Do not use materials that shed fibers inside the chamber.
+OpenQuantum's parts arrive pre-cleaned; clean only parts you suspect, with the solvent sequence in the module background. Store cleaned parts covered, and keep fiber-shedding materials away from the chamber.
 
-Record cleaning order and solvent exposure. The order matters because later handling can undo earlier cleaning. If a part touches an unclean surface after cleaning, treat it as contaminated until an instructor decides otherwise.
+Record the cleaning order. A part that touches an unclean surface afterward is contaminated again.
 
 ### 4. Install Internal Components
 
-If the chamber includes a rubidium dispenser, install it according to the wiring and orientation plan. Confirm electrical isolation where required. Record dispenser type, location, lead routing, and expected activation current range. Do not power the dispenser during assembly.
+Install the rubidium dispenser according to the wiring plan and confirm its electrical isolation. Record its type, location, lead routing, and activation current range. Do not power it during assembly.
 
 ### 5. Assemble Flanges
 
-Install gaskets carefully. Bring flanges together evenly. Tighten bolts gradually in a star pattern using the specified torque or instructor procedure. Uneven tightening can leak or damage hardware. Record which flanges were opened, which gaskets were replaced, and who checked each seal.
-
-For copper-gasket seals, the knife edges deform the gasket to make a metal seal. Reusing a crushed gasket is usually not acceptable for UHV service. Bolts should be tightened in small increments around the flange so the gasket compresses evenly. On the reference platform, the angle valve is torqued to 7 Nm — use the manufacturer's spec for any given valve or flange rather than tightening by feel.
+The knife edges bite into the copper gasket to make a metal seal, so a gasket is never reused. Bring the flanges together evenly and tighten in small steps in a star pattern; uneven tightening leaks or damages hardware. Use the manufacturer's torque, not feel: in OpenQuantum the angle valve takes 7 Nm. Record which flanges were opened, which gaskets replaced, and who checked each seal.
 
 ### 6. Pump Down In Stages
 
-Begin with roughing according to the local pump procedure. Bring the turbo online only when pressure and pump conditions are appropriate. Watch pressure trends rather than single readings. A pressure that stalls, rises unexpectedly, or responds strongly to touching a flange may indicate a leak, virtual leak, or outgassing source.
+Rough the chamber first, and start the turbo only once the roughing pump has brought it into its range. Watch the pressure trend, not single readings. A pressure that stalls, rises, or reacts to touching a flange points to a leak, a virtual leak, or an outgassing source.
 
-<docs-figure name="pumpdown-curve" caption="Pressure versus time showing roughing, turbo crossover, high-vacuum pumping, bake-out response, and ion-pump operation."></docs-figure>
+<docs-figure name="pumpdown-curve" caption="A pumpdown curve, stage by stage."></docs-figure>
 
-If the system allows a rate-of-rise test, isolate the chamber from active pumping only under instructor supervision and record how pressure changes with time. A fast linear rise may indicate a leak or large gas load. A decreasing slope can indicate outgassing that is gradually depleting. Do not isolate pumps or close valves unless the procedure explicitly permits it.
+For a rate-of-rise test, isolate the chamber from the pumps under supervision and record the pressure over time. A steady linear rise suggests a leak; a slope that flattens suggests outgassing running down. Do not close valves unless the procedure permits it.
 
 ### 7. Bake Out
 
-Plan the bake before applying heat. Identify temperature limits for viewports, feedthroughs, dispenser, magnets, adhesives, cables, and nearby optics. Place thermocouples where they measure relevant temperatures. Ramp slowly, hold, and cool slowly. Keep pumps running and log pressure throughout.
+Before heating, list the temperature limits of the viewports, feedthroughs, dispenser, magnets, adhesives, cables, and nearby optics. Follow the schedule in the module background: ramp to 200&#176;C at &#8804;0.5&#176;C/min, soak 72 hours, ramp down at &#8804;0.5&#176;C/min, with the pumps running and the pressure logged throughout. Remove the ion pump's magnets and power supply first. The thermocouple must sit at the hottest point; loose or misplaced, it lets the controller overheat the chamber.
 
-Reference schedule (see the module background): ramp to 200&#176;C at &#8804;0.5&#176;C/min, soak at 200&#176;C for 72 hours, ramp down at &#8804;0.5&#176;C/min. Remove permanent magnets and any external power supply from the ion pump before starting the bake. The thermocouple must read as the hottest point in the assembly — if it is loose or misplaced, the controller can overheat and damage the chamber.
-
-During bake-out, pressure often rises as water and other molecules leave surfaces. That pressure rise is expected if pumps can handle the gas load. What matters is the pressure after cooling and continued pumping. A successful bake usually improves the final pressure and the rate at which the chamber recovers after small disturbances.
+Pressure rises during the bake as water leaves the walls; that is expected. What matters is the pressure after cooling: a good bake lowers it and speeds recovery from small disturbances.
 
 ### 8. Transition To Ion Pump
 
-When pressure is low enough and instructor approval is given, start the ion pump according to its controller procedure. Record voltage, current, and pressure behavior. A high ion-pump current can indicate too much gas load.
+Start the ion pump only below 10⁻⁸ Torr, which can take several hours of turbo pumping. If the pressure is still above 10⁻⁸ Torr after 24 hours, do not start it: a persistent stall usually means a leak or contamination, not a slow pump.
 
-As a reference checkpoint: verify the chamber reaches below 10⁻⁸ Torr before starting the ion pump — this can take several hours after the roughing/turbo stage first reaches this range, and the ion pump should not be started if pressure remains above this level for more than 24 hours (a persistent stall at this stage usually indicates a leak or contamination, not a slow pump).
-
-The ion pump current is itself a diagnostic. It is not a calibrated pressure gauge for every gas mixture, but changes in current can indicate changes in gas load. Compare ion-pump current with other gauges when available.
+Record its voltage, current, and the pressure. Its current tracks the gas load: not a calibrated gauge for every gas, but a high or rising current means too much gas. Compare it with the other gauges.
 
 ## Deliverables
 
-* Assembly checklist with inspected parts and replaced gaskets.
-* Chamber sketch or annotated photo showing pump ports, viewports, dispenser, and gauges.
-* Pumpdown and bake-out log with timestamps, pressure, temperatures, and pump states.
-* Notes on any suspected leaks, contamination risks, or handling mistakes.
-* Short explanation of why each pumping stage is required.
-* A qualitative interpretation of the pressure curve: which parts correspond to volume removal, outgassing, bake response, and UHV maintenance.
+* An assembly checklist of inspected parts and replaced gaskets.
+* A sketch or annotated photo showing pump ports, viewports, dispenser, and gauges.
+* A pumpdown and bake-out log with times, pressures, temperatures, and pump states.
+* Suspected leaks, contamination risks, or handling mistakes.
+* Why each pumping stage is needed.
+* Which parts of the pressure curve are volume removal, outgassing, bake response, and UHV.

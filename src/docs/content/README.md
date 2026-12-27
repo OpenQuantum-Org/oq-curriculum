@@ -7,35 +7,30 @@ coverY: 0
 
 ## Our Goals
 
-The growth of quantum technologies is bottlenecked by a lack of opportunities for students to learn the practical aspects of building quantum. Currently, developing novel applications and devices within quantum carries large amounts of technical risk, which limits these endeavors to well-funded institutions and venture-backed companies.
+The growth of quantum technology is limited by how few students ever learn how quantum hardware is actually built. Building new quantum devices also carries high technical risk, which keeps that work inside well-funded institutions and venture-backed companies.
 
-Our goals at OpenQuantum are to:
+OpenQuantum aims to:
 
 1. Open-source a complete blueprint for a quantum engineering platform that is low-cost, flexible, and instructive.
-2. Develop a novel, hands-on educational program for quantum to support the growth of a new, well-educated, technical workforce within America.
-3. Demonstrate the power of modern open hardware paradigms in supporting both teaching and entrepreneurial communities.
+2. Build a hands-on quantum education program that trains a new technical workforce in the United States.
+3. Show that open hardware can serve teaching and entrepreneurial communities alike.
 
-## Navigating Our Documentation
+## Navigating the Documentation
 
-These documents are organized into two primary categories: **blueprints** and **curriculum**.&#x20;
+The documentation has two parts: **blueprints** and **curriculum**.
 
 ### Blueprints
 
-Our **blueprints** will contain links to all files relevant to the fabrication and construction of a [magneto-optical trap](https://en.wikipedia.org/wiki/Magneto-optical_trap) for rubidium. This consists of three subsystems:
+The **blueprints** link to every file needed to fabricate and assemble a rubidium [magneto-optical trap](https://en.wikipedia.org/wiki/Magneto-optical_trap). The trap has three subsystems:
 
-1. Control Box - the electronics and control system (Red Pitaya-based) that drives and coordinates the laser and trapping hardware.
-2. Laser System - the laser driver PCB and mount that generate and stabilize the cooling-transition beam.
-3. Optomechanics & Vacuum - the vacuum chamber and optomechanical hardware that trap and cool the rubidium vapor.
+1. **Control Box**: the electronics and control system that coordinates the trap hardware.
+2. **Laser System**: the laser driver PCB and mount that hold the laser at the frequencies needed for laser cooling.
+3. **Optomechanics & Vacuum**: the vacuum chamber that holds the rubidium vapor, and the optomechanics that deliver the cooling beams to it.
 
-Each subsection of the documentation contains all relevant CAD files, bills of materials, electronic schematics, driver firmware, and control software necessary, along with descriptions of usage for each component.
+Each blueprint includes CAD files, a bill of materials, schematics, firmware, and control software, with notes on how to use each part.
 
 ### Curriculum
 
-If you are reading through a blueprint and its purpose does not make sense to you, you should read through our **curriculum**, which contains explanations of both the theory behind the magneto-optical trap from the physics perspective, as well as the electrical and mechanical engineering concepts that enable it.&#x20;
+The **curriculum** explains why the blueprints look the way they do: the physics of the magneto-optical trap, and the electrical and mechanical engineering that makes it work. If part of a blueprint does not make sense, start here.
 
-Our curriculum is nominally designed around a 12-week course for academic institutions; however, it is also intended for hobbyists, graduate researchers, and entrepreneurs. It can be read out of order and contains many practical details that are typically only passed down through word-of-mouth within R1 labs. The curriculum is also broken down into three main components, discussing:
-
-1. Lasers, optics, spectroscopy, and control systems
-2. Establishing and maintaining ultrahigh vacuum (UHV)
-3. Magneto-optical trapping and atomic physics
-
+It is written as a 12-week university course, and equally for hobbyists, graduate researchers, and entrepreneurs.

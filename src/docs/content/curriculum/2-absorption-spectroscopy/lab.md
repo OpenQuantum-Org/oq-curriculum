@@ -2,14 +2,14 @@
 
 ## Objective
 
-Build and observe rubidium saturated absorption spectroscopy. Students should see the broad Doppler absorption envelope and the narrow Doppler-free saturated absorption features that will become the reference for laser locking.
+Build rubidium saturated absorption spectroscopy and observe both the broad Doppler envelope and the narrow Doppler-free features that Module 3 locks to.
 
 ## Safety Check
 
-* Confirm all beams are blocked after the vapor cell and after retro-reflection.
-* Treat the return beam as a full laser beam, not as harmless reflected light.
-* Keep the vapor cell secure and avoid stress on glass components.
-* Start with low optical power and low detector gain to avoid saturating the photodetector or scope input.
+* Block every beam after the vapor cell and after the retro-reflection.
+* Treat the return beam as a full laser beam.
+* Mount the vapor cell securely, without stressing the glass.
+* Start with low optical power and low detector gain.
 
 ## Apparatus
 
@@ -25,54 +25,52 @@ Build and observe rubidium saturated absorption spectroscopy. Students should se
 
 ## Optical Setup
 
-The OpenQuantum reference platform uses the light path below: **laser &#8594; isolator &#8594; half-wave plate &#8594; polarizing beam splitter &#8594; quarter-wave plate &#8594; rubidium vapour cell &#8594; retro-reflecting mirror**, with the return beam picked off by the beam splitter and sent to the photodetector.
+OpenQuantum uses the light path below: **laser &#8594; isolator &#8594; half-wave plate &#8594; polarizing beam splitter &#8594; quarter-wave plate &#8594; rubidium vapor cell &#8594; retro-reflecting mirror**, with the return beam picked off by the beam splitter and sent to the photodetector.
 
 <figure class="animation-figure">
-<img src="/docs-assets/images/sas-optical-setup.svg" alt="Saturated absorption spectroscopy optical setup: laser, optical isolator, half-wave plate, polarizing beam splitter, quarter-wave plate, rubidium vapour cell, retro-reflecting mirror, and photodetector on the beam splitter reflection port" style="width:100%;display:block;border:1px solid var(--docs-line);border-radius:8px;background:#181818;"/>
-<figcaption>The saturated absorption beam path. The forward and retro-reflected passes overlap inside the cell to create the counter-propagating pump and probe.</figcaption>
+<img src="/docs-assets/images/sas-optical-setup.svg" alt="Saturated absorption spectroscopy optical setup: laser, optical isolator, half-wave plate, polarizing beam splitter, quarter-wave plate, rubidium vapor cell, retro-reflecting mirror, and photodetector on the beam splitter reflection port" style="width:100%;display:block;border:1px solid var(--docs-line);border-radius:8px;background:#181818;"/>
+<figcaption>The saturated absorption beam path.</figcaption>
 </figure>
 
 ### What Each Component Does
 
-**Optical isolator — a one-way valve for light.** It transmits the forward beam with low loss and strongly attenuates anything travelling backward. This is not optional here: the retro-reflecting mirror at the end of the beam path sends light straight back along the input axis, aimed directly at the laser. Light fed back into a diode laser competes with the diode's own internal feedback (the DBR grating from Module 1), and the result is mode hops, broadened linewidth, or an output that will not sit still. The isolator makes the retro-reflection geometry safe to use.
+**Optical isolator: a one-way valve for light.** The retro-reflecting mirror sends light straight back toward the laser. Fed back into the diode, it competes with the DBR grating's feedback (Module 1) and causes mode hops, a broader line, or an output that will not sit still. The isolator blocks it.
 
-**Half-wave plate (HWP) — rotates linear polarization.** Light entering at an angle $$\theta$$ to the waveplate's fast axis leaves with its polarization rotated by $$2\theta$$. On its own that is not very useful; paired with the beam splitter that follows it, it becomes a continuously variable power splitter. Rotating the HWP changes how the beam's polarization projects onto the splitter's axes, and therefore how much power continues into the spectroscopy arm — power control with no change to the laser current, and no moving of any beam.
+**Half-wave plate (HWP): rotates linear polarization** by $$2\theta$$, for input at $$\theta$$ to its fast axis. Followed by the beam splitter, it sets how much power goes into the spectroscopy arm, without touching the laser current or the beam.
 
-**Polarizing beam splitter (PBS) — sorts light by polarization.** It transmits one linear polarization and reflects the orthogonal one. It does two separate jobs in this setup. With the HWP before it, it sets the pump/probe power split. More importantly, it is the mechanism that separates the returning beam from the outgoing one, so the return can be delivered to the detector rather than continuing back toward the laser.
+**Polarizing beam splitter (PBS): sorts light by polarization,** transmitting one linear polarization and reflecting the other. With the HWP it sets the power; it also separates the returning beam from the outgoing one and sends it to the detector.
 
-**Quarter-wave plate (QWP) — converts linear to circular polarization,** for light entering at 45° to its fast axis. The reason it sits between the PBS and the cell is a double-pass trick: the beam passes through it on the way out *and again* on the way back from the mirror, and two passes through a quarter-wave plate add up to one pass through a half-wave plate. The returning beam's linear polarization is therefore rotated by 90° relative to the outgoing beam. It arrives at the PBS orthogonal to what the PBS transmits, so the PBS reflects it — cleanly steering the return beam down to the photodetector.
+**Quarter-wave plate (QWP): turns linear polarization circular** for input at 45° to its fast axis. The beam crosses it twice, out and back, and two quarter-wave passes make a half-wave pass: the return comes back rotated by 90°, so the PBS reflects it to the photodetector.
 
 ### Setting It Up
 
-Set the half-wave plate before the beam splitter to control the power split: rotate for maximum power on the main beam path, then back off a few degrees until roughly 1 mW reaches the spectroscopy arm. Start the photodetector gain at its minimum setting; a railed (saturated) signal near the top of its range is a common early failure mode, not an alignment problem.
+Rotate the half-wave plate for maximum power on the main path, then back off until about 1 mW reaches the spectroscopy arm. Start the photodetector at minimum gain; a railed signal early on is detector saturation, not misalignment.
 
 ## Procedure
 
 ### 1. Align Ordinary Absorption
 
-Send a low-power beam through the vapor cell and onto the photodetector. Use irises to define a straight beam path through the cell. Set the photodetector to a low or moderate gain so the signal is not saturated. Scan the laser current or temperature slowly across the expected rubidium region and look for broad absorption.
+Send a low-power beam through the cell onto the photodetector, with irises defining a straight path. Scan the laser current slowly across the rubidium region and look for broad absorption.
 
-If no absorption appears, check that the laser is near the correct wavelength, the detector is not saturated, and the beam passes through the cell rather than clipping the mount.
+If none appears, check the laser wavelength, detector saturation, and that the beam clears the cell mount.
 
 ### 2. Set Photodetector Gain
 
-Use the switchable gain intentionally. High gain is useful for weak signals, but it can saturate when the beam power is too high. Saturation can flatten peaks, invert intuition, or hide real changes. Record the gain setting with every trace. A good spectroscopy trace should use enough gain to resolve features while leaving headroom on the detector and scope.
+High gain helps weak signals but saturates at high power, flattening peaks. Use enough gain to resolve the features while leaving headroom, and record the gain with every trace.
 
-Check the detector output with the laser blocked and unblocked. The blocked signal gives the electronic offset and noise floor. The unblocked off-resonant signal gives the baseline transmission. If the detector output clips or responds slowly to changes, reduce optical power or gain before optimizing the spectroscopy.
+Read the detector with the beam blocked (electronic offset and noise floor) and unblocked off resonance (baseline transmission). If the output clips or responds slowly, reduce the power or gain first.
 
 ### 3. Add Counter-Propagating Pump Light
 
-Create the pump beam using the course hardware geometry. In a double-pass setup, retro-reflect the beam through the vapor cell so it overlaps the incoming path. In a separate pump-probe setup, align the pump beam counter-propagating through the same region of the cell.
+Retro-reflect the beam back through the cell along the incoming path. Use two irises spaced apart so the return overlaps the forward beam along its length, not just at one point. Overlap inside the cell is the core alignment requirement.
 
-Use two irises or alignment targets to make the return beam overlap the forward beam over distance, not just at one point. Beam overlap inside the cell is the core alignment requirement.
+<docs-figure name="double-pass-alignment" caption="Good and bad overlap of the two passes."></docs-figure>
 
-<docs-figure name="double-pass-alignment" caption="Forward and retro-reflected beams through a vapor cell, showing good and bad overlap over the cell length."></docs-figure>
-
-If the setup uses a polarizing beam splitter or waveplate to separate pump and probe paths, record the polarization settings. If it uses a simple retro-reflection, record how the detector samples the probe and how unwanted reflected light is prevented from reaching the laser or detector.
+Record the waveplate angles.
 
 ### 4. Optimize Saturated Absorption Features
 
-Scan the laser across the absorption line while adjusting pump power, probe power, detector gain, and beam overlap. Narrow features should appear on the Doppler-broadened background. If features are weak:
+Scan across the line; narrow features should appear on the Doppler background. If they are weak:
 
 * improve pump-probe overlap;
 * check that the pump beam is not blocked on the return path;
@@ -80,24 +78,24 @@ Scan the laser across the absorption line while adjusting pump power, probe powe
 * adjust pump power;
 * slow the scan if the signal is distorted by electronics or thermal lag.
 
-Optimize one variable at a time. First recover broad absorption with the pump blocked. Then unblock the pump and adjust only overlap. Then adjust pump power. Then adjust detector gain. This order helps distinguish an atomic-physics problem from a measurement problem.
+Change one thing at a time: broad absorption with the pump blocked, then overlap with the pump on, then pump power, then detector gain. This order separates atomic-physics problems from measurement problems.
 
 ### 5. Record and Annotate A Trace
 
-Save a trace with visible Doppler envelope and Doppler-free features. Label the scan direction, detector gain, approximate laser settings, pump condition, and any known transitions. If possible, record a comparison trace with the pump blocked so the saturated absorption features disappear.
+Save a trace showing the Doppler envelope and the Doppler-free features, labeled with scan direction, detector gain, laser settings, pump condition, and known transitions. Save a comparison trace with the pump blocked, where the narrow features disappear.
 
-<docs-figure name="signal-buildup" caption="Broad absorption trace with narrow saturated absorption peaks appearing when the pump beam is enabled."></docs-figure>
+<docs-figure name="signal-buildup" caption="Narrow peaks appear when the pump is on."></docs-figure>
 
 ### 6. Estimate A Frequency Scale
 
-If the trace contains identifiable hyperfine or cross-over features, use known frequency spacings supplied by the instructor to estimate the scan's frequency axis. This does not require a perfect calibration. A rough megahertz-per-volt or megahertz-per-sample scale is enough to help choose modulation depth and lock point in Module 3.
+Use the known spacings between identified features to estimate the scan's frequency axis. A rough megahertz-per-volt scale is enough to choose the modulation depth and lock point in Module 3.
 
-On the reference platform (rubidium-85), the cooling cycling transition F=3 &#8594; F'=4 is the highest-frequency feature in the rubidium-85 F=3 group. In order of increasing frequency the group runs F'=2, cross-over, F'=3, cross-over, cross-over, F'=4, with the F'=3/F'=4 cross-over 60 MHz below F'=4. Whether that puts F'=4 at the left or right end of the group depends on which way the scan runs, so establish the scan direction first: across the whole D2 line the four Doppler groups appear, in order of increasing frequency, as rubidium-87 F=2, rubidium-85 F=3, rubidium-85 F=2, and rubidium-87 F=1. This is a useful anchor for identifying which feature is which before attempting to lock in Module 3.
+First establish the scan direction: across the D2 line, the four Doppler groups appear in order of increasing frequency as rubidium-87 F=2, rubidium-85 F=3, rubidium-85 F=2, and rubidium-87 F=1. Within the rubidium-85 F=3 group, the features run F'=2, crossover, F'=3, crossover, crossover, F'=4, with the F'=3/F'=4 crossover 60 MHz below F'=4. The cooling transition F=3 &#8594; F'=4 is the highest-frequency feature in the group.
 
 ## Deliverables
 
-* A sketch of the spectroscopy geometry, including pump, probe, detector, and beam blocks.
-* A detector-gain and optical-power record.
-* A trace with pump blocked and a trace with saturated absorption visible.
-* A short note identifying the main alignment adjustment that improved the narrow features.
-* A rough frequency calibration or labeled feature spacing if identifiable features are available.
+* A sketch of the geometry, including pump, probe, detector, and beam blocks.
+* A record of detector gain and optical power.
+* A trace with the pump blocked and one with saturated absorption visible.
+* The alignment adjustment that most improved the narrow features.
+* A rough frequency calibration or labeled feature spacing.
