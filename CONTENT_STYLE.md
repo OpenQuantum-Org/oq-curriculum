@@ -4,6 +4,10 @@ How the OpenQuantum curriculum is written and illustrated. Chapter 0
 (`src/docs/content/curriculum/0-introduction-to-atomic-physics.md`) is the
 reference page: when in doubt, match it.
 
+Rules are added only from the user's own revisions, by the "exemplar, codify,
+propagate" loop in the working agreement: draft commit, user's revision
+commit, rule changes proposed from the diff and approved before they land.
+
 ## Voice
 
 - **A rigorous textbook, not marketing.** No hooks, no "this is where the magic
@@ -17,6 +21,14 @@ reference page: when in doubt, match it.
 - **Define before use.** Every symbol (n, l, j, F, Γ, δ) is explained in words the
   first time it appears, in one short phrase.
 - **Lead with the physical reason**, then the formula, then the number.
+- **Argue, don't assert.** Every claim follows from chapter 0 or from the step
+  before it. A reader who knows only chapter 0 should be able to follow each
+  "because". If an idea cannot be argued at that level (quasi-Fermi levels,
+  matrix elements), replace it with one that can, or cut it.
+- **Sequential.** A short bold claim opens each paragraph; the argument
+  follows; numbered steps when a derivation has several moves.
+- **Diagram the hard step.** Where an argument asks the reader to picture
+  something (waves adding, bands, a random walk), add a small static figure.
 - **Say why it matters, in one plain line.** "This is why a narrow-linewidth
   laser is needed." beats a paragraph about what later modules build.
 - **Fix a sentence by saying it straight.** "Real beams fall short of this
