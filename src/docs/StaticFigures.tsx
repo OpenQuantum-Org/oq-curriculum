@@ -158,11 +158,17 @@ function WaveAddition() {
   ]
   const panels = [
     { x0: 150, title: 'Ground-state atom: absorption', sign: -1 },
-    { x0: 460, title: 'Excited atom: stimulated emission', sign: 1 },
+    { x0: 462, title: 'Excited atom: stimulated emission', sign: 1 },
   ]
-  const W = 270
+  const W = 234
+  // photon counts where they are true (the beam before and after); the atom's own row differs only in phase
+  const counts = (sign: number) => [
+    { n: true, rest: '' },
+    { n: false, rest: sign > 0 ? 'in phase' : 'opposite phase' },
+    { n: true, rest: sign > 0 ? '+ 1' : '− 1' },
+  ]
   return (
-    <svg viewBox="0 0 760 264" role="img" aria-label="The atom's light adds to the passing light out of step for a ground-state atom, weakening it, and in step for an excited atom, strengthening it">
+    <svg viewBox="0 0 760 276" role="img" aria-label="The atom's light adds to the passing light out of step for a ground-state atom, weakening it, and in step for an excited atom, strengthening it">
       {rows.map((r) => (
         <Label key={r.label} x={138} y={r.y + 4} anchor="end">
           {r.label}
@@ -176,7 +182,25 @@ function WaveAddition() {
           <path d={wave(x0, x0 + W, rows[0].y, 18, 0)} fill="none" stroke={ORANGE} strokeWidth="2" />
           <path d={wave(x0, x0 + W, rows[1].y, 10, sign > 0 ? 0 : Math.PI)} fill="none" stroke={NUTMEG} strokeWidth="2" />
           <path d={wave(x0, x0 + W, rows[2].y, 18 + sign * 10, 0)} fill="none" stroke={TEXT} strokeWidth="2.4" />
-          <Label x={x0 + W / 2} y={rows[2].y + 40} anchor="middle" color={sign > 0 ? TEXT : SUB}>
+          {rows.map((r, k) => (
+            <g key={r.label} fill={[ORANGE, NUTMEG, TEXT][k]} fontSize="15">
+              {counts(sign)[k].n && (
+                <text x={x0 + W + 12} y={r.y + 5} style={MATH}>
+                  n
+                </text>
+              )}
+              {counts(sign)[k].n ? (
+                <text x={x0 + W + 25} y={r.y + 5}>
+                  {counts(sign)[k].rest}
+                </text>
+              ) : (
+                <text x={x0 + W / 2} y={r.y - 20} textAnchor="middle" fontSize="13">
+                  {counts(sign)[k].rest}
+                </text>
+              )}
+            </g>
+          ))}
+          <Label x={x0 + W / 2} y={rows[2].y + 52} anchor="middle" color={sign > 0 ? TEXT : SUB}>
             {sign > 0 ? 'stronger: one photon added' : 'weaker: one photon removed'}
           </Label>
         </g>
@@ -186,74 +210,166 @@ function WaveAddition() {
 }
 
 function DiodeBands() {
-  const photon = squiggle(64, 3, 6)
-  const B0 = 170
-  const B1 = 590
+  const UP = 104
+  const LO = 214
+  const SLOTS = 9
+  const W = 280
+  const panels = [
+    { x0: 60, title: 'Low current: absorbs', inject: 1, electrons: [6], holes: [2], verdict: 'the photon is absorbed' },
+    { x0: 420, title: 'High current: amplifies', inject: 3, electrons: [0, 1, 2, 3, 5, 6, 7, 8], holes: [0, 1, 2, 4, 5, 6, 8], verdict: 'the photon is copied' },
+  ]
+  const slot = (x0: number, k: number) => x0 + 20 + k * ((W - 40) / (SLOTS - 1))
+  const photon = squiggle(44, 3, 5)
+  // the gain plot: gain rises with current, crossing zero (transparency) under the middle column
+  const GX0 = 130
+  const GX1 = 690
+  const G0 = 404 // zero gain
+  const GS = 50
+  const gainAt = (x: number) => (x - 380) / 200
+  const GY = (g: number) => G0 - g * GS
   return (
-    <svg viewBox="0 0 760 270" role="img" aria-label="A diode's two bands: current pushes electrons into the upper band and holes into the lower band, and an electron dropping into a hole emits a photon">
+    <svg viewBox="0 0 760 520" role="img" aria-label="Current pushes electrons in from the n side and holes from the p side. At low current a photon is absorbed; at high current it is copied. Below, gain rises with current, from absorption through transparency to amplification">
       <defs>
         {arrowHead('db-ah-nutmeg', NUTMEG)}
         {arrowHead('db-ah-orange', ORANGE)}
         {arrowHead('db-ah-sub', SUB)}
       </defs>
-      {/* bands */}
-      <rect x={B0} y={46} width={B1 - B0} height={54} fill={NUTMEG} fillOpacity="0.08" stroke={GRID} />
-      <rect x={B0} y={176} width={B1 - B0} height={54} fill={NUTMEG} fillOpacity="0.08" stroke={GRID} />
-      <Label x={(B0 + B1) / 2} y={36} anchor="middle">upper band</Label>
-      <Label x={(B0 + B1) / 2} y={250} anchor="middle">lower band (full of electrons)</Label>
-      {/* electrons in the upper band */}
-      {[220, 290, 340, 450, 520].map((x) => (
-        <circle key={x} cx={x} cy={88} r="6" fill={NUTMEG} />
+      {panels.map(({ x0, title, inject, electrons, holes, verdict }, p) => {
+        const act = p === 0 ? 4 : 3 // the slot where the photon acts
+        const ax = slot(x0, act)
+        const feeds = Array.from({ length: inject }, (_, k) => x0 + W / 2 + (k - (inject - 1) / 2) * 60)
+        return (
+          <g key={title}>
+            <Title x={x0 + W / 2} y={22} anchor="middle">
+              {title}
+            </Title>
+            {/* electrodes: electrons arrive from the n side, holes from the p side; more current, more arrows */}
+            <rect x={x0} y={38} width={W} height={20} rx="3" fill={GRID} />
+            <Label x={x0 + W / 2} y={52} anchor="middle">
+              n side (−): electrons in
+            </Label>
+            <rect x={x0} y={LO + 46} width={W} height={20} rx="3" fill={GRID} />
+            <Label x={x0 + W / 2} y={LO + 60} anchor="middle">
+              p side (+): holes in
+            </Label>
+            {feeds.map((x) => (
+              <g key={x}>
+                <line x1={x + 30} y1={60} x2={x + 30} y2={UP - 20} stroke={SUB} strokeWidth="1.6" markerEnd="url(#db-ah-sub)" />
+                <line x1={x + 30} y1={LO + 44} x2={x + 30} y2={LO + 20} stroke={SUB} strokeWidth="1.6" markerEnd="url(#db-ah-sub)" />
+              </g>
+            ))}
+            <rect x={x0} y={UP - 16} width={W} height={32} rx="4" fill={NUTMEG} fillOpacity="0.08" stroke={GRID} />
+            <rect x={x0} y={LO - 16} width={W} height={32} rx="4" fill={NUTMEG} fillOpacity="0.08" stroke={GRID} />
+            {Array.from({ length: SLOTS }, (_, k) => {
+              const x = slot(x0, k)
+              const up = electrons.includes(k)
+              const hole = holes.includes(k)
+              return (
+                <g key={k}>
+                  {k !== act && up && <circle cx={x} cy={UP} r="6" fill={NUTMEG} />}
+                  {k !== act && (hole ? <circle cx={x} cy={LO} r="6" fill="none" stroke={NUTMEG} strokeWidth="1.6" /> : <circle cx={x} cy={LO} r="6" fill={NUTMEG} />)}
+                </g>
+              )
+            })}
+            {p === 0 ? (
+              <>
+                {/* absorption: a lower electron (dotted, where it starts) is lifted to an empty upper place (filled, where it ends) */}
+                <circle cx={ax} cy={LO} r="6" fill="none" stroke={NUTMEG} strokeWidth="1.6" strokeDasharray="2 2" />
+                <circle cx={ax} cy={UP} r="6" fill={NUTMEG} />
+                <line x1={ax} y1={LO - 9} x2={ax} y2={UP + 10} stroke={NUTMEG} strokeWidth="2" strokeDasharray="4 3" markerEnd="url(#db-ah-nutmeg)" />
+                <path d={photon} transform={`translate(${ax - 62} ${(UP + LO) / 2})`} fill="none" stroke={ORANGE} strokeWidth="2" markerEnd="url(#db-ah-orange)" />
+              </>
+            ) : (
+              <>
+                {/* stimulated emission: an upper electron drops into a hole, and one photon becomes two */}
+                <circle cx={ax} cy={UP} r="6" fill="none" stroke={NUTMEG} strokeWidth="1.6" strokeDasharray="2 2" />
+                <circle cx={ax} cy={LO} r="6" fill={NUTMEG} />
+                <line x1={ax} y1={UP + 9} x2={ax} y2={LO - 10} stroke={NUTMEG} strokeWidth="2" strokeDasharray="4 3" markerEnd="url(#db-ah-nutmeg)" />
+                <path d={photon} transform={`translate(${ax - 62} ${(UP + LO) / 2 - 8})`} fill="none" stroke={ORANGE} strokeWidth="2" markerEnd="url(#db-ah-orange)" />
+                <path d={photon} transform={`translate(${ax + 14} ${(UP + LO) / 2 - 14})`} fill="none" stroke={ORANGE} strokeWidth="2" markerEnd="url(#db-ah-orange)" />
+                <path d={photon} transform={`translate(${ax + 14} ${(UP + LO) / 2 + 2})`} fill="none" stroke={ORANGE} strokeWidth="2" markerEnd="url(#db-ah-orange)" />
+              </>
+            )}
+            <Label x={x0 + W / 2} y={LO + 92} anchor="middle" color={p === 0 ? SUB : TEXT}>
+              {verdict}
+            </Label>
+          </g>
+        )
+      })}
+      <Label x={380} y={UP + 4} anchor="middle">upper band</Label>
+      <Label x={380} y={LO + 4} anchor="middle">lower band</Label>
+      <Label x={380} y={(UP + LO) / 2 - 4} anchor="middle">gap</Label>
+      <Label x={380} y={(UP + LO) / 2 + 12} anchor="middle">1.59 eV</Label>
+      {/* gain against current, laid out so each panel's current sits directly below it */}
+      {[200, 560].map((x) => (
+        <line key={x} x1={x} y1={LO + 104} x2={x} y2={GY(gainAt(x)) + (x < 380 ? -8 : 8)} stroke={GRID} strokeDasharray="3 4" />
       ))}
-      {/* the lower band: filled, with a few holes */}
-      {Array.from({ length: 14 }, (_, k) => B0 + 22 + k * 29).map((x, k) =>
-        [1, 4, 7, 11].includes(k) ? (
-          <circle key={x} cx={x} cy={188} r="6" fill="none" stroke={NUTMEG} strokeWidth="1.6" />
-        ) : (
-          <circle key={x} cx={x} cy={188} r="6" fill={NUTMEG} opacity="0.55" />
-        ),
-      )}
-      {/* recombination: the electron above the hole at k = 7 drops into it */}
-      <circle cx={395} cy={88} r="6" fill="none" stroke={NUTMEG} strokeWidth="1.6" strokeDasharray="2 2" />
-      <line x1={395} y1={97} x2={395} y2={176} stroke={NUTMEG} strokeWidth="2" strokeDasharray="4 3" markerEnd="url(#db-ah-nutmeg)" />
-      <path d={photon} transform="translate(408 138)" fill="none" stroke={ORANGE} strokeWidth="2" markerEnd="url(#db-ah-orange)" />
-      {/* gap */}
-      <line x1={150} y1={104} x2={150} y2={172} stroke={SUB} strokeWidth="1.2" markerStart="url(#db-ah-sub)" markerEnd="url(#db-ah-sub)" />
-      <Label x={142} y={136} anchor="end">gap</Label>
-      <Label x={142} y={152} anchor="end">1.59 eV</Label>
-      {/* injection */}
-      <line x1={720} y1={73} x2={600} y2={73} stroke={TEXT} strokeWidth="2" markerEnd="url(#db-ah-sub)" />
-      <Label x={720} y={62} anchor="end">electrons in</Label>
-      <line x1={40} y1={203} x2={160} y2={203} stroke={TEXT} strokeWidth="2" markerEnd="url(#db-ah-sub)" />
-      <Label x={40} y={192}>holes in</Label>
+      <line x1={GX0} y1={G0} x2={GX1 + 8} y2={G0} stroke={SUB} markerEnd="url(#db-ah-sub)" />
+      <Label x={GX0 - 8} y={G0 + 4} anchor="end">×1</Label>
+      <Label x={GX0 - 8} y={GY(1.1) + 4} anchor="end">gain</Label>
+      <Label x={GX1 + 8} y={G0 + 20} anchor="end">current</Label>
+      <line x1={GX0} y1={GY(gainAt(GX0))} x2={GX1} y2={GY(gainAt(GX1))} stroke={ORANGE} strokeWidth="2.4" />
+      <circle cx={200} cy={GY(gainAt(200))} r="5" fill={SUB} />
+      <Label x={200} y={GY(gainAt(200)) + 24} anchor="middle" color={SUB}>absorbs</Label>
+      <circle cx={380} cy={G0} r="4" fill={TEXT} />
+      <Label x={392} y={G0 + 20}>transparent</Label>
+      <circle cx={560} cy={GY(gainAt(560))} r="5" fill={TEXT} />
+      <Label x={574} y={GY(gainAt(560)) + 22} color={TEXT}>amplifies</Label>
+      <circle cx={290} cy={504} r="6" fill={NUTMEG} />
+      <Label x={302} y={508}>electron</Label>
+      <circle cx={400} cy={504} r="6" fill="none" stroke={NUTMEG} strokeWidth="1.6" />
+      <Label x={412} y={508}>hole (empty place)</Label>
     </svg>
   )
 }
 
 function ThresholdKink() {
-  const X0 = 90
+  const X0 = 110
   const X1 = 690
-  const Y0 = 250
-  const Y1 = 40
-  const ITH = 0.4
-  const P = (i: number) => (i < ITH ? 0.03 * (i / ITH) : 0.03 + (i - ITH) * 1.55)
+  const ITR = 0.18 // transparency: gain crosses zero
+  const ITH = 0.42 // threshold: gain reaches the loss
   const PX = (i: number) => X0 + i * (X1 - X0)
-  const PY = (p: number) => Y0 - p * (Y0 - Y1)
+  // top: gain rises with current until it pays for the loss, then stays pinned there
+  const GZ = 150
+  const GU = 60
+  const GY = (g: number) => GZ - g * GU
+  const rising = (i: number) => (i - ITR) / (ITH - ITR)
+  // bottom: output power, a faint glow below threshold, then every extra electron becomes a photon
+  const PZ = 390
+  const PU = 140
+  const PY = (p: number) => PZ - p * PU
+  const P = (i: number) => (i < ITH ? 0.04 * (i / ITH) : 0.04 + (i - ITH) * 1.6)
   return (
-    <svg viewBox="0 0 760 290" role="img" aria-label="Output power against current: nearly flat below threshold, then rising steeply and linearly">
+    <svg viewBox="0 0 760 430" role="img" aria-label="Gain rises with current until it equals the loss at threshold, then stays pinned; output power is nearly zero below threshold and rises steeply above it">
       <defs>{arrowHead('tk-ah-sub', SUB)}</defs>
-      <line x1={X0} y1={Y0} x2={X1 + 10} y2={Y0} stroke={SUB} strokeWidth="1.2" markerEnd="url(#tk-ah-sub)" />
-      <line x1={X0} y1={Y0} x2={X0} y2={Y1 - 10} stroke={SUB} strokeWidth="1.2" markerEnd="url(#tk-ah-sub)" />
-      <Label x={X1 + 6} y={Y0 + 20} anchor="end">current</Label>
-      <Label x={X0 + 10} y={Y1 - 2}>output power</Label>
-      <line x1={PX(ITH)} y1={Y0} x2={PX(ITH)} y2={Y1 + 20} stroke={SUB} strokeDasharray="4 4" />
-      <Label x={PX(ITH)} y={Y0 + 20} anchor="middle">threshold</Label>
+      {/* gain */}
+      <Label x={X0 - 10} y={GY(1.6) + 4} anchor="end">gain per pass</Label>
+      <line x1={X0} y1={GY(1.7)} x2={X0} y2={GY(-0.9)} stroke={SUB} />
+      <line x1={X0} y1={GZ} x2={X1} y2={GZ} stroke={SUB} />
+      <Label x={X0 - 10} y={GZ + 4} anchor="end">×1</Label>
+      <line x1={X0} y1={GY(1)} x2={X1} y2={GY(1)} stroke={SUB} strokeDasharray="5 4" />
+      <Label x={X0 - 10} y={GY(1) + 4} anchor="end">×3.2</Label>
+      <path d={curve(rising, 0, ITH, PX, GY)} fill="none" stroke={ORANGE} strokeWidth="2.6" />
+      <path d={curve(rising, ITH, 0.62, PX, GY)} fill="none" stroke={ORANGE} strokeWidth="1.6" strokeDasharray="3 5" opacity="0.6" />
+      <line x1={PX(ITH)} y1={GY(1)} x2={PX(0.97)} y2={GY(1)} stroke={ORANGE} strokeWidth="2.6" />
+      <Label x={PX(0.62) + 8} y={GY(rising(0.62)) + 4} color={SUB}>would keep rising</Label>
+      <Label x={PX(0.72)} y={GY(1) + 22} color={ORANGE}>stays at ×3.2</Label>
+      <circle cx={PX(ITR)} cy={GZ} r="4" fill={TEXT} />
+      <Label x={PX(ITR) + 10} y={GZ + 20}>transparent</Label>
+      {/* threshold, shared by both plots */}
+      <line x1={PX(ITH)} y1={GY(1.7)} x2={PX(ITH)} y2={PZ} stroke={SUB} strokeDasharray="4 4" />
+      <Label x={PX(ITH)} y={GY(1.7) - 8} anchor="middle">threshold</Label>
+      {/* output power */}
+      <Label x={X0 - 10} y={PY(0.95) + 4} anchor="end">output</Label>
+      <line x1={X0} y1={PY(1.05)} x2={X0} y2={PZ} stroke={SUB} />
+      <line x1={X0} y1={PZ} x2={X1 + 8} y2={PZ} stroke={SUB} markerEnd="url(#tk-ah-sub)" />
+      <Label x={X1 + 8} y={PZ + 22} anchor="end">current</Label>
       <path d={curve(P, 0, 0.97, PX, PY)} fill="none" stroke={ORANGE} strokeWidth="2.6" />
-      <Label x={PX(ITH / 2)} y={PY(0.03) - 12} anchor="middle">glows like an LED</Label>
-      <Label x={PX(0.72)} y={PY(P(0.62)) + 30} color={ORANGE}>
-        laser light: every extra electron
+      <Label x={PX(ITH / 2)} y={PY(0.04) - 12} anchor="middle">glows like an LED</Label>
+      <Label x={PX(0.74)} y={PY(P(0.64)) + 28} color={ORANGE}>
+        every extra electron
       </Label>
-      <Label x={PX(0.72)} y={PY(P(0.62)) + 46} color={ORANGE}>
+      <Label x={PX(0.74)} y={PY(P(0.64)) + 44} color={ORANGE}>
         becomes a photon
       </Label>
     </svg>
@@ -719,6 +835,154 @@ function TofExpansion() {
   )
 }
 
+/* Module 1: following photons around the chip at three currents */
+
+function RoundTrips() {
+  const steps = ['start', 'across', 'off an end', 'back', 'off an end']
+  const XS = [230, 330, 430, 530, 630]
+  const rows = [
+    { y: 92, name: 'low current', g: 2, verdict: 'dies', color: SUB },
+    { y: 162, name: 'threshold', g: 1 / 0.31, verdict: 'steady', color: TEXT },
+    { y: 232, name: 'high current', g: 4, verdict: 'grows', color: ORANGE },
+  ]
+  const R = 0.31
+  return (
+    <svg viewBox="0 0 760 270" role="img" aria-label="One hundred photons on a round trip: multiplied by the gain crossing the chip and by 0.31 at each end. At gain 2 they fall to 38, at 3.2 they return to 100, at 4 they grow to 154">
+      <defs>{arrowHead('rt-ah-sub', SUB)}</defs>
+      {steps.map((t, k) => (
+        <Label key={k} x={XS[k]} y={34} anchor="middle">
+          {t}
+        </Label>
+      ))}
+      {rows.map(({ y, name, g, verdict, color }) => {
+        const counts = [100, 100 * g, 100 * g * R, 100 * g * g * R, 100 * g * g * R * R]
+        return (
+          <g key={name}>
+            <Label x={40} y={y + 4} color={color}>
+              {name}
+            </Label>
+            {counts.map((c, k) => (
+              <text key={k} x={XS[k]} y={y + 5} fill={color} fontSize="16" fontWeight="600" textAnchor="middle">
+                {Math.round(c)}
+              </text>
+            ))}
+            {XS.slice(0, -1).map((x, k) => (
+              <g key={x}>
+                <line x1={x + 24} y1={y} x2={XS[k + 1] - 26} y2={y} stroke={SUB} strokeWidth="1.2" markerEnd="url(#rt-ah-sub)" />
+                <Label x={(x + XS[k + 1]) / 2} y={y - 10} anchor="middle" size={11.5}>
+                  {k % 2 ? '×0.31' : `×${+g.toFixed(1)}`}
+                </Label>
+              </g>
+            ))}
+            <Label x={680} y={y + 4} color={color}>
+              {verdict}
+            </Label>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+/* Module 1: the diode cavity, light circulating between the chip's ends */
+
+function CavityLoop() {
+  const L = 230
+  const R = 530
+  const T = 116
+  const B = 196
+  const r = (B - T) / 2
+  return (
+    <svg viewBox="0 66 760 200" role="img" aria-label="Light circulates in the chip: each end reflects 31 percent back in and lets 69 percent out as the beam; each crossing multiplies the light by the gain">
+      <defs>{arrowHead('cl-ah-orange', ORANGE)}</defs>
+      <rect x={L} y={T - 26} width={R - L} height={B - T + 52} rx="4" fill={NUTMEG} fillOpacity="0.08" stroke={GRID} />
+      <line x1={L} y1={T - 26} x2={L} y2={B + 26} stroke={TEXT} strokeWidth="3" />
+      <line x1={R} y1={T - 26} x2={R} y2={B + 26} stroke={TEXT} strokeWidth="3" />
+      <Label x={(L + R) / 2} y={B + 50} anchor="middle">the chip, half a millimeter long</Label>
+      {/* circulating light: across along the top, back along the bottom */}
+      <path
+        d={`M${L + r + 40},${T} L${R - r},${T} A${r},${r} 0 0 1 ${R - r},${B} L${L + r},${B} A${r},${r} 0 0 1 ${L + r},${T} L${L + r + 16},${T}`}
+        fill="none"
+        stroke={ORANGE}
+        strokeWidth="2.6"
+        markerEnd="url(#cl-ah-orange)"
+      />
+      <Label x={(L + R) / 2} y={T - 10} anchor="middle" color={ORANGE}>
+        across: ×gain
+      </Label>
+      <Label x={(L + R) / 2} y={B + 20} anchor="middle" color={ORANGE}>
+        back: ×gain
+      </Label>
+      <Label x={(L + R) / 2} y={(T + B) / 2 + 4} anchor="middle">circulating light</Label>
+      {/* each end: 31% back in, 69% out */}
+      <Label x={R - 8} y={(T + B) / 2 - 4} anchor="end" size={11.5}>
+        31%
+      </Label>
+      <Label x={R - 8} y={(T + B) / 2 + 12} anchor="end" size={11.5}>
+        back in
+      </Label>
+      <Label x={L + 8} y={(T + B) / 2 - 4} size={11.5}>
+        31%
+      </Label>
+      <Label x={L + 8} y={(T + B) / 2 + 12} size={11.5}>
+        back in
+      </Label>
+      <line x1={R + 4} y1={(T + B) / 2} x2={R + 90} y2={(T + B) / 2} stroke={ORANGE} strokeWidth="4" markerEnd="url(#cl-ah-orange)" />
+      <Label x={R + 50} y={(T + B) / 2 - 14} anchor="middle" color={ORANGE}>
+        69% out
+      </Label>
+      <line x1={L - 4} y1={(T + B) / 2} x2={L - 90} y2={(T + B) / 2} stroke={ORANGE} strokeWidth="4" markerEnd="url(#cl-ah-orange)" />
+      <Label x={L - 50} y={(T + B) / 2 - 14} anchor="middle" color={ORANGE}>
+        69% out
+      </Label>
+      <Label x={R + 50} y={(T + B) / 2 + 26} anchor="middle">the beam</Label>
+      <Label x={L - 50} y={(T + B) / 2 + 26} anchor="middle">the beam</Label>
+    </svg>
+  )
+}
+
+/* Module 1: light in the cavity over many round trips, below and above threshold */
+
+function Buildup() {
+  const X0 = 110
+  const X1 = 690
+  const Y0 = 220
+  const Y1 = 40
+  const NMAX = 60
+  const X = (n: number) => X0 + (n / NMAX) * (X1 - X0)
+  const Y = (v: number) => Y0 - v * (Y0 - Y1)
+  // above threshold: grows about 1.5x per round trip from one photon, then levels off as the gain falls back
+  const above = (n: number) => 1 / (1 + Math.exp(-(n - 27) / 2.6))
+  const below = () => 0.02
+  return (
+    <svg viewBox="0 0 760 270" role="img" aria-label="Light in the cavity against round trips: below threshold it stays at a faint glow; above threshold it builds up from one photon in about 27 round trips, then levels off">
+      <defs>{arrowHead('bu-ah-sub', SUB)}</defs>
+      <line x1={X0} y1={Y0} x2={X1 + 8} y2={Y0} stroke={SUB} markerEnd="url(#bu-ah-sub)" />
+      <line x1={X0} y1={Y0} x2={X0} y2={Y1 - 10} stroke={SUB} markerEnd="url(#bu-ah-sub)" />
+      <Label x={X0 + 10} y={Y1 - 6}>light in the cavity</Label>
+      {[0, 20, 40, 60].map((n) => (
+        <Label key={n} x={X(n)} y={Y0 + 18} anchor="middle">
+          {n}
+        </Label>
+      ))}
+      <Label x={(X0 + X1) / 2} y={Y0 + 42} anchor="middle">
+        round trips (12 ps each)
+      </Label>
+      <path d={curve(above, 0, NMAX, X, Y)} fill="none" stroke={ORANGE} strokeWidth="2.6" />
+      <path d={curve(below, 0, NMAX, X, Y)} fill="none" stroke={SUB} strokeWidth="2.2" />
+      <Label x={X(20) - 10} y={Y(0.62)} anchor="end" color={ORANGE}>
+        above threshold: builds up
+      </Label>
+      <Label x={X(40)} y={Y(1) - 10} color={ORANGE}>
+        then levels off
+      </Label>
+      <Label x={X(40)} y={Y(below()) - 10} color={SUB}>
+        below threshold: a faint glow
+      </Label>
+    </svg>
+  )
+}
+
 function LightMatterProcesses() {
   const photon = squiggle(70, 3.5, 6)
   const EX = 84
@@ -775,7 +1039,7 @@ function LasingChain() {
   const SX = (x: number) => 600 + (x + 1) * 70
   const SY = (y: number) => 250 - y * 120
   return (
-    <svg viewBox="0 0 760 320" role="img" aria-label="Stimulated emission, feedback in a resonator, and a single narrow lasing line">
+    <svg viewBox="0 0 760 280" role="img" aria-label="Stimulated emission, feedback in a resonator, and a single narrow lasing line">
       <defs>
         {arrowHead('lc-ah-sub', SUB)}
         {arrowHead('lc-ah-orange', ORANGE)}
@@ -795,25 +1059,19 @@ function LasingChain() {
       <path d={photon} transform="translate(150 151)" fill="none" stroke={ORANGE} strokeWidth="2" markerEnd="url(#lc-ah-orange)" />
       <path d={photon} transform="translate(150 169)" fill="none" stroke={ORANGE} strokeWidth="2" markerEnd="url(#lc-ah-orange)" />
       <Label x={176} y={136}>two photons out</Label>
-      <Label x={20} y={284} size={11.5}>the copy has the same frequency,</Label>
-      <Label x={20} y={300} size={11.5}>phase and direction</Label>
-
-      <line x1={258} y1={160} x2={282} y2={160} stroke={SUB} strokeWidth="1.5" markerEnd="url(#lc-ah-sub)" />
 
       {/* 2: resonator */}
       <Title x={300} y={26}>2 · Feedback in a resonator</Title>
-      <rect x={330} y={120} width={150} height={80} rx="6" fill={ORANGE} fillOpacity="0.1" stroke={ORANGE} strokeOpacity="0.5" />
-      <Label x={405} y={225} anchor="middle">gain medium</Label>
-      <line x1={310} y1={90} x2={310} y2={230} stroke={TEXT} strokeWidth="6" />
-      <line x1={500} y1={90} x2={500} y2={230} stroke={TEXT} strokeWidth="3" strokeDasharray="10 4" />
-      <Label x={310} y={252} anchor="middle">high reflector</Label>
-      <Label x={500} y={252} anchor="middle">output coupler</Label>
-      {[146, 160, 174].map((y, k) => (
-        <line key={y} x1={k % 2 ? 494 : 316} y1={y} x2={k % 2 ? 316 : 494} y2={y} stroke={ORANGE} strokeWidth={1.5 + k} markerEnd="url(#lc-ah-orange)" />
-      ))}
-      <line x1={504} y1={160} x2={556} y2={160} stroke={ORANGE} strokeWidth="5" markerEnd="url(#lc-ah-orange)" />
-      <Label x={405} y={56} anchor="middle">each round trip adds gain;</Label>
-      <Label x={405} y={72} anchor="middle">part leaks out as the beam</Label>
+      <rect x={350} y={144} width={110} height={32} rx="4" fill={ORANGE} fillOpacity="0.1" stroke={ORANGE} strokeOpacity="0.4" />
+      <Label x={405} y={164} anchor="middle" size={11.5}>gain</Label>
+      <line x1={310} y1={100} x2={310} y2={220} stroke={TEXT} strokeWidth="6" />
+      <line x1={500} y1={100} x2={500} y2={220} stroke={TEXT} strokeWidth="3" strokeDasharray="10 4" />
+      <Label x={310} y={244} anchor="middle">mirror</Label>
+      <Label x={500} y={244} anchor="middle">leaky mirror</Label>
+      {/* the light circulates between the mirrors, passing the gain each way */}
+      <path d="M392,128 L465,128 A32,32 0 0 1 465,192 L345,192 A32,32 0 0 1 345,128 L368,128" fill="none" stroke={ORANGE} strokeWidth="2.4" markerEnd="url(#lc-ah-orange)" />
+      <line x1={504} y1={160} x2={556} y2={160} stroke={ORANGE} strokeWidth="4" markerEnd="url(#lc-ah-orange)" />
+      <Label x={530} y={146} anchor="middle" color={ORANGE}>beam</Label>
 
       {/* 3: spectrum */}
       <Title x={600} y={26}>3 · One line wins</Title>
@@ -825,8 +1083,6 @@ function LasingChain() {
       <Label x={SX(1)} y={SY(0) + 18} anchor="end">frequency</Label>
       <Label x={SX(-1)} y={SY(0.55)} color={NUTMEG}>gain</Label>
       <Label x={SX(0.1)} y={SY(1.05) - 8} color={ORANGE}>lasing mode</Label>
-      <Label x={SX(-1)} y={SY(0) + 36}>cavity modes compete</Label>
-      <Label x={SX(-1)} y={SY(0) + 52}>for the same gain</Label>
     </svg>
   )
 }
@@ -2479,6 +2735,9 @@ const FIGURES: Record<string, () => ReactNode> = {
   'light-matter-processes': LightMatterProcesses,
   'wave-addition': WaveAddition,
   'diode-bands': DiodeBands,
+  'cavity-loop': CavityLoop,
+  'round-trips': RoundTrips,
+  buildup: Buildup,
   'threshold-kink': ThresholdKink,
   'cavity-modes': CavityStandingWaves,
   'phase-walk': PhaseWalk,

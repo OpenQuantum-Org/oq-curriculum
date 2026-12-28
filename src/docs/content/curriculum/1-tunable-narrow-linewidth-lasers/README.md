@@ -16,24 +16,29 @@ There is a third, **stimulated emission**. A photon passes an atom that is alrea
 
 <docs-figure name="light-matter-processes"></docs-figure>
 
-**Why the copy is exact.** The argument takes four steps.
+**Why the copy is exact.** The argument takes five steps.
 
-1. Light is an oscillating electric field. As it passes the atom, it pushes the electron back and forth at the light's own frequency, in step with the light.
-2. An electron moving back and forth is an oscillating charge, and an oscillating charge sends out light of its own. Because the electron follows the passing light, the light it sends out has the same frequency and direction and is locked in step with the passing light, either matching it crest for crest or exactly opposite.
-3. Two waves that overlap add. Crest on crest, they make a stronger wave; crest on trough, a weaker one. So the atom either strengthens the passing light or weakens it, and energy decides which. An atom in the ground state can only gain energy, so it must weaken the light: that is absorption. An excited atom can only lose energy, so it must strengthen the light: that is stimulated emission.
-4. Light that strengthens a wave crest for crest has that wave's frequency, direction, phase, and polarization. The extra energy is one photon, $$h\nu$$, and that photon is a copy.
+1. **The light pushes the electron.** Light is an oscillating electric field that arrives in photons, lumps of energy $$h\nu$$. As it passes the atom, the field pushes the electron back and forth along its own direction, at its own frequency. The atom's energy can change only by a whole photon.
+2. **The electron sends out light of its own.** An electron moving back and forth is an oscillating charge, and an oscillating charge radiates at the frequency it moves. It radiates in many directions, but only the part traveling with the passing light overlaps it and can add to it. That part has the passing light's frequency, direction, and polarization, because the electron moves at the light's frequency and along its field.
+3. **Its timing is locked to the passing light.** The electron follows the field, so the light it sends out keeps a fixed timing relative to the passing light. The part that exchanges energy lines up either crest for crest or crest on trough. (Any part a quarter cycle off exchanges no energy; it only shifts the light's timing slightly, which is what a refractive index is.)
+4. **Energy decides which.** Overlapping waves add: crest on crest makes a stronger wave, crest on trough a weaker one. An atom in the ground state can only gain energy, so it must weaken the light: that is absorption. An excited atom can only lose energy, so it must strengthen the light: that is stimulated emission.
+5. **What it adds is a copy.** Light that adds crest for crest, with the same frequency, direction, and polarization, cannot be told apart from the passing light. The energy it adds is one photon, $$h\nu$$, and that photon is a copy.
 
 <docs-figure name="wave-addition"></docs-figure>
 
-**How often it happens.** The same picture gives the rates. The passing light is what pushes the electron, so the more light there is, the harder it pushes and the faster the atom absorbs or emits. That is why Module 0's scattering rate rose with intensity. Absorption and stimulated emission are the same push on the same electron, so they share one rate. Spontaneous emission needs no light at all. Writing $$n$$ for the number of photons in the passing beam:
+**A mode is one beam's worth of light.** Light with one frequency, direction, and polarization is called a **mode**. Stimulated emission adds photons to a mode that already holds light; spontaneous emission scatters them into every mode at random.
+
+**The rates follow from the push.** The passing light is what pushes the electron, so the more photons there are, the harder it pushes and the faster the atom absorbs or emits. That is why Module 0's scattering rate rose with intensity. Absorption and stimulated emission are the same push on the same electron, so they share one rate. Spontaneous emission needs no light, so it adds a constant. Writing $$n$$ for the number of photons in one mode:
 
 $$
-\text{absorption rate} \propto n, \qquad \text{emission rate} \propto n + \underbrace{1}_{\text{spontaneous}}
+\text{absorption from the mode} \propto n, \qquad \text{emission into the mode} \propto n + \underbrace{1}_{\text{spontaneous}}
 $$
 
-The light in one beam, with one frequency, direction, and polarization, is called a **mode**. Stimulated emission adds photons to a mode that already holds light; spontaneous emission scatters them into every mode at random.
+**The 1 is spontaneous emission that lands in the mode by chance.** It has the mode's frequency and direction, but a random phase, so it is not a copy. Spontaneous emission as a whole still goes in every direction; the 1 is only the share that happens to fall in this one.
 
-Stimulated emission is the source of a laser's coherence. A lamp or LED is dominated by spontaneous emission, so its photons are independent and its light spreads over many frequencies. A laser's photons are copies of one another. Spontaneous emission never goes away, though, and the end of this page shows that it sets how narrow a laser can be.
+**So copies win by numbers, not every time.** With one photon in the mode, $$n = 1$$, the two terms are equal: an excited atom adding a photon to the mode is as likely to add a random-phase photon as a copy. With $$n$$ photons, copies outnumber random photons $$n$$ to 1. A 10 mW diode's mode holds about $$10^5$$ photons (the estimate is at the end of this page), so only about one added photon in 100,000 has a random phase. (A single photon has no sharp phase at all; phase becomes definite only for many photons in one mode, which is why the argument above uses a passing wave rather than one photon.)
+
+**This is the source of a laser's coherence.** A lamp or LED emits mostly spontaneously, so its photons are independent and its light spreads over many frequencies. In a laser almost every photon is a copy. The rare random ones never go away, though, and the end of this page shows that they set how narrow a laser can be.
 
 ### Population Inversion
 
@@ -45,37 +50,76 @@ $$
 
 This is **population inversion**.
 
-**Nature never provides it.** Heat is the only thing that excites atoms in a material left to itself, and at room temperature it carries about $$k_BT = 0.025$$ eV per atom. A 780 nm photon carries 1.59 eV, about 62 times more. The chance of heat supplying that much falls off as $$e^{-62} \approx 10^{-27}$$, so practically every atom sits in the ground state, and a material left alone only absorbs.
+**Nature never provides it.** In a material left to itself, only heat can excite an atom, and heat is far too weak. At room temperature it gives an atom about $$k_BT = 0.025$$ eV on average. Reaching the excited state takes 1.59 eV, 62 times more, so heat almost never excites an atom. Practically every atom sits in the ground state, and a material left alone only absorbs.
 
 **Light alone cannot invert two levels.** Try shining light on the material to lift atoms up. As $$N_2$$ approaches $$N_1$$, the light stimulates atoms down almost as fast as it lifts them up, since the two rates are equal. The net lifting falls to zero at $$N_2 = N_1$$, so the populations can approach equal but never pass it. Most lasers get around this with a third level: they pump atoms to a higher level with light of a different color, which cannot stimulate the laser transition, and those atoms quickly fall into the upper laser level.
 
 **A diode is pumped by current.** In a crystal, the levels of neighboring atoms merge into broad **bands**. The lower band is full of electrons; the upper band is empty; the gap between them sets the photon energy, 1.59 eV here. An electron in the upper band plays the role of an excited atom, and an empty place in the lower band, a **hole**, plays the role of a ground state waiting to be filled. An electron dropping into a hole emits a photon.
 
-Forward current across the diode's p-n junction pushes electrons in from one side and holes from the other into the same thin layer. At low current, a passing photon more often lifts an electron than meets an electron-hole pair, so the layer absorbs. As the current rises, more pairs pack in, and above a certain current the layer is inverted and amplifies.
+**Current fills the levels without light.** Light could not invert two levels because the same light that lifts electrons up also stimulates them back down. Current uses no light: it carries electrons in and takes electrons out directly, so nothing undoes its work. This is the same trick as the third level, pumping by a route that does not use the laser transition.
+
+**The junction brings both to one place.** A diode joins two kinds of semiconductor: an **n side** with spare electrons in the upper band, and a **p side** with holes in the lower band. A forward current pushes electrons in from the n side and holes in from the p side, and they meet in a thin layer at the junction. Light is made there, because an electron can drop only into a hole near it.
+
+**More current tips the balance.** A photon passing through the layer can be absorbed, lifting a lower-band electron into an empty upper place, or it can stimulate an upper-band electron to drop into a hole. Each electron the current adds fills an empty upper place, and each hole empties a lower one. So every pair the current delivers adds to emission and takes away from absorption at once:
+
+1. **At low current,** few pairs are present. Most lower places are full and most upper places empty, so absorption wins and the layer absorbs.
+2. **As the current rises,** emission catches up. At one current the two balance, and the layer is transparent.
+3. **Above that current,** emission wins: the layer is inverted and amplifies.
 
 <docs-figure name="diode-bands"></docs-figure>
 
-### Gain and Threshold
+### The Cavity: Light Going Around
 
-**Light grows exponentially in an inverted medium.** By the rates above, the number of new photons made in each slice of material is proportional to the number already passing through. So every centimeter multiplies the light by the same factor, the way compound interest multiplies money:
+**A cavity traps light between two mirrors.** In a diode the mirrors are the chip's own two ends. Light traveling along the chip crosses it, hits an end, and part of it reflects back to cross again. The light circulates.
+
+**Each end reflects 31% and lets 69% out.** Any boundary between two materials reflects some light. At the boundary the light wave must join up smoothly: the field, and its slope, must match on both sides. The slope of a wave scales with the refractive index $$n$$, so where $$n$$ jumps, the wave can join up only by sending part of itself back. Solving those two matching conditions gives the fraction of power reflected, for light hitting the boundary straight on:
 
 $$
-I(z) = I(0)\,e^{g z}
+R = \left(\frac{n_1 - n_2}{n_1 + n_2}\right)^2
 $$
 
-where $$g$$, the **gain**, is the fractional growth per centimeter. It is larger the more strongly the medium is inverted.
+With no jump, nothing reflects; the bigger the jump, the more does. Glass, at $$n = 1.5$$, reflects only 4% into air, which is why a window shows just a faint reflection. The chip's $$n = 3.5$$ gives
 
-**Mirrors turn the amplifier into a laser.** Light bouncing between two mirrors is amplified on every pass, but each mirror lets some of it out and the material absorbs a little. Three cases follow:
+$$
+R = \left(\frac{3.5 - 1}{3.5 + 1}\right)^2 = \left(\frac{2.5}{4.5}\right)^2 \approx 0.31
+$$
 
-1. If one round trip returns more light than it started with, the light grows.
-2. If it returns less, the light dies away.
-3. A steady laser sits exactly between: one round trip returns the same light. Gain exactly replaces loss. The current at which the gain first reaches this point is the **threshold**.
+and the rest, 69%, goes through. So at every bounce:
 
-**A diode's mirrors come free.** Its mirrors are just the ends of the chip. Any surface between two materials reflects some light, and the more the refractive index changes, the more it reflects. The semiconductor's index of about 3.5 against air's 1 makes each end reflect about 31%. That is a very leaky mirror, so each round trip loses most of the light. The diode makes up for it with enormous gain: half a millimeter of material is enough to replace the loss.
+* **31% reflects** and keeps circulating;
+* **69% leaves the chip.** That escaping light is the laser's output beam.
 
-**Above threshold the gain stops rising.** Suppose more current pushed the gain above threshold. Then the light would grow on every round trip, and every new photon uses up one electron-hole pair. The growing light would drain the pairs faster than the current adds them, pulling the gain back down. So the gain stays pinned at threshold, and every extra electron the current supplies becomes a photon. The output is nearly zero below threshold and rises steeply and linearly above it: the kink you measure in the lab.
+**Without help, the circulating light vanishes fast.** After a round trip, off both ends, $$0.31 \times 0.31 \approx 10\%$$ is still inside. After three round trips, a thousandth. A round trip of a half-millimeter chip takes about 12 ps, so light left to itself is gone within a few tens of picoseconds.
+
+**A cavity alone makes no light.** Shine light in from outside, and within tens of picoseconds it has all leaked back out: you get back only what you put in. A laser must make its own light, and the only step that turns the current into light is stimulated emission, which turns one electron-hole pair into one new photon, a copy. Those copies are also what make the light narrow and coherent. The cavity's job is to send the light back through again and again, so copies can build on copies. Without a cavity, the chip makes light that passes once and leaves: a bright LED.
+
+**Gain refills it.** Crossing the inverted chip multiplies the light, because photons are copied more often than absorbed; more current means a bigger multiplier, the **gain**. The circulating light holds steady only if the two crossings of each round trip make up for the 90% that leaks out. That takes a gain of about ×3.2 per crossing, since $$3.2 \times 0.31 \approx 1$$.
+
+<docs-figure name="cavity-loop"></docs-figure>
+
+### Threshold
+
+**A laser works like microphone feedback.** Point a microphone at its own speaker. At low volume, a sound from the room comes out a little quieter, is picked up again even quieter, and dies: no squeal. Past a certain volume, each trip around the loop comes back louder, and a tiny noise grows into a squeal. The squeal does not grow forever; it grows until the amplifier is maxed out, then holds. In a laser, the chip is the amplifier, the cavity is the loop, and spontaneous emission is the noise. **Threshold** is the current at which the loop starts to build light instead of losing it.
+
+**Follow 100 photons around the cavity** at three currents:
+
+<docs-figure name="round-trips"></docs-figure>
+
+1. **Low current, gain ×2:** fewer photons come back than set out, so any light along the chip dies away.
+2. **Threshold, gain ×3.2:** the same 100 come back. The gain exactly replaces what leaks out.
+3. **High current, gain ×4:** more come back every round trip, so the light builds up.
+
+**Below threshold, nothing builds up.** Spontaneous photons heading along the chip fade within a few round trips, before they have been copied much. At any moment the cavity holds only a few fresh photons with random phases. The diode glows, like an LED.
+
+**Above threshold, light builds up, then levels off.** At gain ×4, each round trip returns about 1.5 times the light, so a single spontaneous photon grows a hundred-thousandfold in about 27 round trips, a third of a nanosecond. Growth then stops: each copy uses up an electron-hole pair, and the growing light uses them faster than the current supplies them, so the gain falls back to ×3.2. The light is steady again, but now a huge number of photons circulate, almost all copies of the one that started it. By the $$n$$ to 1 rule, that is coherent laser light.
+
+<docs-figure name="buildup"></docs-figure>
+
+**Above threshold, extra current becomes light.** The gain stays at ×3.2 whatever the current, so the extra electron-hole pairs cannot raise it; they become extra circulating photons instead, and 69% of the light leaves at every bounce. The output is nearly zero below threshold and rises steeply above it: the kink you measure in the lab.
 
 <docs-figure name="threshold-kink"></docs-figure>
+
+Threshold takes more current than transparency. At transparency the gain is ×1, which only stops the chip absorbing; the ends still let 90% of the light out every round trip.
 
 ### Cavity Modes
 
@@ -107,7 +151,7 @@ With a finesse of 2, the diode's modes are barely separated at all.
 In the diode OpenQuantum uses, each of these takes a concrete form:
 
 * **Gain medium:** a thin semiconductor layer whose band gap matches 780 nm.
-* **Pumping:** forward current across the p-n junction. Above threshold there are enough electron-hole pairs to invert the layer.
+* **Pumping:** forward current across the p-n junction. Above transparency the layer is inverted; above threshold it lases.
 * **Cavity:** in a basic diode, the two ends of the chip are the mirrors. In the Photodigm DBR, one end and an on-chip Bragg grating form the cavity.
 * **Threshold:** below it the diode glows dimly, like an LED; above it, laser output turns on. You find it in the lab's turn-on step.
 * **Beam:** the light travels in a channel about 1 µm × 3 µm. Light leaving an opening that small spreads quickly, and spreads more along the narrower side, giving the datasheet's 8° × 32° divergence. The beam is elliptical because of the channel, not misalignment; Module 4 collimates it.
