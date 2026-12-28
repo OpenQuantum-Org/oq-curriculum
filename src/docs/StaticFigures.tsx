@@ -145,6 +145,267 @@ function TermSymbol() {
  * Module 1
  * ------------------------------------------------------------------ */
 
+/* Module 1: figures that carry the laser-physics argument */
+
+function WaveAddition() {
+  const LAM = 70
+  const wave = (x0: number, x1: number, yc: number, amp: number, phase: number) =>
+    curve((x) => amp * Math.sin((2 * Math.PI * (x - x0)) / LAM + phase), x0, x1, (x) => x, (y) => yc - y, 160)
+  const rows = [
+    { y: 74, label: 'passing light' },
+    { y: 136, label: "atom's light" },
+    { y: 206, label: 'together' },
+  ]
+  const panels = [
+    { x0: 150, title: 'Ground-state atom: absorption', sign: -1 },
+    { x0: 460, title: 'Excited atom: stimulated emission', sign: 1 },
+  ]
+  const W = 270
+  return (
+    <svg viewBox="0 0 760 264" role="img" aria-label="The atom's light adds to the passing light out of step for a ground-state atom, weakening it, and in step for an excited atom, strengthening it">
+      {rows.map((r) => (
+        <Label key={r.label} x={138} y={r.y + 4} anchor="end">
+          {r.label}
+        </Label>
+      ))}
+      {panels.map(({ x0, title, sign }) => (
+        <g key={title}>
+          <Title x={x0 + W / 2} y={26} anchor="middle">
+            {title}
+          </Title>
+          <path d={wave(x0, x0 + W, rows[0].y, 18, 0)} fill="none" stroke={ORANGE} strokeWidth="2" />
+          <path d={wave(x0, x0 + W, rows[1].y, 10, sign > 0 ? 0 : Math.PI)} fill="none" stroke={NUTMEG} strokeWidth="2" />
+          <path d={wave(x0, x0 + W, rows[2].y, 18 + sign * 10, 0)} fill="none" stroke={TEXT} strokeWidth="2.4" />
+          <Label x={x0 + W / 2} y={rows[2].y + 40} anchor="middle" color={sign > 0 ? TEXT : SUB}>
+            {sign > 0 ? 'stronger: one photon added' : 'weaker: one photon removed'}
+          </Label>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function DiodeBands() {
+  const photon = squiggle(64, 3, 6)
+  const B0 = 170
+  const B1 = 590
+  return (
+    <svg viewBox="0 0 760 270" role="img" aria-label="A diode's two bands: current pushes electrons into the upper band and holes into the lower band, and an electron dropping into a hole emits a photon">
+      <defs>
+        {arrowHead('db-ah-nutmeg', NUTMEG)}
+        {arrowHead('db-ah-orange', ORANGE)}
+        {arrowHead('db-ah-sub', SUB)}
+      </defs>
+      {/* bands */}
+      <rect x={B0} y={46} width={B1 - B0} height={54} fill={NUTMEG} fillOpacity="0.08" stroke={GRID} />
+      <rect x={B0} y={176} width={B1 - B0} height={54} fill={NUTMEG} fillOpacity="0.08" stroke={GRID} />
+      <Label x={(B0 + B1) / 2} y={36} anchor="middle">upper band</Label>
+      <Label x={(B0 + B1) / 2} y={250} anchor="middle">lower band (full of electrons)</Label>
+      {/* electrons in the upper band */}
+      {[220, 290, 340, 450, 520].map((x) => (
+        <circle key={x} cx={x} cy={88} r="6" fill={NUTMEG} />
+      ))}
+      {/* the lower band: filled, with a few holes */}
+      {Array.from({ length: 14 }, (_, k) => B0 + 22 + k * 29).map((x, k) =>
+        [1, 4, 7, 11].includes(k) ? (
+          <circle key={x} cx={x} cy={188} r="6" fill="none" stroke={NUTMEG} strokeWidth="1.6" />
+        ) : (
+          <circle key={x} cx={x} cy={188} r="6" fill={NUTMEG} opacity="0.55" />
+        ),
+      )}
+      {/* recombination: the electron above the hole at k = 7 drops into it */}
+      <circle cx={395} cy={88} r="6" fill="none" stroke={NUTMEG} strokeWidth="1.6" strokeDasharray="2 2" />
+      <line x1={395} y1={97} x2={395} y2={176} stroke={NUTMEG} strokeWidth="2" strokeDasharray="4 3" markerEnd="url(#db-ah-nutmeg)" />
+      <path d={photon} transform="translate(408 138)" fill="none" stroke={ORANGE} strokeWidth="2" markerEnd="url(#db-ah-orange)" />
+      {/* gap */}
+      <line x1={150} y1={104} x2={150} y2={172} stroke={SUB} strokeWidth="1.2" markerStart="url(#db-ah-sub)" markerEnd="url(#db-ah-sub)" />
+      <Label x={142} y={136} anchor="end">gap</Label>
+      <Label x={142} y={152} anchor="end">1.59 eV</Label>
+      {/* injection */}
+      <line x1={720} y1={73} x2={600} y2={73} stroke={TEXT} strokeWidth="2" markerEnd="url(#db-ah-sub)" />
+      <Label x={720} y={62} anchor="end">electrons in</Label>
+      <line x1={40} y1={203} x2={160} y2={203} stroke={TEXT} strokeWidth="2" markerEnd="url(#db-ah-sub)" />
+      <Label x={40} y={192}>holes in</Label>
+    </svg>
+  )
+}
+
+function ThresholdKink() {
+  const X0 = 90
+  const X1 = 690
+  const Y0 = 250
+  const Y1 = 40
+  const ITH = 0.4
+  const P = (i: number) => (i < ITH ? 0.03 * (i / ITH) : 0.03 + (i - ITH) * 1.55)
+  const PX = (i: number) => X0 + i * (X1 - X0)
+  const PY = (p: number) => Y0 - p * (Y0 - Y1)
+  return (
+    <svg viewBox="0 0 760 290" role="img" aria-label="Output power against current: nearly flat below threshold, then rising steeply and linearly">
+      <defs>{arrowHead('tk-ah-sub', SUB)}</defs>
+      <line x1={X0} y1={Y0} x2={X1 + 10} y2={Y0} stroke={SUB} strokeWidth="1.2" markerEnd="url(#tk-ah-sub)" />
+      <line x1={X0} y1={Y0} x2={X0} y2={Y1 - 10} stroke={SUB} strokeWidth="1.2" markerEnd="url(#tk-ah-sub)" />
+      <Label x={X1 + 6} y={Y0 + 20} anchor="end">current</Label>
+      <Label x={X0 + 10} y={Y1 - 2}>output power</Label>
+      <line x1={PX(ITH)} y1={Y0} x2={PX(ITH)} y2={Y1 + 20} stroke={SUB} strokeDasharray="4 4" />
+      <Label x={PX(ITH)} y={Y0 + 20} anchor="middle">threshold</Label>
+      <path d={curve(P, 0, 0.97, PX, PY)} fill="none" stroke={ORANGE} strokeWidth="2.6" />
+      <Label x={PX(ITH / 2)} y={PY(0.03) - 12} anchor="middle">glows like an LED</Label>
+      <Label x={PX(0.72)} y={PY(P(0.62)) + 30} color={ORANGE}>
+        laser light: every extra electron
+      </Label>
+      <Label x={PX(0.72)} y={PY(P(0.62)) + 46} color={ORANGE}>
+        becomes a photon
+      </Label>
+    </svg>
+  )
+}
+
+function CavityStandingWaves() {
+  const M0 = 60
+  const M1 = 330
+  const rows = [3, 4, 5]
+  const CX0 = 430
+  const CX1 = 720
+  const lines = [0, 1, 2, 3, 4, 5, 6]
+  const LX = (k: number) => CX0 + 20 + k * 44
+  return (
+    <svg viewBox="0 0 760 270" role="img" aria-label="Waves that fit a whole number of half-wavelengths between the mirrors, and the evenly spaced comb of allowed frequencies">
+      <Title x={(M0 + M1) / 2} y={24} anchor="middle">
+        Waves that fit the cavity
+      </Title>
+      <line x1={M0} y1={40} x2={M0} y2={230} stroke={TEXT} strokeWidth="4" />
+      <line x1={M1} y1={40} x2={M1} y2={230} stroke={TEXT} strokeWidth="4" />
+      {rows.map((m, k) => {
+        const yc = 74 + k * 62
+        return (
+          <g key={m}>
+            <path d={curve((x) => 20 * Math.sin((m * Math.PI * (x - M0)) / (M1 - M0)), M0, M1, (x) => x, (y) => yc - y)} fill="none" stroke={ORANGE} strokeWidth="2" />
+            <Label x={M1 + 12} y={yc + 4}>
+              <tspan style={MATH}>m</tspan> = {m}
+            </Label>
+          </g>
+        )
+      })}
+      <Label x={(M0 + M1) / 2} y={252} anchor="middle">
+        length <tspan style={MATH}>L</tspan>
+      </Label>
+
+      <Title x={(CX0 + CX1) / 2} y={24} anchor="middle">
+        Allowed frequencies
+      </Title>
+      <line x1={CX0} y1={200} x2={CX1} y2={200} stroke={SUB} strokeWidth="1.2" />
+      {lines.map((k) => (
+        <line key={k} x1={LX(k)} y1={200} x2={LX(k)} y2={90} stroke={ORANGE} strokeWidth="2.4" />
+      ))}
+      <line x1={LX(3)} y1={76} x2={LX(4)} y2={76} stroke={SUB} strokeWidth="1.2" />
+      <line x1={LX(3)} y1={70} x2={LX(3)} y2={82} stroke={SUB} strokeWidth="1.2" />
+      <line x1={LX(4)} y1={70} x2={LX(4)} y2={82} stroke={SUB} strokeWidth="1.2" />
+      <Label x={(LX(3) + LX(4)) / 2} y={62} anchor="middle">
+        <tspan style={MATH}>c</tspan>/2<tspan style={MATH}>nL</tspan>
+      </Label>
+      <Label x={CX1} y={220} anchor="end">frequency</Label>
+    </svg>
+  )
+}
+
+function PhaseWalk() {
+  // the same five random nudges, added to a strong field and to a weak one
+  const nudges = [70, 170, 40, 250, 110].map((d) => (d * Math.PI) / 180)
+  const STEP = 30
+  const panels = [
+    { ox: 60, len: 260, title: 'Many photons in the mode' },
+    { ox: 440, len: 90, title: 'Few photons in the mode' },
+  ]
+  const OY = 170
+  return (
+    <svg viewBox="0 0 760 260" role="img" aria-label="The same random nudges barely turn a long field arrow but swing a short one through a large angle">
+      <defs>
+        {arrowHead('pw-ah-orange', ORANGE)}
+        {arrowHead('pw-ah-nutmeg', NUTMEG)}
+      </defs>
+      {panels.map(({ ox, len, title }) => {
+        const pts: Pt[] = [{ x: ox + len, y: OY }]
+        for (const a of nudges) {
+          const p = pts[pts.length - 1]
+          pts.push({ x: p.x + STEP * Math.cos(a), y: p.y - STEP * Math.sin(a) })
+        }
+        const end = pts[pts.length - 1]
+        const ang = Math.atan2(OY - end.y, end.x - ox)
+        const R = Math.min(len * 0.45, 70)
+        return (
+          <g key={title}>
+            <Title x={ox} y={26}>
+              {title}
+            </Title>
+            <line x1={ox} y1={OY} x2={ox + len} y2={OY} stroke={ORANGE} strokeWidth="3" markerEnd="url(#pw-ah-orange)" />
+            {pts.slice(1).map((p, k) => (
+              <line key={k} x1={pts[k].x} y1={pts[k].y} x2={p.x} y2={p.y} stroke={NUTMEG} strokeWidth="1.8" markerEnd="url(#pw-ah-nutmeg)" />
+            ))}
+            <line x1={ox} y1={OY} x2={end.x} y2={end.y} stroke={TEXT} strokeWidth="1.4" strokeDasharray="5 4" />
+            <path d={`M${ox + R},${OY} A${R},${R} 0 0 0 ${ox + R * Math.cos(ang)},${OY - R * Math.sin(ang)}`} fill="none" stroke={TEXT} strokeWidth="1.4" />
+            <Label x={ox} y={OY + 40}>
+              phase shift {Math.round((ang * 180) / Math.PI)}°
+            </Label>
+          </g>
+        )
+      })}
+      <Label x={380} y={244} anchor="middle" color={NUTMEG}>
+        five spontaneous photons, each with a random phase
+      </Label>
+    </svg>
+  )
+}
+
+function LightMatterProcesses() {
+  const photon = squiggle(70, 3.5, 6)
+  const EX = 84
+  const GR = 176
+  const panels = [
+    { cx: 127, title: 'Absorption', note: 'the photon is destroyed', up: true },
+    { cx: 380, title: 'Spontaneous emission', note: 'random direction and phase', up: false },
+    { cx: 633, title: 'Stimulated emission', note: 'two identical photons', up: false },
+  ]
+  return (
+    <svg viewBox="0 0 760 236" role="img" aria-label="Absorption, spontaneous emission, and stimulated emission between a ground and an excited level">
+      <defs>
+        {arrowHead('lm-ah-orange', ORANGE)}
+        {arrowHead('lm-ah-nutmeg', NUTMEG)}
+      </defs>
+      <line x1={253} y1={14} x2={253} y2={222} stroke={GRID} strokeDasharray="4 5" />
+      <line x1={507} y1={14} x2={507} y2={222} stroke={GRID} strokeDasharray="4 5" />
+      <Label x={70} y={EX + 4} anchor="end">excited</Label>
+      <Label x={70} y={GR + 4} anchor="end">ground</Label>
+      {panels.map(({ cx, title, note, up }, k) => {
+        const [from, to] = up ? [GR, EX] : [EX, GR]
+        return (
+          <g key={title}>
+            <Title x={cx} y={30} anchor="middle">
+              {title}
+            </Title>
+            <line x1={cx - 44} y1={EX} x2={cx + 44} y2={EX} stroke={TEXT} strokeWidth="2" />
+            <line x1={cx - 44} y1={GR} x2={cx + 44} y2={GR} stroke={TEXT} strokeWidth="2" />
+            {/* the electron: hollow where it starts, filled where it ends */}
+            <circle cx={cx} cy={from} r="6" fill="none" stroke={NUTMEG} strokeWidth="1.6" />
+            <line x1={cx} y1={up ? from - 9 : from + 9} x2={cx} y2={up ? to + 11 : to - 11} stroke={NUTMEG} strokeWidth="2" strokeDasharray="4 3" markerEnd="url(#lm-ah-nutmeg)" />
+            <circle cx={cx} cy={to} r="6" fill={NUTMEG} />
+            {k !== 1 && <path d={photon} transform={`translate(${cx - 100} 130)`} fill="none" stroke={ORANGE} strokeWidth="2" markerEnd="url(#lm-ah-orange)" />}
+            {k === 1 && <path d={photon} transform={`translate(${cx + 16} 118) rotate(-35)`} fill="none" stroke={ORANGE} strokeWidth="2" markerEnd="url(#lm-ah-orange)" />}
+            {k === 2 && (
+              <>
+                <path d={photon} transform={`translate(${cx + 22} 121)`} fill="none" stroke={ORANGE} strokeWidth="2" markerEnd="url(#lm-ah-orange)" />
+                <path d={photon} transform={`translate(${cx + 22} 139)`} fill="none" stroke={ORANGE} strokeWidth="2" markerEnd="url(#lm-ah-orange)" />
+              </>
+            )}
+            <Label x={cx} y={212} anchor="middle">
+              {note}
+            </Label>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
 function LasingChain() {
   const photon = squiggle(70, 3.5, 6)
   const gain = (x: number) => gauss(x, 0, 0.38)
@@ -1852,6 +2113,12 @@ function TimingSequence() {
 const FIGURES: Record<string, () => ReactNode> = {
   'alkali-valence': AlkaliValence,
   'term-symbol': TermSymbol,
+  'light-matter-processes': LightMatterProcesses,
+  'wave-addition': WaveAddition,
+  'diode-bands': DiodeBands,
+  'threshold-kink': ThresholdKink,
+  'cavity-modes': CavityStandingWaves,
+  'phase-walk': PhaseWalk,
   'lasing-chain': LasingChain,
   'dbr-feedback': DbrFeedback,
   'tuning-map': TuningMap,

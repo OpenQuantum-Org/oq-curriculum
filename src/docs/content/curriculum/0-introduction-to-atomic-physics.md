@@ -126,6 +126,17 @@ A magneto-optical trap (MOT) adds this with a magnetic-field gradient from a pai
 
 A MOT still catches only the slowest atoms in the vapor. Module 7 covers the full mechanism and its numbers.
 
+## Review Questions
+
+1. Why does having a single valence electron give rubidium a simple optical spectrum?
+2. Rubidium-85 and rubidium-87 have nearly identical optical spectra but different hyperfine structure. Why?
+3. What does each part of the term symbol $$5P_{3/2}$$ tell you?
+4. The D2 line is at 384 THz but only 6 MHz wide. Why does that call for a narrow-linewidth laser?
+5. Spontaneous emission kicks the atom in a random direction. Why does the light still exert a net force along the beam?
+6. Why does the cooling laser drive $$F = 3 \to F' = 4$$, and why is a repump laser still needed?
+7. Why must the molasses beams be red-detuned? What happens if they are tuned blue?
+8. Why can optical molasses slow atoms but not trap them, and what does a MOT add to fix this?
+
 ## References
 
 * Christopher Foot, *Atomic Physics*

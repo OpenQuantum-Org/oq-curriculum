@@ -20,8 +20,6 @@ Before powering the laser:
 * Photodigm TO-8 DBR laser diode module, 780 nm
 * Low-noise current controller
 * Temperature controller
-* Collimator or fiber-coupled output, depending on hardware version
-* Optical isolator if available
 * Power meter
 * Wavemeter, spectrometer, or rubidium spectroscopy reference if available
 * Mirrors, irises, beam blocks, and alignment card rated for near-IR use
