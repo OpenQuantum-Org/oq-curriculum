@@ -1,160 +1,142 @@
 # 3 - FM Spectroscopy and Laser Locking
 
-A saturated absorption peak from Module 2 marks an atomic frequency, but it cannot steer a laser. At the top of a peak the signal barely changes with frequency, and on either side it changes in opposite directions. Feedback needs an **error signal**: zero at the lock point, with a sign that says which way to correct. FM spectroscopy makes one by dithering the laser frequency and measuring how the spectroscopy signal responds, and lock-in detection rejects most of the slow technical noise along the way.
+Module 2 found rubidium's transitions as narrow spikes in a saturated absorption trace. This module uses one of them to hold the laser in place. OpenQuantum runs the whole loop on a **Red Pitaya** board with the open-source **Linien** software.
 
-OpenQuantum runs the loop on a **Red Pitaya FPGA board** with the open-source **Linien** software, which handles modulation, demodulation, PID, and lock-point selection. It locks a microwave-generated sideband rather than the carrier; the last section explains what that means for the lock point.
+## Why a Peak Cannot Steer the Laser
 
-## Sidebands and Frequency Modulation
+**A correction needs a direction.** To hold the laser on a peak, a feedback loop must know whether the laser has drifted too high or too low. The peak itself cannot say: the signal drops by the same amount whichever way the laser drifts, and at the very top it barely changes at all.
 
-A sinusoidally modulated laser is a carrier plus sidebands offset by the modulation frequency. For small modulation depth, most of the power stays in the carrier.
+**The slope can.** On the low-frequency side of a peak the signal rises with frequency; on the high side it falls; at the top the slope is zero. A signal proportional to the slope is therefore zero exactly on the peak, positive on one side and negative on the other. That is an **error signal**: its size says how far the laser is off, and its sign says which way to push.
 
-Modulating the diode current is convenient and fast, but it also modulates the power, so the measured signal is never a perfect textbook derivative.
+## Measuring the Slope by Wiggling
 
-<docs-figure name="sidebands" caption="Carrier and FM sidebands scanned across an absorption line."></docs-figure>
+**Wiggle the laser's frequency and watch the signal wiggle.** Modulate the frequency back and forth by a small amount at a steady rate, the **modulation frequency** (3 MHz in OpenQuantum). The detector signal then wiggles at the same rate, and how it wiggles depends on where the laser sits:
 
-A frequency-modulated optical field can be written schematically as
+1. **On the rising side,** the laser moving up makes the signal go up: the signal wiggles in step with the modulation.
+2. **On the falling side,** the laser moving up makes the signal go down: the signal wiggles in opposite step.
+3. **At the top,** moving either way lowers the signal, so there is no wiggle at the modulation rate at all.
 
-$$
-E(t)=E_0 \cos\left(\omega_0 t+\beta \sin \omega_m t\right)
-$$
+The size of the wiggle grows with the steepness of the slope. So the wiggle's size and its step, in or opposite, carry exactly the slope.
 
-where $$\omega_0$$ is the carrier frequency, $$\omega_m$$ the modulation frequency, and $$\beta$$ the modulation index. For small $$\beta$$, only the first sidebands matter.
+<docs-figure name="dither-slope"></docs-figure>
 
-The modulation frequency should be high enough to escape slow technical noise, low enough for the detector, lock-in, and laser to follow, and away from electronic pickup.
+**The modulation rate is chosen to dodge noise.** Slow drifts, mains hum, and the laser's own noise are strongest at low frequencies. Measuring at 3 MHz, far above them, leaves most of that noise behind. The rate must still be slow enough for the detector and electronics to follow.
 
 ## Lock-In Detection
 
-A lock-in amplifier multiplies the detector signal by a reference at the modulation frequency, $$\cos(\omega_m t+\phi)$$, then low-pass filters the product. Only the part of the signal coherent with the reference survives; broadband noise is strongly reduced.
+**Multiply by the modulation and average.** A **lock-in amplifier** extracts the wiggle from the noisy detector signal. It multiplies the signal by a copy of the modulation, the **reference**, and averages the product:
 
-The demodulation phase $$\phi$$ matters: set wrong, the useful signal moves into the other quadrature or mixes with amplitude modulation.
+* A wiggle in step with the reference makes a product that is always positive, so its average is positive.
+* A wiggle in opposite step makes a product that is always negative.
+* Noise at any other frequency drifts in and out of step with the reference, so its product averages to zero.
+
+The output is the error signal: positive, negative, or zero, in proportion to the slope.
 
 <docs-figure name="lockin-mixing" caption="Mixing with the reference, then filtering out the high-frequency term."></docs-figure>
 
-The low-pass time constant trades noise for speed. Too long, and during a scan it smears the signal and shifts the zero crossings.
+**The reference must line up in time with the wiggle.** Cables, the detector, and the electronics delay the signal slightly. If the reference is shifted by a quarter cycle relative to the wiggle, the product is positive half the time and negative half the time, and the error signal disappears. The **demodulation phase** shifts the reference to undo that delay.
 
-## From Dither To Error Signal
+**Averaging longer means less noise but a slower answer.** The lock-in averages over a time set by its **low-pass filter**. A long average suppresses more noise, but the output then lags behind the laser, and during a sweep the lag smears the signal and shifts the zero crossings.
 
-For small modulation, the lock-in output is proportional to the local slope of the absorption signal: positive on one side of a resonance, negative on the other, and zero at the lock point. This is the error signal. It has:
+## The Error Signal
+
+The error signal has three properties that matter for locking:
 
 * a **lock point**, where it crosses zero;
-* a **slope**, which converts frequency error into voltage;
-* a **capture range**, outside which it no longer corrects.
-
-The derivative picture breaks down for large modulation, saturated absorption, amplitude modulation, or asymmetric lines. Judge an error signal by whether it gives a clean, reproducible zero crossing at the frequency you want.
+* a **slope** there, which converts a frequency error into a voltage;
+* a **capture range**, the span over which it has the right sign. Outside it, the loop cannot pull the laser back.
 
 Below, the upper panel is a simulated rubidium-85 saturated absorption spectrum (CO marks a crossover) and the lower panel is the error signal the lock-in makes from it. Residual AM is the amplitude modulation that rides along with the frequency modulation, as a fraction of the signal.
 
 <error-signal-explorer></error-signal-explorer>
 
-* **Increase the modulation depth.** At a few megahertz the error signal is a clean derivative. Past the linewidth it broadens and neighboring features merge: more slope and capture range, less resolution.
-* **Rotate the phase with residual AM at zero.** The signal scales by $$\cos\phi$$ and vanishes at 90°. Pure FM can get the size wrong, never the shape.
-* **Add residual AM and rotate again.** This is the realistic case, since current modulation also modulates power. An absorption-shaped term leaks in and pushes the zero crossing off line center. Tuning the phase in the lab nulls exactly this.
+* **Increase the modulation depth.** A small wiggle measures the local slope, giving a clean error signal. A wiggle wider than the peak averages over its whole shape: neighboring features merge into one broad signal with more capture range but less precision.
+* **Rotate the phase with residual AM at zero.** The error signal shrinks and vanishes at 90°, the quarter-cycle misalignment above, but its zero crossing never moves.
+* **Add residual AM and rotate again.** Wiggling the diode current also wiggles its power, so the detector sees a wiggle even where the slope is zero. That moves the zero crossing off the peak. Tuning the phase in the lab removes exactly this.
 
-## Feedback and Laser Locking
+## Feedback
 
-The loop measures the error signal, filters it, and sends a correction to the laser: drift high, get pushed low. The sign must be right. Too little gain and the lock drifts away; too much and it oscillates. An offset locks to the wrong point, and a small capture range means bringing the laser near the feature by hand first.
+**The loop pushes against the error.** It measures the error signal, filters it, and sends a correction to the laser current: drift high, get pushed low. Three things must be right:
+
+* **The sign.** With the wrong sign, the loop pushes the laser further away, and it runs off at once.
+* **The gain.** Too little and slow drifts win; too much and the loop oscillates, as explained below.
+* **The starting point.** The laser must start inside the capture range, so it is brought near the feature by hand first.
 
 <docs-figure name="feedback-loop" caption="The feedback loop, from laser to actuator."></docs-figure>
 
-The servo is a filter between the error signal and the actuator. Proportional gain reacts to the present error, integral gain removes long-term offsets, and derivative gain can damp ringing but amplifies noise. What matters most is sign and bandwidth: push toward the zero crossing, and do not try to correct faster than the actuator and measurement respond.
+**Delay is what makes high gain oscillate.** Every correction arrives a little late. For a slow wobble, a little late hardly matters. For a fast enough wobble, the delay equals half its period, so the correction arrives just as the wobble has reversed and pushes the wrong way, making it bigger. With high gain, each wrong push is bigger than the wobble it meets, so the wobble grows into oscillation. The faster the loop needs to respond, the less delay it can tolerate.
 
-The simulator below runs a closed loop with a realistic delay and injects two disturbances, a step and a sharper kick:
+**The servo combines three kinds of correction (PID):**
+
+* **Proportional (P)** pushes in proportion to the present error. To hold against a steady drift it must push steadily, and a steady push needs a steady error, so P alone always leaves a small offset.
+* **Integral (I)** adds up the error over time and keeps pushing harder for as long as any error remains. It removes the offset.
+* **Derivative (D)** pushes against how fast the error is changing, which damps ringing. But noise changes fastest of all, so D amplifies noise.
+
+The simulator below runs a loop with a realistic delay and injects two disturbances, a step and a sharper kick:
 
 <pid-servo-simulator></pid-servo-simulator>
 
 Tune it in the order you would tune real hardware:
 
-* **P alone.** The response gets faster, but an offset remains: proportional gain needs a non-zero error to produce any output. Push P high and the loop rings, then oscillates, because the correction arrives late.
-* **Add I.** The integral keeps pushing until the error is zero, removing the offset. Too much and the loop overshoots and hunts. If I drives the output onto its rail, the integrator has wound up and recovers slowly.
-* **Add D last, if at all.** It damps ringing but multiplies high-frequency noise. In OpenQuantum, start at $$D = 0$$; it usually stays there.
+* **P alone.** The response gets faster, but an offset remains. Push P high and the loop rings, then oscillates.
+* **Add I.** The offset disappears. Too much and the loop overshoots and hunts. If I drives the output onto its limit, it recovers slowly (wind-up, below).
+* **Add D last, if at all.** In OpenQuantum, start at $$D = 0$$; it usually stays there.
 
-The high-gain instability comes from the loop delay, the subject of the next section.
-
-## How the PID Runs on the FPGA
-
-The servo is neither an analog circuit nor a program on a normal computer: it is a digital loop built into FPGA logic on the Red Pitaya.
+## How the Loop Runs on the Red Pitaya
 
 ### Why an FPGA
 
-The Red Pitaya STEMlab 125-14 is built around a Xilinx Zynq chip, which holds a dual-core ARM CPU and a block of reconfigurable FPGA fabric. It samples at 125 MS/s with 14-bit resolution, a new sample every **8 nanoseconds**.
+**The delay must be short and the same every time.** By the argument above, delay limits how fast a loop can be, and a delay that varies makes the limit vary too. The Red Pitaya samples the detector every **8 nanoseconds**.
 
-A CPU running Linux cannot keep up. Its interrupt latency and scheduling jitter span microseconds to milliseconds, hundreds to hundreds of thousands of sample periods, and the delay varies. Delay is phase shift, and enough phase shift turns negative feedback positive, so a loop with jittery latency has a jittery stability margin.
+**A normal computer cannot promise that.** A program on a computer shares the processor with everything else, so its response time varies from microseconds to milliseconds, hundreds of thousands of samples.
 
-An FPGA is not a processor. The design is laid down as digital circuitry: the mixer, filters, PID arithmetic, and sweep generator are separate hardware blocks working **simultaneously**, each producing a result on every clock edge. The latency through the chain is a fixed number of clock cycles, the same on every sample.
+**An FPGA is circuitry, not a program.** The Red Pitaya's chip holds a block of reconfigurable logic, an **FPGA**, beside an ordinary processor. Linien lays out the multiplier, filters, and PID as separate circuits on the FPGA. They all work at once, each producing a result on every 8 ns clock tick, so the delay through them is fixed. The processor runs only the interface:
 
-The two halves of the Zynq split the work:
-
-| | FPGA fabric | ARM CPU |
+| | FPGA | Processor |
 | --- | --- | --- |
-| Handles | demodulation, filtering, PID, DAC output | GUI, network, plotting, parameter changes |
+| Handles | demodulation, filtering, PID, output | interface, network, plotting, settings |
 | Timescale | nanoseconds | milliseconds |
-| Timing | deterministic, fixed latency | jittery, best-effort |
+| Timing | fixed | varies |
 
-Nothing time-critical happens on the CPU. Dragging a gain slider in Linien writes an integer into a register, which the FPGA uses on its next clock cycle; the interface can be as slow as it likes without touching the loop.
+Moving a gain slider in Linien writes a number the FPGA picks up on its next tick; the interface can be as slow as it likes without touching the loop.
 
-### The Discrete-Time PID
+### The PID, Sample by Sample
 
-The textbook controller is continuous:
-
-$$
-u(t) = K_p\,e(t) + K_i\!\int_0^t\! e(t')\,dt' + K_d\,\frac{de}{dt}
-$$
-
-The FPGA works on samples, with sample period $$T$$:
+**On samples, the three terms become simple arithmetic.** With error samples $$e[n]$$ taken every $$T$$:
 
 $$
 u[n] = K_p\,e[n] \;+\; K_i T\sum_{k=0}^{n} e[k] \;+\; \frac{K_d}{T}\big(e[n] - e[n-1]\big)
 $$
 
-In hardware, **proportional** is one multiply, **integral** is an accumulator that adds the error once per clock, and **derivative** is one subtraction against the previous sample.
+Proportional is one multiplication, integral is a running sum, and derivative is the difference from the previous sample. The FPGA does them in whole-number arithmetic, which is why Linien's gains are plain integers like $$P = 900$$, $$I = 30$$, meaningful only inside its own signal chain.
 
-It is all fixed-point integer arithmetic: each gain is an integer multiply followed by a bit shift. That is why Linien's gains are dimensionless integers like $$P = 900$$, $$I = 30$$, meaningful only within this signal chain.
+### What Limits the Speed
 
-### What Actually Limits the Bandwidth
-
-A 125 MHz sample rate does not give a 125 MHz servo.
-
-The bottleneck is the demodulation low-pass filter. Mixing with the 3 MHz reference produces the wanted near-DC term *and* a term at 6 MHz, twice the modulation frequency, which the filter must reject. Rejecting it means averaging over many cycles, and averaging is delay. In OpenQuantum the filters sit at 18 kHz and 9 kHz, so the servo bandwidth is a few kilohertz at best, four to five orders of magnitude below the sample rate.
-
-The laser adds its own limit: its response to current shifts from fast carrier effects to slow heating as frequency drops.
-
-Raising the filter cutoffs buys bandwidth but lets more 6 MHz ripple onto the error signal; lowering them cleans the signal but slows the loop.
+**The averaging filter, not the 8 ns clock.** Multiplying the signal by the 3 MHz reference also produces an unwanted ripple at 6 MHz, twice the reference. The filter must average over many cycles to remove it, and averaging is delay. In OpenQuantum the filters sit at 18 kHz and 9 kHz, so by the delay argument the loop can respond at a few kilohertz at most: thousands of times slower than the clock. Raising the filter frequencies buys speed but lets more ripple through.
 
 ### Integrator Wind-Up
 
-If the laser sits far from the lock point, during acquisition or after a mode hop, the error stays large and one-signed and the integrator keeps growing. When the laser finally reaches the lock point, the stored integral keeps driving it past, and the loop overshoots or fails to catch.
-
-The fix is to clamp the accumulator to what the actuator can deliver and stop integrating while the output is saturated. The simulator uses the same clamp, which is why a large integral gain drives its control trace onto the rail.
+**The running sum can grow too large.** If the laser sits far from the lock point, during acquisition or after a mode hop, the error stays large and one-signed and the sum keeps growing. When the laser finally arrives, the stored sum keeps pushing it past, and the loop overshoots or fails to catch. The fix is to cap the sum at what the laser current can actually deliver. The simulator uses the same cap, which is why a large integral gain drives its output onto the limit.
 
 ## Sideband Locking in OpenQuantum
 
-The picture above locks the carrier directly. OpenQuantum instead locks a **microwave-generated sideband** to the repump transition, and the carrier frequency follows from that lock.
+**OpenQuantum needs two frequencies from one laser.** Module 0 showed that cooling drives F=3 &#8594; F'=4 and a repump must drive F=2 &#8594; F'=3, about 2.9 GHz higher. Rather than a second laser, OpenQuantum makes the repump light from the cooling laser.
 
-**Sideband generation.** A microwave voltage-controlled oscillator (VCO), free-running near $$\Omega_0 \approx 2\pi \times 2.915\text{ GHz}$$, phase-modulates the diode's optical output. Modeling the field under this modulation and expanding with the Jacobi&#8211;Anger identity:
+**A wobbling phase makes new frequencies.** A microwave oscillator (a VCO) at $$\Omega_0 \approx 2\pi \times 2.915$$ GHz wobbles the phase of the laser light. A wave whose phase wobbles regularly is no longer one frequency: it is the same as a set of steady waves, the **carrier** at the original frequency plus **sidebands** above and below it, spaced by exactly the wobble rate $$\Omega_0$$. How the power is shared is set by the **modulation index** $$\beta$$, the size of the wobble: the carrier gets a fraction $$J_0(\beta)^2$$ and each first sideband $$J_1(\beta)^2$$, where $$J_0$$ and $$J_1$$ are Bessel functions. More wobble means more repump and less cooling light.
 
-$$
-E(t) = E_0\exp\!\big[i\omega_c t + i\beta\sin(\Omega_0 t)\big] = E_0\sum_n J_n(\beta)\,e^{i(\omega_c+n\Omega_0)t}
-$$
+**The 3 MHz wiggle is the same thing on a small scale.** It too makes sidebands, only 3 MHz either side of the light it wiggles. On a line's center the two sidebands are absorbed equally and their effects cancel; off center one is absorbed more, and the imbalance is the error signal.
 
-gives a carrier ($$n=0$$) near the rubidium-85 F=3 &#8594; F'=4 cooling transition, and an $$n=1$$ sideband offset by $$\Omega_0$$ near the F=2 &#8594; F'=3 repump transition. Spectroscopy and locking act on the sideband.
+<docs-figure name="sidebands" caption="Carrier and FM sidebands scanned across an absorption line."></docs-figure>
 
-**The 3 MHz dither modulates the microwave, not the laser.** The lock dithers the VCO's tuning input:
+**The upper sideband is locked to the repump line.** The carrier then sits at the repump frequency minus $$\Omega_0$$:
 
 $$
-\Omega(t) = \Omega_0 + \delta\Omega\cos(\omega_d t), \qquad \omega_d = 2\pi \times 3\text{ MHz}
+\nu_\text{carrier} = \nu(F{=}2\to F'{=}3) - \Omega_0/2\pi
 $$
 
-so the sideband wobbles across the repump feature at 3 MHz: FM spectroscopy applied to the sideband instead of the whole laser.
+The transition frequency is fixed by nature, but $$\Omega_0$$, set by the front-panel repump-frequency knob, is free. Turning the knob moves the carrier while the sideband stays locked, which changes the cooling detuning without unlocking. That is how Module 7 searches for the right detuning while acquiring a MOT.
 
-**Demodulation still extracts a slope.** Expanding the detector response $$S(\delta)$$ around the sideband's mean detuning $$\delta_0$$ gives a term at $$\omega_d$$ proportional to $$S'(\delta_0)$$. Demodulating at 3 MHz extracts this error signal and rejects the carrier, which the dither does not move.
-
-**The loop sets the carrier through the offset.** The servo holds
-
-$$
-\omega_c + \Omega_0 = \nu(F{=}2\to F'{=}3) \quad\Longrightarrow\quad \omega_c = \nu(F{=}2\to F'{=}3) - \Omega_0
-$$
-
-The transition frequency is fixed by nature, but $$\Omega_0$$, set by the front-panel repump-frequency knob, is free. Turning the knob moves the carrier, changing the cooling detuning without unlocking. That is how Module 7 searches for the right cooling detuning while acquiring a MOT. The modulation index $$\beta$$ sets how the power is shared: the carrier gets $$J_0(\beta)^2$$ and each first sideband $$J_1(\beta)^2$$, so more repump light means less cooling light.
+**The 3 MHz wiggle is applied to the microwave, not the laser.** Wiggling the VCO frequency wiggles only the sideband across the repump feature, so the lock-in sees the repump feature's slope, while the carrier, which the wiggle does not move, contributes nothing.
 
 <sideband-lock-explorer></sideband-lock-explorer>
 
@@ -165,9 +147,9 @@ The transition frequency is fixed by nature, but $$\Omega_0$$, set by the front-
 3. Why does demodulation phase affect the error-signal shape?
 4. What symptoms would indicate that the feedback sign is wrong?
 5. Why can current modulation produce both frequency modulation and unwanted amplitude modulation?
-6. Why is *jitter* in loop latency more damaging to a servo than latency that is merely large but constant?
-7. The FPGA processes a new sample every 8 ns, yet the servo bandwidth is only a few kilohertz. What sets the real limit, and why?
-8. Using the simulator above: raise P until the loop rings, then add I. What does the integral term fix that proportional gain alone cannot, and what new failure mode does it introduce?
+6. Why is a delay that varies more damaging to a servo than one that is large but constant?
+7. The FPGA processes a new sample every 8 ns, yet the servo responds only at a few kilohertz. What sets the real limit, and why?
+8. Using the simulator above: raise P until the loop rings, then add I. What does the integral term fix that proportional gain alone cannot, and what new failure does it introduce?
 
 ## The Lab
 

@@ -24,7 +24,7 @@ Measure the cloud's temperature: shutter the beams, image the cloud, and extract
 
 ### 1. Acquire Reference Images
 
-Take a MOT image at normal settings, then a background image with no atoms but the same exposure and, as far as possible, the same scattered light. Record the camera gain, exposure, frame rate, lens settings, and region of interest.
+Take a MOT image at normal settings, then a background image with no atoms but the same exposure and, as far as possible, the same scattered light: subtraction removes only what the two images share. Record the camera gain, exposure, frame rate, lens settings, and region of interest.
 
 ### 2. Build A Timing Sequence
 

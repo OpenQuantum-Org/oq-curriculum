@@ -32,7 +32,7 @@ Record the laser model and serial number, current limit, temperature range, and 
 
 ### 2. Turn On at a Conservative Setpoint
 
-Enable temperature control first, at the given starting value, and let it settle. Then enable the current low and raise it slowly to the starting value, recording where lasing begins.
+Enable temperature control first, at the given starting value, and let it settle: the current heats the chip, and without temperature control the chip, and with it the wavelength, drifts. Then enable the current low and raise it slowly to the starting value, recording where lasing begins.
 
 ### 3. Check Output Power and Beam Quality
 
@@ -42,7 +42,7 @@ Measure output power against current over the safe range, and note any change in
 
 At a fixed temperature, scan the current slowly over the approved range, recording current, power, and wavelength at each point. Without a wavemeter, record what you see now and repeat the scan once spectroscopy is built in Module 2.
 
-Look for smooth regions, sudden jumps, and power steps: a stable region shows no beam jumps, power dropouts, or drift after each step. Do not chase an unstable point by raising the current further. With a wavemeter, plot frequency against current and note the local slope.
+Look for smooth regions, sudden jumps, and power steps: a stable region shows no beam jumps, power dropouts, or drift after each step. Do not chase an unstable point by raising the current further: more current moves you along the same pattern of hops and closer to the limit. With a wavemeter, plot frequency against current and note the local slope.
 
 ### 5. Map Temperature Tuning
 

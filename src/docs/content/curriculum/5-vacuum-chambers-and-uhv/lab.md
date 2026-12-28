@@ -57,13 +57,13 @@ For a rate-of-rise test, isolate the chamber from the pumps under supervision an
 
 ### 7. Bake Out
 
-Before heating, list the temperature limits of the viewports, feedthroughs, dispenser, magnets, adhesives, cables, and nearby optics. Follow the schedule in the module background: ramp to 200&#176;C at &#8804;0.5&#176;C/min, soak 72 hours, ramp down at &#8804;0.5&#176;C/min, with the pumps running and the pressure logged throughout. Remove the ion pump's magnets and power supply first. The thermocouple must sit at the hottest point; loose or misplaced, it lets the controller overheat the chamber.
+Before heating, list the temperature limits of the viewports, feedthroughs, dispenser, magnets, adhesives, cables, and nearby optics. Follow the schedule in the module background: ramp to 200&#176;C at &#8804;0.5&#176;C/min, soak 72 hours, ramp down at &#8804;0.5&#176;C/min, with the pumps running and the pressure logged throughout. Remove the ion pump's magnets and power supply first: heat permanently weakens the magnets. The thermocouple must sit at the hottest point; loose or misplaced, it lets the controller overheat the chamber.
 
 Pressure rises during the bake as water leaves the walls; that is expected. What matters is the pressure after cooling: a good bake lowers it and speeds recovery from small disturbances.
 
 ### 8. Transition To Ion Pump
 
-Start the ion pump only below 10⁻⁸ Torr, which can take several hours of turbo pumping. If the pressure is still above 10⁻⁸ Torr after 24 hours, do not start it: a persistent stall usually means a leak or contamination, not a slow pump.
+Start the ion pump only below 10⁻⁸ Torr, which can take several hours of turbo pumping. Every molecule it captures uses up titanium, so starting it low spares its capacity for the years it must hold the vacuum. If the pressure is still above 10⁻⁸ Torr after 24 hours, do not start it: a persistent stall usually means a leak or contamination, not a slow pump.
 
 Record its voltage, current, and the pressure. Its current tracks the gas load: not a calibrated gauge for every gas, but a high or rising current means too much gas. Compare it with the other gauges.
 

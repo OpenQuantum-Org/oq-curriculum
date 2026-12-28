@@ -56,7 +56,7 @@ The input polarization changes the split ratios and the circular polarization do
 
 ### 4. Check Output Paths
 
-At low power, check that each beam passes through the intended region of the chamber.
+At low power, check that each beam passes through the intended region of the chamber. A beam that misses the center cannot help trap, and later its misalignment looks like a power imbalance.
 
 ### 5. Measure Beam Powers
 

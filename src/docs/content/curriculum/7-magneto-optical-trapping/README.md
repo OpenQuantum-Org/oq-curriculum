@@ -1,92 +1,111 @@
 # 7 - Magneto-Optical Trapping
 
-Every subsystem now runs at once: the locked laser sets the detuning, the fiber and launch rig deliver six polarized beams, the coils supply the quadrupole field, and the vacuum holds rubidium vapor thin enough for cold atoms to survive. This page builds on the scattering force, molasses, and repumping of [Module 0](../0-introduction-to-atomic-physics.md) and covers the trap itself: the quadrupole field, capture velocity, and loading.
+Every subsystem now runs at once: the locked laser sets the detuning, the fiber and launch rig deliver six polarized beams, the coils supply the magnetic field, and the vacuum keeps the gas thin enough for cold atoms to survive. This module builds on the scattering force, molasses, and repumping of [Module 0](../0-introduction-to-atomic-physics.md) and explains the trap itself: how the field adds a restoring force, which atoms get caught, and how the cloud fills up.
 
 ## From Molasses To A Trap
 
-Optical molasses gives a damping force $$F \approx -\alpha v$$, with $$\alpha$$ set by the detuning, intensity, and linewidth. It ignores *where* an atom is, so a slow atom drifts out of the beams. Trapping needs a scattering rate that depends on position too, which the magnetic field supplies.
+**Molasses slows atoms but does not hold them.** Module 0's six red-detuned beams push against an atom's motion, giving a friction force $$F \approx -\alpha v$$. The force depends only on velocity, not on position, so a slowed atom still drifts at random and eventually wanders out of the beams. A trap needs a force that also depends on *where* the atom is, pushing it back toward the center.
 
-Anti-Helmholtz coils produce a quadrupole field that vanishes at the center and grows linearly outward. Near the trap center,
+**The field makes the push depend on position.** The anti-Helmholtz coils make a field that is zero at the center and grows in proportion to distance from it. Near the center,
 
 $$
 \vec{B} \approx b\,(x\,\hat{x} + y\,\hat{y} - 2z\,\hat{z})
 $$
 
-The factor of $$-2$$ on the axial component is not a design choice — it is forced by $$\nabla\cdot\vec{B} = 0$$. With cylindrical symmetry the two radial gradients are equal, so the axial gradient must be twice as large and opposite in sign. A gradient quoted as "10–15 G/cm" therefore needs to say which axis it refers to; the trap is roughly twice as stiff along the coil axis as across it.
+where $$z$$ is along the coil axis. The $$-2$$ is not a design choice. Magnetic field lines never start or end, so whatever field flows in across the two radial directions must flow out along the axis: the three gradients add to zero, and with two equal radial gradients the axial one is twice as large. So a quoted gradient must say which axis it means; the trap is about twice as stiff along the coil axis as across it.
 
-The field shifts the excited-state magnetic sublevels by the Zeeman effect, and because that shift is proportional to $$|B|$$, it is proportional to displacement. Take the simplest useful model — a $$J=0 \to J=1$$ transition along one axis, with $$\sigma^+$$ light from one side and $$\sigma^-$$ from the other. An atom displaced to $$+z$$ has its $$m = -1$$ sublevel Zeeman-shifted *toward* resonance with the beam propagating in $$-z$$, and its $$m=+1$$ sublevel shifted away. Selection rules mean the $$\sigma^-$$ beam — the one pushing the atom back toward center — is the one that becomes resonant. The atom scatters preferentially from the beam that returns it to the origin.
+## How the Field Pushes Atoms Back
 
-Both effects enter through the same detuning term. Each beam sees an effective detuning
+The argument, along one axis:
+
+1. **A magnetic field shifts the excited state's energy.** The excited state splits into sublevels, labeled $$m=+1$$ and $$m=-1$$, whose energies shift up and down in proportion to the field: the **Zeeman effect**.
+2. **Here the field grows with distance, so the shift does too.** An atom displaced to $$+z$$ has its $$m=-1$$ sublevel pulled down in energy, toward the red-detuned laser; its $$m=+1$$ sublevel is pushed further away. At $$-z$$ the field reverses, and the roles swap.
+3. **Each beam can drive only one sublevel.** Circular light drives one sublevel or the other according to its handedness (Module 6). The beams are set up so that the beam traveling toward $$-z$$ drives $$m=-1$$, and the beam traveling toward $$+z$$ drives $$m=+1$$.
+4. **So the displaced atom scatters mostly from the beam that pushes it back.** At $$+z$$, the $$m=-1$$ sublevel is nearest resonance, so the atom absorbs mostly from the beam traveling toward $$-z$$, and each absorbed photon kicks it toward the center. At $$-z$$ the same happens in mirror image.
+
+<docs-figure name="zeeman-trap"></docs-figure>
+
+This is why handedness must match the field direction (Module 6): swap either and every step 4 pushes atoms outward.
+
+**Motion and position enter the same way.** Each beam's light is shifted relative to the atom by the Doppler effect, $$kv$$, and by the Zeeman shift, $$\mu' b z/\hbar$$, where $$\mu'$$ measures how strongly the transition responds to the field. The two add:
 
 $$
 \delta_\pm = \delta \mp \left(kv + \frac{\mu' b z}{\hbar}\right)
 $$
 
-where the $$kv$$ term is the Doppler shift and the $$\mu' b z$$ term is the Zeeman shift. Expanding the two-beam force to first order in both small quantities gives the damped-harmonic-oscillator form:
+Molasses turned a velocity $$v$$ into a friction force $$-\alpha v$$. Since a displacement $$z$$ enters exactly like a velocity $$\mu' b z/\hbar k$$, it turns into a restoring force by the same rule:
 
 $$
 F \approx -\alpha v - \kappa z, \qquad \kappa = \frac{\mu' b}{\hbar k}\,\alpha
 $$
 
-The spring constant and the damping coefficient are not independent — they are set by the same scattering physics, related by the ratio of the Zeeman gradient to the Doppler sensitivity. This is why coil current and detuning cannot be optimized separately: changing either moves both $$\alpha$$ and $$\kappa$$.
+**So the spring and the friction cannot be tuned separately.** Both are proportional to $$\alpha$$, which is set by detuning and intensity. Changing the detuning or the coil current changes both at once.
 
-A real MOT is strongly overdamped. An atom displaced from center does not oscillate about the trap center; it creeps back, its motion dominated by the damping term. This is why the cloud looks like a static ball rather than a sloshing one, and why a MOT tolerates surprisingly large imperfections in beam balance — the damping drags atoms back to wherever the force balances.
+**The cloud creeps back rather than oscillating.** In a real MOT the friction is much stronger than the spring. A displaced atom does not swing back and forth through the center; it slides slowly back, like a ball in honey. That is why the cloud looks like a still ball, and why it tolerates sizable beam imbalances: friction drags the atoms to wherever the forces balance.
 
 ## Cooling and Repump Light
 
-[Module 0](../0-introduction-to-atomic-physics.md) explains why atoms leak into the dark F=2 state and how the repump returns them. Without it the MOT is weak or absent: the repump is not an optional brightness enhancer, but what keeps the scattering cycle running.
+**Without the repump there is no MOT.** [Module 0](../0-introduction-to-atomic-physics.md) explains how atoms occasionally fall into the F=2 ground state, where the cooling light cannot reach them. The repump returns them. Without it, every atom goes dark within milliseconds and the trap empties.
 
-## Capture Velocity and Loading
+## Which Atoms Get Caught
 
-A MOT does not cool a gas; it *selects* from one. An atom is captured only if it can be stopped before it crosses the beams. Setting the stopping distance to the beam diameter $$d$$ gives the capture velocity:
+**A MOT does not cool a gas; it picks from one.** An atom is caught only if the beams can stop it before it crosses them. The largest push the light can give is one photon kick per scattering event at the fastest possible scattering rate, $$\Gamma/2$$, a deceleration of $$a_\text{max} = \hbar k\Gamma/2m \approx 1.1\times10^5$$ m/s² for rubidium-85. An atom slowing at a constant rate from speed $$v$$ stops in a distance $$v^2/2a$$. Setting that equal to the beam diameter $$d$$ gives the fastest atom that can be caught, the **capture velocity**:
 
 $$
 v_c \approx \sqrt{2\,a_\text{max}\,d}
 $$
 
-For $$a_\text{max} \approx 1.1\times10^5\ \text{m/s}^2$$ and a 1 cm beam, $$v_c \approx 50$$ m/s. That is an upper bound, since the atom is near resonance for only part of the crossing; a full simulation gives about half. The most probable speed in room-temperature vapor is $$v_p = \sqrt{2k_BT/m} \approx 240$$ m/s, so the MOT fishes in the far slow tail: well under one percent of atoms are below $$v_c$$.
+For a 1 cm beam, $$v_c \approx 50$$ m/s. That is an upper limit, since the atom is near resonance for only part of its crossing; a full simulation gives about half.
 
-So beam diameter matters more than it seems. Capture velocity grows only as $$\sqrt{d}$$, but loading is the flux of slow-tail atoms through the capture surface: the area grows as $$d^2$$ and, for small $$v_c$$, the slow-tail flux as $$v_c^4 \propto d^2$$, so loading grows as roughly $$d^4$$. (The simulation below grows a little more slowly, because real capture velocity rises more slowly than $$\sqrt{d}$$.) Doubling the beam diameter is worth far more than doubling the intensity.
+**The catchable atoms are rare.** The most common speed in room-temperature vapor is about 240 m/s. Only atoms in the slow tail, well under one percent, are below $$v_c$$.
 
-Detuning is a trade-off. More red detuning raises the capture velocity, since faster atoms can still be Doppler-shifted into resonance. But the final temperature, set by Doppler cooling against the heating from random emission kicks, is lowest at $$\delta = -\Gamma/2$$, giving the Doppler limit
+**So beam size matters more than it seems.** The number of atoms caught per second grows with beam size in three ways:
+
+1. **More surface.** Atoms enter through the beams' surface, which grows as $$d^2$$.
+2. **A faster cutoff.** The capture velocity grows as $$\sqrt{d}$$.
+3. **Many more atoms below the cutoff.** A slow atom must be slow in all three directions at once, and slow atoms also cross the surface less often, so the number of catchable atoms arriving grows as $$v_c^4$$, which is $$d^2$$.
+
+Together, loading grows roughly as $$d^4$$. (The simulation below grows a little more slowly, because the real capture velocity rises more slowly than $$\sqrt{d}$$.) Doubling the beam diameter is worth far more than doubling the intensity.
+
+**Detuning trades number against temperature.** Further red detuning lets faster atoms be Doppler-shifted into resonance, so more are caught. But the final temperature is set by cooling against the random kicks of spontaneous emission (Module 0), and that balance is coldest at $$\delta = -\Gamma/2$$, the **Doppler limit**:
 
 $$
 T_D = \frac{\hbar\Gamma}{2k_B} \approx 146\ \mu\text{K}
 $$
 
-for rubidium-85. Far red loads more atoms but leaves them hotter; near $$-\Gamma/2$$ is coldest but catches fewer. OpenQuantum's 10–14 MHz, about $$-2\Gamma$$, sits on the loading side, because for a first MOT a bright cloud is worth more than a cold one. (Sub-Doppler mechanisms often beat $$T_D$$, giving tens of microkelvin; Module 8 measures it.)
+for rubidium-85. Far red catches more atoms but leaves them hotter; near $$-\Gamma/2$$ is coldest but catches fewer. OpenQuantum's 10–14 MHz, about $$-2\Gamma$$, is on the catching side, because for a first MOT a bright cloud is worth more than a cold one. (Effects beyond this simple picture often cool below $$T_D$$, to tens of microkelvin; Module 8 measures it.)
 
 <mot-capture-explorer></mot-capture-explorer>
 
-The loading curve is often described by
+## How the Cloud Fills
+
+**Atoms arrive at a steady rate and leave in proportion to how many are there.** Atoms are caught at a constant rate $$R$$, set by the vapor density and the capture velocity. Each trapped atom is knocked out by a background-gas collision after an average time $$\tau$$ (Module 5), so atoms leave at a rate $$N/\tau$$:
 
 $$
-N(t)=N_\infty\left(1-e^{-t/\tau}\right),
+\frac{dN}{dt} = R - \frac{N}{\tau}
 $$
 
-where $$N_\infty$$ is the steady-state atom number and $$\tau$$ the loading time. Atoms enter at a constant rate $$R$$, set by the vapor density and capture velocity, and leave at a rate proportional to how many are there:
+**The cloud stops growing when the two rates balance.** Setting $$dN/dt = 0$$ gives the final number, $$N_\infty = R\tau$$. On the way there, the gap to the final number shrinks by the same fraction each moment, so the cloud fills exponentially:
 
 $$
-\frac{dN}{dt} = R - \frac{N}{\tau} \quad\Longrightarrow\quad N_\infty = R\tau
+N(t)=N_\infty\left(1-e^{-t/\tau}\right)
 $$
 
-The loss time $$\tau$$ is set by background-gas collisions, so it scales inversely with pressure: the reason for Module 5's vacuum work.
-
-Rubidium vapor appears in *both* terms. A hotter dispenser raises $$R$$, but the extra rubidium is background gas too, lowering $$\tau$$. Past the optimum, adding rubidium *dims* the MOT, often after a bright flare. Maximize the product $$R\tau$$, not either factor.
+**Rubidium appears on both sides.** A hotter dispenser raises $$R$$, but the extra rubidium is also background gas, which shortens $$\tau$$. Past the best setting, adding rubidium *dims* the MOT, often after a bright flare. Maximize the product $$R\tau$$, not either factor.
 
 ## What A Good MOT Looks Like
 
-* **Small and sharply bounded:** a compact ball about a millimeter across with a clear edge. A large, soft glow filling the beam overlap is fluorescing vapor, not a trap.
-* **At the field zero,** not at the beam intersection. A cloud sitting off to one side means imbalanced beams.
-* **Responsive to coil current:** more current visibly compresses it. A bright spot that ignores the coils is stray light.
+* **Small and sharply bounded:** a compact ball about a millimeter across with a clear edge. A large, soft glow filling the beam overlap is glowing vapor, not a trap.
+* **At the field zero,** not at the beam crossing. A cloud sitting off to one side means unbalanced beams.
+* **Responsive to coil current:** more current visibly squeezes it, because a steeper gradient makes the spring stiffer. A bright spot that ignores the coils is stray light.
 * **Bright:** $$10^6$$ to $$10^8$$ atoms, easy to see on a camera and often faintly by a dark-adapted eye.
-* **Stable** over seconds to minutes, loading in about a second. A trap that appears and vanishes within a second is being destroyed, usually by lock drift or a dispenser pressure burst.
+* **Stable** over seconds to minutes, filling in about a second. A trap that appears and vanishes within a second is being destroyed, usually by lock drift or a pressure burst from the dispenser.
 
-A marginal MOT is dim, oversized, drifting, and hypersensitive to every parameter: one of the five conditions in the troubleshooting reference is barely met.
+A marginal MOT is dim, oversized, drifting, and hypersensitive to every setting: one of the conditions above is barely met.
 
 ## Review Questions
 
-1. Why does optical molasses cool atoms but not trap them spatially?
+1. Why does optical molasses cool atoms but not trap them?
 2. Why is the axial field gradient necessarily twice the radial one, and what does that imply for trap stiffness?
 3. Why can coil current and detuning not be optimized independently?
 4. A MOT captures well under 1% of the vapor. Why does doubling the beam diameter help far more than doubling the intensity?

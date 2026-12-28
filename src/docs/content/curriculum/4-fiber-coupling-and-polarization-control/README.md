@@ -1,198 +1,175 @@
 # 4 - Fiber Coupling and Polarization Control
 
-The locked laser's light reaches the rest of the apparatus through a polarization-maintaining (PM) fiber. Coupling into it is hard for two reasons. A single-mode fiber accepts only light that matches its one spatial mode: the right position, angle, waist size, and wavefront curvature at the fiber face. And a PM fiber preserves polarization only if the input is aligned to one of its two principal axes; otherwise the output polarization drifts with temperature and handling.
+The locked laser sits on one part of the table and the MOT on another. OpenQuantum carries the light between them through an optical fiber, which also cleans up the beam and keeps its polarization fixed. This module explains why coupling into that fiber is hard, and how to do it.
 
 <docs-figure name="gaussian-mode-match" caption="Matching the incoming beam's waist to the fiber mode."></docs-figure>
 
-## How a Single-Mode Fiber Works
+## How a Fiber Guides Light
 
-The fiber core has a slightly higher refractive index than the cladding around it, so a ray striking the boundary shallowly enough is totally internally reflected. That sets the acceptance cone, described by the numerical aperture:
+**Light that meets a boundary at a shallow angle is reflected completely.** Light slows down in glass by a factor $$n$$, the refractive index. Passing from a higher index into a lower one, it bends away from the boundary's perpendicular, and past a certain shallow angle it cannot get out at all: it is reflected entirely. This is **total internal reflection**.
+
+**A fiber is a glass core inside glass of slightly lower index.** Light traveling nearly along the core keeps hitting the boundary at a shallow angle, so it is reflected back in each time and follows the fiber around bends. Light entering at too steep an angle leaks out. The steepest angle that still stays in sets the fiber's acceptance cone, measured by its **numerical aperture**:
 
 $$
 \text{NA} = \sqrt{n_\text{core}^2 - n_\text{clad}^2}
 $$
 
-Light steeper than $$\arcsin(\text{NA})$$ leaks into the cladding, so the focused beam's convergence angle must fit inside this cone.
+so light must arrive within an angle of about $$\arcsin(\text{NA})$$ of the axis.
 
-The ray picture misses what makes single-mode fiber useful. The core is a waveguide, which supports a discrete set of **modes**: transverse field patterns that propagate without changing shape. Their number is set by the V-number:
+<docs-figure name="fiber-guiding"></docs-figure>
+
+## Why Single-Mode Fiber
+
+**A narrow core allows only one pattern of light.** Light in the core is a wave, and it can travel down the fiber only in patterns that fit across the core, the way only whole numbers of wavelengths fit in Module 1's cavity. A wide core fits many patterns, called **modes**; a narrow one fits fewer; below a certain size it fits exactly one. How many fit is measured by the **V-number**,
 
 $$
 V = \frac{2\pi a}{\lambda}\,\text{NA}
 $$
 
-where $$a$$ is the core radius. Below $$V = 2.405$$, the first zero of the Bessel function $$J_0$$, the fiber supports exactly one guided mode, LP$$_{01}$$, whose profile is very nearly Gaussian.
+which compares the core radius $$a$$ with the wavelength. Below $$V = 2.405$$ (the exact value comes from solving for the mode shapes) only one mode fits, and its profile is very nearly a Gaussian bell.
 
-At 780 nm that is demanding: a typical single-mode fiber has a 4–5 µm core and NA ≈ 0.13, giving $$V \approx 2.3$$, just under cutoff. A 50 µm multimode fiber has $$V \approx 40$$ and about a thousand modes; its output is speckle that changes when you touch the fiber.
+At 780 nm that takes a core only 4–5 µm across: with NA ≈ 0.13, $$V \approx 2.3$$, just under the limit. A 50 µm multimode fiber has $$V \approx 40$$ and about a thousand modes; its output is a speckle pattern that changes when you touch the fiber.
 
-The single mode makes the fiber a **spatial filter**:
+**One mode makes the fiber a filter.** Because only one pattern can travel:
 
-* Only the part of the input that overlaps LP$$_{01}$$ is guided, however astigmatic or aberrated the beam. The rest radiates away in the first few centimeters.
-* So the output is always the same clean, near-Gaussian mode. Misalignment costs *power*, not beam quality.
-* The two ends are mechanically decoupled: the output points where the fiber port points, wherever the laser drifts.
+* only the part of the input light that matches it is carried; the rest leaks out in the first few centimeters;
+* so the output is always the same clean Gaussian beam, and misalignment costs power, not beam quality;
+* and the output points wherever the fiber's end points, however the laser drifts.
 
-The same fact makes the fiber ruthless about mismatch. The mode-field diameter here is about 5 µm, so the focused spot must land on a target a few micrometers across, at the right angle and with the right waist. A beam that looks aligned by eye can couple almost nothing.
+**One mode also makes coupling hard.** The mode is about 5 µm across, so the focused beam must land on a target a few micrometers wide, at the right angle and with the right size. A beam that looks aligned by eye can couple almost nothing.
 
-## Polarization Basics
+## Polarization
 
-The electric field of a beam oscillates in the plane transverse to it. In linear polarization it oscillates along a fixed line; in circular polarization it rotates at constant magnitude; elliptical is the general case.
+**Polarization is the direction the electric field shakes.** Light's field oscillates across the beam. If it shakes along one fixed line, the light is **linearly** polarized. If it turns in a circle, at constant strength, it is **circularly** polarized; anything in between is elliptical.
 
-A half-wave plate rotates linear polarization: input at angle $$\theta$$ to its axis comes out rotated by $$2\theta$$. A quarter-wave plate turns linear polarization at 45° to its axes into circular.
+**Any polarization can be split into two perpendicular parts.** A field at angle $$\theta$$ to some axis is the sum of a part $$E\cos\theta$$ along the axis and $$E\sin\theta$$ across it. Every polarization optic works by treating those two parts differently.
 
-As Jones vectors, horizontal and vertical polarization are
+**A waveplate delays one part.** A waveplate is a crystal in which light polarized along one axis, the **slow axis**, travels slightly slower than light along the other, the **fast axis**. After the plate, one part lags the other:
+
+* **Half-wave plate.** A delay of half a cycle flips the sign of one part. A field at $$+\theta$$ to the axis comes out at $$-\theta$$, its mirror image: the polarization has turned by $$2\theta$$. Rotating the plate therefore rotates linear polarization to any angle.
+* **Quarter-wave plate.** A delay of a quarter cycle puts the two parts out of step: one peaks while the other passes zero. With equal parts, input at 45°, the field's tip traces a circle: circular polarization.
+
+<docs-figure name="waveplate-flip"></docs-figure>
+
+**A mirror reverses circular handedness.** Handedness is defined looking along the beam, and a mirror reverses the beam's direction while the field keeps turning the same way in space. So polarization diagrams need arrows showing which way the beam goes.
+
+## Beam Splitters and Power Control
+
+**A polarizing beam splitter (PBS) separates the two parts.** It transmits light polarized along its axis and reflects the perpendicular part. For linear input at angle $$\theta$$ to the axis, the transmitted field is $$E\cos\theta$$, and since power goes as the field squared,
 
 $$
-\begin{pmatrix}1\\0\end{pmatrix}
-\qquad\text{and}\qquad
-\begin{pmatrix}0\\1\end{pmatrix}.
+P = P_0 \cos^2 \theta
 $$
 
-A waveplate delays the field component along its slow axis relative to its fast axis: by $$\pi$$ for a half-wave plate, $$\pi/2$$ for a quarter-wave plate. The axes marked on the mount define which component is delayed.
-
-## Mirrors and Polarizing Beam Splitters
-
-A mirror reverses the handedness of circular polarization, because handedness is defined relative to the propagation direction, which the mirror reverses. Polarization diagrams therefore need arrows showing beam direction.
-
-A polarizing beam splitter (PBS) transmits one linear polarization and reflects the other. A half-wave plate before it makes a variable power splitter.
+**So a half-wave plate before a PBS is a power dial.** Rotating the plate rotates $$\theta$$, which moves power smoothly between the two outputs without touching the laser.
 
 <docs-figure name="pbs-waveplate-power" caption="A half-wave plate before a PBS sets the power in each output."></docs-figure>
 
-For an ideal PBS, the transmitted power follows Malus's law in the angle between the input polarization and the PBS axis:
+A little leakage through the wrong port is normal. Much more points to dirty optics, stressed glass, a wrong waveplate angle, or a poorly collimated beam.
 
-$$
-P = P_0 \cos^2 \theta.
-$$
+## Polarization-Maintaining Fiber
 
-A little leakage through the wrong port is normal. Poor extinction can also mean dirty optics, stress birefringence, a wrong waveplate angle, or a poorly collimated beam.
+**Ordinary fiber scrambles polarization.** In a round, unstressed core, the two polarizations travel at exactly the same speed. Nothing distinguishes them, so any small bend, twist, or temperature change moves light freely between them, and the output polarization wanders.
 
-## PM Fiber and Strain Rods
+**PM fiber makes the two polarizations travel at different speeds.** Two **strain rods**, made of glass that shrinks more on cooling than the fiber's silica, run alongside the core. As the hot fiber cools after drawing, the rods try to shrink more than the glass around them and cannot, so they squeeze the core along one direction. Squeezed glass has a slightly different index for light polarized along the squeeze than across it. The fiber now has a **slow axis** and a **fast axis**, like a waveplate miles long.
 
-An ordinary single-mode fiber does *not* preserve polarization. Its mode comes in two orthogonal polarizations with identical propagation constants in a round, unstressed core. Degenerate modes mix under any small perturbation, a bend, a twist, a temperature change, so the output polarization wanders.
-
-A PM fiber breaks the symmetry with **strain rods**: two rods of boron-doped glass, which expands with heat much more than silica, embedded in the cladding on either side of the core. The fiber is drawn hot and stress-free. As it cools, the rods try to shrink more than the silica around them but cannot, freezing a strongly asymmetric stress across the core.
-
-Glass is photoelastic, so that stress makes the index asymmetric: a **slow axis** (higher index) and a perpendicular **fast axis** (lower index). The two polarizations are no longer degenerate. Common rod geometries are PANDA (two round rods), bow-tie, and elliptical-clad.
-
-The effect is measured by the beat length, over which the two axes slip one full wave of relative phase:
+**Different speeds protect the polarization.** The two polarizations slip one full cycle relative to each other every **beat length**,
 
 $$
 L_B = \frac{\lambda}{\Delta n}
 $$
 
-With a typical $$\Delta n \approx 3\text{–}5 \times 10^{-4}$$, the beat length at 780 nm is a couple of millimeters. To mix the two modes, a perturbation must vary on that scale. Ordinary bends and thermal gradients are far too gradual, so light launched on one axis *stays* on it.
+where $$\Delta n$$ is their index difference. With $$\Delta n \approx 4 \times 10^{-4}$$, that is about 2 mm at 780 nm. To move light from one polarization to the other, a disturbance must keep in step with that slip, changing over millimeters. Bends and temperature changes vary over centimeters or more, so they cannot, and light launched on one axis stays on it.
 
-Only light on a principal axis is preserved. Launch at angle $$\theta$$ to the slow axis and the power splits, $$\cos^2\theta$$ and $$\sin^2\theta$$, into two components whose relative phase drifts, so the output wanders through elliptical states. The connector key holds the slow axis at a known orientation, so the launch angle is repeatable.
+**Light between the axes is not protected.** Launched at angle $$\theta$$ to the slow axis, the light splits into two parts, $$\cos^2\theta$$ of the power on one axis and $$\sin^2\theta$$ on the other. The two travel at different speeds, so their relative timing drifts with temperature and handling, and the output polarization wanders through elliptical states.
 
-Misalignment is costly in extinction but cheap in power, which makes it easy to miss:
+**The error is easy to miss.** A polarizer after the fiber passes at most the main part and at least the small one, so the ratio of maximum to minimum power, the **extinction ratio**, is
 
 $$
-\text{ER} = -20\log_{10}(\tan\theta)
+\text{ER} = 10\log_{10}\frac{P_\text{max}}{P_\text{min}} = 10\log_{10}\frac{\cos^2\theta}{\sin^2\theta} = -20\log_{10}(\tan\theta)\ \text{dB}
 $$
 
-A 1° launch error still couples 99.97% of the power, so the power meter shows nothing wrong, but it caps the extinction ratio at about 35 dB; 2° gives 29 dB and 5° about 21 dB. Only an analyzer shows it.
-
-To align to the slow axis, launch linear polarization, rotate it while watching the output through an analyzer, and maximize the extinction ratio. Axis marks help, but the measurement decides.
+A 1° launch error still sends 99.97% of the power onto the main axis, so a power meter shows nothing wrong, yet it caps the extinction ratio at about 35 dB; 2° gives 29 dB and 5° about 21 dB. Only a polarizer shows it.
 
 <docs-figure name="pm-fiber-axes" caption="Launching on one axis versus splitting between both."></docs-figure>
 
-The extinction ratio is commonly expressed as
-
-$$
-\text{ER} = 10\log_{10}\left(\frac{P_\text{max}}{P_\text{min}}\right)\ \text{dB}.
-$$
-
-If the extinction ratio changes when you move the fiber gently, the launch is off-axis or the fiber is stressed.
+**So align by measuring extinction.** Launch linear polarization, rotate it while watching the output through a polarizer, and maximize the extinction ratio. The connector key holds the slow axis at a known angle, which makes the launch repeatable, but the measurement decides. If the extinction ratio changes when you move the fiber gently, the launch is off-axis or the fiber is stressed.
 
 ## Mode Matching
 
-Coupling efficiency is the overlap between the incoming mode and the fiber mode. In practice you optimize:
+**Coupling efficiency is how well the incoming beam matches the fiber's one mode.** Six things must be right:
 
-* lateral position at the fiber face;
-* beam angle into the fiber;
-* waist size;
-* waist location;
-* polarization alignment for PM fiber;
-* cleanliness of optics and connector faces.
+* the position at the fiber face;
+* the angle into the fiber;
+* the size of the focused spot;
+* where along the beam the spot is smallest;
+* the polarization, for PM fiber;
+* clean optics and connector faces.
 
 <docs-figure name="fiber-alignment-parameters" caption="Position, angle, waist size, and waist location errors."></docs-figure>
 
-Lenses set the waist size and location; steering mirrors upstream set the position and angle.
+Lenses set the spot's size and location; steering mirrors upstream set its position and angle.
 
 ## Beam Walking: Why Two Mirrors
 
-With the waist set, four things must be right at once: the beam's horizontal and vertical **position** at the fiber face, and its horizontal and vertical **angle**. A kinematic mirror mount has two adjustments, so two mirrors give four for four. That is why fiber setups have exactly two mirrors before the coupler.
+**Four things must be set, so it takes two mirrors.** With the spot size fixed, the beam's horizontal and vertical **position** at the fiber and its horizontal and vertical **angle** must all be right. A mirror mount has two knobs, so two mirrors give four knobs for four unknowns.
 
-One mirror is not enough. Tilting it pivots the beam about a point on its surface, changing position and angle at the fiber **together**, in a fixed ratio. Two pivots separated along the beam break that link: the near mirror mostly changes the angle at the fiber, the far one mostly the position.
-
-The coupling lens swaps the two: where the spot lands on the core follows the beam's angle at the lens, and the angle it enters at follows the beam's position there.
+**One mirror cannot set position and angle separately.** Tilting a mirror pivots the beam about a point on its surface, changing the position and the angle at the fiber together, in a fixed ratio. Two mirrors at different distances break that link: the near mirror mostly changes the angle at the fiber, the far one mostly the position. The coupling lens then swaps the two: where the spot lands follows the beam's angle at the lens, and the angle it enters at follows the beam's position there.
 
 <beam-walking-explorer></beam-walking-explorer>
 
-### Why Optimizing One Knob at a Time Fails
+### Why One Knob at a Time Fails
 
-Peaking each knob in turn does not converge. In the four-dimensional space, the coupled-power peak is **narrow and diagonal**: an offset beam tilted back toward the core still couples fairly well, so position and angle errors partly cancel. The peak is a long, thin ridge running diagonally across the knobs.
+**The coupling peak is a narrow diagonal ridge.** A beam that is off-center but tilted back toward the core still couples fairly well, because the two errors partly cancel. So high coupling lies along a long, thin ridge running diagonally across the knobs, not at a round hilltop.
 
-Peaking one mirror climbs to the top of a *cross-section* of the ridge. Every knob then reads as optimal, since turning any one alone makes things worse, while the true maximum lies far along the ridge.
+**Each knob alone only finds the ridge's crest.** Peaking one mirror climbs to the top of a cross-section through the ridge. At that point every knob reads as optimal, since turning any one alone lowers the power, while the true maximum lies far along the ridge.
 
 ### The Walk
 
-Beam walking moves two knobs as a pair, so each step travels *along* the ridge:
+**Moving two knobs as a pair travels along the ridge:**
 
 1. Peak the coupled power using the second mirror alone. Note the value.
-2. Deliberately turn one axis of the **first** mirror a small amount. The power will drop.
+2. Turn one axis of the **first** mirror a small amount. The power drops.
 3. Recover the peak using the **same axis** of the second mirror.
-4. Compare the new peak with the old one. If it is higher, you walked the right way — repeat step 2 in the same direction. If it is lower, walk the other way.
-5. When that axis stops improving, repeat for the other axis (horizontal, then vertical), and shrink the step size as you converge.
+4. If the new peak is higher than the old one, you walked the right way: repeat step 2 in the same direction. If lower, walk the other way.
+5. When that axis stops improving, repeat for the other axis, and shrink the steps as you converge.
 
-Each pair keeps the beam near the core while scanning the angle through it, the diagonal direction single-knob search cannot reach. The rule: **your number should always be going up.** When it plateaus, walk a different pair, or revisit the collimation and waist.
+Each pair keeps the beam near the core while turning its angle, the diagonal move single knobs cannot make. The rule: **your number should always be going up.** When it plateaus, walk the other axis, or revisit the collimation and spot size.
 
-Before first light, send a visual fault locator (a visible laser) backward through the fiber. It emerges from the coupler along the exact axis your beam must follow. Overlapping the laser with it gets you to first light, the hardest step; from there the walk takes over.
+**Before first light, send a visible laser backward through the fiber.** A visual fault locator does this: its beam leaves the coupler along exactly the path your beam must follow in. Overlapping the two gets you to first light, the hardest step; from there the walk takes over.
 
 ## Two-Lens Diode-to-Fiber Coupling in OpenQuantum
 
-OpenQuantum uses two mounted aspheric lenses: **CM230** near the diode captures its divergent output, and **CM240** near the fiber port focuses it into the fiber mode.
+**OpenQuantum uses two lenses: one to catch the diode's light, one to focus it into the fiber.** CM230 sits near the diode and CM240 near the fiber port.
 
-**Collimating the diode (CM230).** The diode emits from a tiny facet with a large, asymmetric divergence, roughly 8&#176; &#215; 32&#176; half-angle. To collimate a point source, the lens sits one focal length from it:
+**The first lens must be short and close.** The diode's light spreads fast, at roughly 8° × 32° (Module 1). A lens placed one focal length from it turns the spreading light into a parallel beam. A short focal length, about 4.5 mm, keeps the lens close enough to catch the wide spread and keeps the parallel beam a few millimeters across, small enough for standard optics.
 
-$$
-d = f
-$$
-
-CM230 has a **short** focal length, about 4.5 mm, for two reasons: its NA must satisfy $$\text{NA}_\text{lens} \geq \sin\theta_\text{half-angle}$$ to catch the beam's wide wings, and the collimated diameter $$D \approx 2f\tan\theta$$ must stay small enough for 1" optics.
-
-**Focusing into the fiber (CM240).** The second lens focuses the collimated beam into the fiber, whose NA (about 0.12) is much lower than the diode's. A collimated beam of waist $$w$$ through a lens of focal length $$f$$ focuses to about
+**The second lens sets the spot size.** A lens focusing a parallel beam of radius $$w$$ cannot make a spot smaller than diffraction allows, about
 
 $$
 w_0' \approx \frac{f\lambda}{\pi w}
 $$
 
-CM240's **longer** focal length, about 8.0 mm, makes this spot match the fiber's mode-field diameter.
+so a longer focal length gives a larger spot. CM240's 8.0 mm makes the spot match the fiber's mode.
 
-**Why aspheric.** At this NA a spherical lens adds spherical aberration: outer rays focus short of central ones. An asphere at the wrong distance does the same, which is why a misplaced collimating lens gives a visibly non-Gaussian beam, not just a soft one.
+**Both are aspheric.** A lens with ordinary spherical surfaces focuses the outer part of a wide beam slightly closer than the center, smearing the spot. An asphere's surface is shaped to bring them all to one point, but only at the right distance: a misplaced collimating lens gives a visibly non-Gaussian beam.
 
-**Coupling efficiency** is the overlap integral of the two modes:
-
-$$
-\eta = \frac{\left|\int E_\text{beam}\,E_\text{fiber}^{*}\,dA\right|^2}{\int|E_\text{beam}|^2\,dA \int|E_\text{fiber}|^2\,dA}
-$$
-
-In practice it comes down to **mode-size matching**, set by CM240's focal length, and **alignment**, set by the steering mirrors.
-
-**Sanity check.** The two lenses image the diode's emitting spot onto the fiber face, magnified by the ratio of their focal lengths:
+**A sanity check on the best possible coupling.** Together, the two lenses image the diode's emitting spot onto the fiber, magnified by the ratio of their focal lengths:
 
 $$
-M \approx \frac{f_{\text{CM240}}}{f_{\text{CM230}}} \approx \frac{8.0\text{ mm}}{4.5\text{ mm}} \approx 1.8\times
+M \approx \frac{8.0\text{ mm}}{4.5\text{ mm}} \approx 1.8
 $$
 
-The diode's mode is roughly 0.5 µm × 1.5 µm in radius (Module 1), so its image is about 0.9 µm × 2.7 µm, against a fiber mode radius of about 2.5 µm. The long axis matches well; the short axis is undersized. For Gaussian profiles the overlap factorizes, $$\eta = \eta_x \eta_y$$ with $$\eta_i = \frac{2 w_i w_f}{w_i^2 + w_f^2}$$, giving about 64% before aberration, misalignment, or reflection loss. Against that ceiling, the OpenQuantum target of about 53% is a good result.
+The diode's spot is about 0.5 µm × 1.5 µm in radius, so its image is about 0.9 µm × 2.7 µm, against a fiber mode about 2.5 µm in radius. The long side matches; the short side is too small. For two Gaussian bells of radii $$w_i$$ and $$w_f$$, the fraction that couples along one direction is $$2w_iw_f/(w_i^2 + w_f^2)$$, and the two directions multiply: about 64% before any aberration, misalignment, or reflection loss. Against that ceiling, OpenQuantum's target of about 53% is a good result.
 
-*(These focal lengths and NAs are for the C230/C240 asphere family; check the exact part suffix on your BOM, which sets the coating and mount.)*
+*(These focal lengths are for the C230/C240 asphere family; check the exact part on your bill of materials, which sets the coating and mount.)*
 
 ## Review Questions
 
 1. Why does a single-mode fiber reject most misaligned beams, and what does it do to the beam that *does* get through?
 2. A fiber has $$V = 2.3$$ at 780 nm. What happens to its mode structure if the same fiber is used at 500 nm?
 3. Why does an ordinary single-mode fiber fail to preserve polarization, and how do strain rods fix it?
-4. A PM fiber is launched 2° off its slow axis. Why is this nearly invisible on a power meter but obvious on an analyzer?
+4. A PM fiber is launched 2° off its slow axis. Why is this nearly invisible on a power meter but obvious on a polarizer?
 5. What does a half-wave plate do to linear polarization, and why can a PBS plus half-wave plate control power?
 6. Why is one steering mirror geometrically insufficient to couple into a fiber?
 7. Every knob is at a local maximum but the coupling is poor. What is going on, and what do you do about it?
