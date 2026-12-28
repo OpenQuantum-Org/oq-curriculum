@@ -356,6 +356,369 @@ function PhaseWalk() {
   )
 }
 
+/* Module 2: which atoms each beam addresses */
+
+function VelocityClasses() {
+  const panels = [
+    { x0: 40, title: 'Laser below resonance', v: 0.55 },
+    { x0: 420, title: 'Laser on resonance', v: 0 },
+  ]
+  const W = 300
+  const BASE = 190
+  const H = 110
+  return (
+    <svg viewBox="0 0 760 240" role="img" aria-label="Off resonance the pump and probe address atoms moving in opposite directions; on resonance both address the atoms at rest">
+      <defs>
+        {arrowHead('vc-ah-orange', ORANGE)}
+        {arrowHead('vc-ah-nutmeg', NUTMEG)}
+        {arrowHead('vc-ah-sub', SUB)}
+      </defs>
+      {panels.map(({ x0, title, v }) => {
+        const X = (u: number) => x0 + ((u + 1) / 2) * W
+        const Y = (n: number) => BASE - n * H
+        const bell = (u: number) => gauss(u, 0, 0.38)
+        const same = v === 0
+        return (
+          <g key={title}>
+            <Title x={x0 + W / 2} y={24} anchor="middle">
+              {title}
+            </Title>
+            <line x1={x0 + 70} y1={48} x2={x0 + 130} y2={48} stroke={ORANGE} strokeWidth="2.4" markerEnd="url(#vc-ah-orange)" />
+            <Label x={x0 + 64} y={52} anchor="end" color={ORANGE}>
+              pump
+            </Label>
+            <line x1={x0 + W - 70} y1={48} x2={x0 + W - 130} y2={48} stroke={NUTMEG} strokeWidth="2.4" markerEnd="url(#vc-ah-nutmeg)" />
+            <Label x={x0 + W - 64} y={52} color={NUTMEG}>
+              probe
+            </Label>
+            <path d={curve(bell, -1, 1, X, Y)} fill={NUTMEG} fillOpacity="0.1" stroke={TEXT} strokeWidth="1.8" />
+            <line x1={X(-1)} y1={BASE} x2={X(1) + 8} y2={BASE} stroke={SUB} strokeWidth="1.2" markerEnd="url(#vc-ah-sub)" />
+            <line x1={X(0)} y1={BASE - 3} x2={X(0)} y2={BASE + 3} stroke={SUB} />
+            <Label x={X(0)} y={BASE + 16} anchor="middle">
+              0
+            </Label>
+            {/* the pump talks to atoms moving toward it (negative velocity), the probe to the opposite */}
+            <line x1={X(-v)} y1={BASE} x2={X(-v)} y2={Y(bell(-v))} stroke={ORANGE} strokeWidth="3" />
+            {!same && <line x1={X(v)} y1={BASE} x2={X(v)} y2={Y(bell(v))} stroke={NUTMEG} strokeWidth="3" />}
+            {same ? (
+              <Label x={X(0)} y={Y(1) - 10} anchor="middle" color={TEXT}>
+                both beams: atoms at rest
+              </Label>
+            ) : (
+              <>
+                <Label x={X(-v)} y={BASE + 16} anchor="middle" color={ORANGE}>
+                  pump's atoms
+                </Label>
+                <Label x={X(v)} y={BASE + 16} anchor="middle" color={NUTMEG}>
+                  probe's atoms
+                </Label>
+              </>
+            )}
+            <Label x={x0 + W / 2} y={BASE + 36} anchor="middle">
+              atom velocity along the beams
+            </Label>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+function Crossover() {
+  const GX0 = 230
+  const GX1 = 530
+  const G = 200
+  const E1 = 92
+  const E2 = 48
+  const MID = (E1 + E2) / 2
+  return (
+    <svg viewBox="0 0 760 236" role="img" aria-label="Laser halfway between two transitions: for one moving atom the pump is shifted up to one transition and the probe down to the other">
+      <defs>
+        {arrowHead('co-ah-orange', ORANGE)}
+        {arrowHead('co-ah-nutmeg', NUTMEG)}
+      </defs>
+      <line x1={GX0} y1={G} x2={GX1} y2={G} stroke={TEXT} strokeWidth="2" />
+      <line x1={GX0} y1={E1} x2={GX1} y2={E1} stroke={TEXT} strokeWidth="2" />
+      <line x1={GX0} y1={E2} x2={GX1} y2={E2} stroke={TEXT} strokeWidth="2" />
+      <line x1={GX0} y1={MID} x2={GX1} y2={MID} stroke={SUB} strokeWidth="1.4" strokeDasharray="5 4" />
+      <Label x={GX0 - 10} y={G + 4} anchor="end">
+        shared ground level
+      </Label>
+      <Label x={GX1 + 10} y={E2 + 4}>
+        transition ν₂
+      </Label>
+      <Label x={GX1 + 10} y={E1 + 4}>
+        transition ν₁
+      </Label>
+      <Label x={GX0 - 10} y={MID + 4} anchor="end">
+        laser, halfway
+      </Label>
+      <line x1={330} y1={G - 4} x2={330} y2={E2 + 6} stroke={ORANGE} strokeWidth="2.6" markerEnd="url(#co-ah-orange)" />
+      <Label x={322} y={140} anchor="end" color={ORANGE}>
+        pump, shifted up
+      </Label>
+      <line x1={430} y1={G - 4} x2={430} y2={E1 + 6} stroke={NUTMEG} strokeWidth="2.6" markerEnd="url(#co-ah-nutmeg)" />
+      <Label x={438} y={140} color={NUTMEG}>
+        probe, shifted down
+      </Label>
+      <Label x={380} y={226} anchor="middle">
+        one group of moving atoms sees both beams shifted by equal and opposite amounts
+      </Label>
+    </svg>
+  )
+}
+
+/* Module 3: wiggling the frequency reads out the slope */
+
+function DitherSlope() {
+  const X = (u: number) => 380 + u * 300
+  const Y = (y: number) => 150 - y * 110
+  const peak = (u: number) => 1 / (1 + (u / 0.28) ** 2)
+  const pts = [
+    { u: -0.4, note: 'in step', k: 1 },
+    { u: 0, note: 'no wiggle at this rate', k: 0 },
+    { u: 0.4, note: 'opposite step', k: -1 },
+  ]
+  const trace = (x0: number, yc: number, amp: number, cycles: number, sign: number) =>
+    curve((t) => sign * amp * Math.sin(2 * Math.PI * cycles * t), 0, 1, (t) => x0 + t * 110, (y) => yc - y, 80)
+  return (
+    <svg viewBox="0 0 760 300" role="img" aria-label="Wiggling the laser frequency on the rising side, the top, and the falling side of a peak: the signal wiggles in step, not at all, and in opposite step">
+      <path d={curve(peak, -1, 1, X, Y)} fill="none" stroke={TEXT} strokeWidth="2" />
+      <Label x={X(1)} y={Y(0) + 18} anchor="end">laser frequency</Label>
+      <Label x={X(-1)} y={Y(0.2)}>signal</Label>
+      {pts.map(({ u, note, k }) => {
+        const x0 = X(u) - 55
+        return (
+          <g key={u}>
+            <line x1={X(u - 0.08)} y1={Y(peak(u))} x2={X(u + 0.08)} y2={Y(peak(u))} stroke={ORANGE} strokeWidth="4" strokeLinecap="round" />
+            <circle cx={X(u)} cy={Y(peak(u))} r="4.5" fill={ORANGE} />
+            <path d={trace(x0, 200, 8, 2, 1)} fill="none" stroke={SUB} strokeWidth="1.6" />
+            <path d={k === 0 ? trace(x0, 236, 3, 4, -1) : trace(x0, 236, 12, 2, k)} fill="none" stroke={ORANGE} strokeWidth="2" />
+            <Label x={X(u)} y={276} anchor="middle" color={ORANGE}>
+              {note}
+            </Label>
+          </g>
+        )
+      })}
+      <Label x={X(-0.4) - 64} y={204} anchor="end">wiggle in</Label>
+      <Label x={X(-0.4) - 64} y={240} anchor="end" color={ORANGE}>signal out</Label>
+    </svg>
+  )
+}
+
+/* Module 4: guiding, and what a waveplate does */
+
+function FiberGuiding() {
+  const X0 = 40
+  const X1 = 720
+  const C0 = 110
+  const C1 = 170
+  // a shallow ray bouncing along the core
+  const zig: Pt[] = []
+  for (let k = 0; k <= 6; k++) zig.push({ x: X0 + 40 + k * 105, y: k % 2 ? C0 : C1 })
+  return (
+    <svg viewBox="0 0 760 270" role="img" aria-label="A fiber core inside lower-index cladding: a shallow ray is reflected back in at every bounce, a steep ray escapes">
+      <defs>{arrowHead('fg-ah-orange', ORANGE)}{arrowHead('fg-ah-nutmeg', NUTMEG)}</defs>
+      <rect x={X0} y={60} width={X1 - X0} height={160} fill={NUTMEG} fillOpacity="0.06" stroke={GRID} />
+      <rect x={X0} y={C0} width={X1 - X0} height={C1 - C0} fill={ORANGE} fillOpacity="0.1" />
+      <Label x={X0 + 8} y={80}>cladding (lower index)</Label>
+      <Label x={X0 + 8} y={144}>core</Label>
+      <path d={toPath(zig)} fill="none" stroke={ORANGE} strokeWidth="2.4" markerEnd="url(#fg-ah-orange)" />
+      <Label x={X1} y={248} anchor="end" color={ORANGE}>shallow: reflected back in at every bounce</Label>
+      <line x1={150} y1={170} x2={210} y2={110} stroke={NUTMEG} strokeWidth="2" />
+      <line x1={210} y1={110} x2={250} y2={40} stroke={NUTMEG} strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#fg-ah-nutmeg)" />
+      <Label x={258} y={44} color={NUTMEG}>steep: escapes</Label>
+    </svg>
+  )
+}
+
+function WaveplateFlip() {
+  const panels = [{ cx: 200, title: 'Half-wave plate' }, { cx: 560, title: 'Quarter-wave plate' }]
+  const R = 80
+  const CY = 140
+  const th = (25 * Math.PI) / 180
+  return (
+    <svg viewBox="0 0 760 270" role="img" aria-label="A half-wave plate mirrors linear polarization about its axis, turning it by twice the angle; a quarter-wave plate turns 45-degree linear polarization circular">
+      <defs>{arrowHead('wf-ah-orange', ORANGE)}{arrowHead('wf-ah-nutmeg', NUTMEG)}</defs>
+      {panels.map(({ cx, title }, k) => (
+        <g key={title}>
+          <Title x={cx} y={26} anchor="middle">
+            {title}
+          </Title>
+          <line x1={cx - R - 20} y1={CY} x2={cx + R + 20} y2={CY} stroke={SUB} strokeDasharray="5 4" />
+          <line x1={cx} y1={CY - R - 14} x2={cx} y2={CY + R + 14} stroke={GRID} />
+          <Label x={cx + R + 24} y={CY + 4}>axis</Label>
+          {k === 0 ? (
+            <>
+              <line x1={cx} y1={CY} x2={cx + R * Math.cos(th)} y2={CY - R * Math.sin(th)} stroke={ORANGE} strokeWidth="2.6" markerEnd="url(#wf-ah-orange)" />
+              <line x1={cx} y1={CY} x2={cx + R * Math.cos(th)} y2={CY + R * Math.sin(th)} stroke={NUTMEG} strokeWidth="2.6" markerEnd="url(#wf-ah-nutmeg)" />
+              <Label x={cx + R * Math.cos(th) + 8} y={CY - R * Math.sin(th) - 4} color={ORANGE}>
+                in, at +θ
+              </Label>
+              <Label x={cx + R * Math.cos(th) + 8} y={CY + R * Math.sin(th) + 14} color={NUTMEG}>
+                out, at −θ
+              </Label>
+              <Label x={cx} y={CY + R + 40} anchor="middle">
+                mirrored about the axis: turned by 2θ
+              </Label>
+            </>
+          ) : (
+            <>
+              <line x1={cx} y1={CY} x2={cx + R * 0.71} y2={CY - R * 0.71} stroke={ORANGE} strokeWidth="2.6" markerEnd="url(#wf-ah-orange)" />
+              <circle cx={cx} cy={CY} r={R * 0.75} fill="none" stroke={NUTMEG} strokeWidth="2.4" />
+              <path d={`M${cx + R * 0.75},${CY + 6} L${cx + R * 0.75},${CY - 2}`} stroke={NUTMEG} strokeWidth="2.4" markerEnd="url(#wf-ah-nutmeg)" />
+              <Label x={cx + R * 0.71 + 8} y={CY - R * 0.71 - 4} color={ORANGE}>
+                in, at 45°
+              </Label>
+              <Label x={cx} y={CY + R + 40} anchor="middle" color={NUTMEG}>
+                out: the field's tip traces a circle
+              </Label>
+            </>
+          )}
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+/* Module 5: in molecular flow a molecule reaches the pump only by chance */
+
+function MolecularFlow() {
+  const X0 = 60
+  const X1 = 560
+  const Y0 = 50
+  const Y1 = 230
+  // a molecule bouncing wall to wall before it happens to find the pump opening
+  const path: Pt[] = [
+    { x: 120, y: 200 }, { x: 300, y: Y0 }, { x: 420, y: Y1 }, { x: X0, y: 120 }, { x: 250, y: Y1 },
+    { x: X1, y: 90 }, { x: 380, y: Y0 }, { x: 200, y: Y1 }, { x: X1, y: 150 },
+  ]
+  return (
+    <svg viewBox="0 0 760 270" role="img" aria-label="A molecule in molecular flow bounces from wall to wall in a random walk and reaches the pump opening only by chance">
+      <defs>{arrowHead('mf-ah-nutmeg', NUTMEG)}</defs>
+      <path d={`M${X1},${Y0 + 70} L${X1},${Y0} L${X0},${Y0} L${X0},${Y1} L${X1},${Y1} L${X1},${Y1 - 50}`} fill="none" stroke={TEXT} strokeWidth="3" />
+      <rect x={X1} y={Y0 + 70} width={110} height={60} fill={ORANGE} fillOpacity="0.14" stroke={ORANGE} strokeOpacity="0.6" />
+      <Label x={X1 + 55} y={Y0 + 105} anchor="middle" color={ORANGE}>pump</Label>
+      <path d={toPath(path)} fill="none" stroke={NUTMEG} strokeWidth="1.8" markerEnd="url(#mf-ah-nutmeg)" />
+      <circle cx={path[0].x} cy={path[0].y} r="5" fill={NUTMEG} />
+      <Label x={X0} y={Y1 + 26}>chamber: molecules never meet, so nothing pushes them toward the pump</Label>
+    </svg>
+  )
+}
+
+/* Module 6: the compass check that tells anti-Helmholtz from Helmholtz */
+
+function CoilCompass() {
+  const panels = [
+    { cx: 200, title: 'Anti-Helmholtz: traps', flip: true, note: 'needle flips at the center' },
+    { cx: 560, title: 'Helmholtz: does not trap', flip: false, note: 'needle points the same way' },
+  ]
+  const CY = 130
+  return (
+    <svg viewBox="0 0 760 250" role="img" aria-label="Along the coil axis, the anti-Helmholtz field points toward the center from both sides so a compass flips; the Helmholtz field points the same way throughout">
+      <defs>{arrowHead('cc-ah-orange', ORANGE)}</defs>
+      {panels.map(({ cx, title, flip, note }) => (
+        <g key={title}>
+          <Title x={cx} y={26} anchor="middle">
+            {title}
+          </Title>
+          {[-60, 60].map((dx) => (
+            <ellipse key={dx} cx={cx + dx} cy={CY} rx="10" ry="56" fill="none" stroke={NUTMEG} strokeWidth="3" />
+          ))}
+          <line x1={cx - 150} y1={CY} x2={cx + 150} y2={CY} stroke={GRID} strokeDasharray="4 4" />
+          {[-1, 1].map((side) => {
+            // field direction along the axis at this side: anti-Helmholtz points inward, Helmholtz points +x everywhere
+            const dir = flip ? -side : 1
+            const x = cx + side * 115
+            return (
+              <g key={side}>
+                <circle cx={x} cy={CY} r="20" fill="none" stroke={SUB} strokeWidth="1.4" />
+                <line x1={x - dir * 14} y1={CY} x2={x + dir * 4} y2={CY} stroke={ORANGE} strokeWidth="3" markerEnd="url(#cc-ah-orange)" />
+              </g>
+            )
+          })}
+          <circle cx={cx} cy={CY} r="3" fill={flip ? TEXT : SUB} />
+          <Label x={cx} y={CY + 90} anchor="middle" color={flip ? ORANGE : SUB}>
+            {note}
+          </Label>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+/* Module 7: the Zeeman shift picks out the beam that pushes back */
+
+function ZeemanTrap() {
+  const X = (z: number) => 380 + z * 280
+  const Y = (e: number) => 240 - e * 150
+  const E0 = 1
+  const SLOPE = 0.4
+  const LASER = 0.82
+  const zr = (E0 - LASER) / SLOPE
+  return (
+    <svg viewBox="0 0 760 250" role="img" aria-label="Excited sublevels shift up and down with position; a displaced atom comes into resonance with the beam that pushes it back to the center">
+      <defs>{arrowHead('zt-ah-orange', ORANGE)}{arrowHead('zt-ah-nutmeg', NUTMEG)}{arrowHead('zt-ah-sub', SUB)}</defs>
+      <line x1={X(-1)} y1={Y(E0 - SLOPE)} x2={X(1)} y2={Y(E0 + SLOPE)} stroke={NUTMEG} strokeWidth="2.2" />
+      <line x1={X(-1)} y1={Y(E0 + SLOPE)} x2={X(1)} y2={Y(E0 - SLOPE)} stroke={ORANGE} strokeWidth="2.2" />
+      <line x1={X(-1)} y1={Y(E0)} x2={X(1)} y2={Y(E0)} stroke={GRID} strokeWidth="1.4" />
+      <Label x={X(1) + 8} y={Y(E0 + SLOPE) + 4} color={NUTMEG}>m = +1</Label>
+      <Label x={X(1) + 8} y={Y(E0 - SLOPE) + 4} color={ORANGE}>m = −1</Label>
+      <line x1={X(-1)} y1={Y(LASER)} x2={X(1)} y2={Y(LASER)} stroke={SUB} strokeDasharray="5 4" />
+      <Label x={X(-1) - 8} y={Y(LASER) + 4} anchor="end">laser</Label>
+      <Label x={X(-1) - 8} y={Y(E0) + 4} anchor="end">excited</Label>
+      <circle cx={X(zr)} cy={Y(LASER)} r="5" fill={ORANGE} />
+      <circle cx={X(-zr)} cy={Y(LASER)} r="5" fill={NUTMEG} />
+      <line x1={X(zr)} y1={Y(LASER) + 22} x2={X(zr) - 70} y2={Y(LASER) + 22} stroke={ORANGE} strokeWidth="2.4" markerEnd="url(#zt-ah-orange)" />
+      <line x1={X(-zr)} y1={Y(LASER) + 22} x2={X(-zr) + 70} y2={Y(LASER) + 22} stroke={NUTMEG} strokeWidth="2.4" markerEnd="url(#zt-ah-nutmeg)" />
+      <Label x={X(zr) + 12} y={Y(LASER) + 46} color={ORANGE}>at +z, m = −1 is resonant:</Label>
+      <Label x={X(zr) + 12} y={Y(LASER) + 62} color={ORANGE}>kicked back toward center</Label>
+      <Label x={X(-zr) - 12} y={Y(LASER) + 46} anchor="end" color={NUTMEG}>at −z, m = +1 is resonant:</Label>
+      <Label x={X(-zr) - 12} y={Y(LASER) + 62} anchor="end" color={NUTMEG}>kicked back toward center</Label>
+      <line x1={X(-1)} y1={Y(0.15)} x2={X(1) + 8} y2={Y(0.15)} stroke={SUB} markerEnd="url(#zt-ah-sub)" />
+      <line x1={X(0)} y1={Y(0.15) - 4} x2={X(0)} y2={Y(0.15) + 4} stroke={SUB} />
+      <Label x={X(0)} y={Y(0.15) + 18} anchor="middle">center (B = 0)</Label>
+      <Label x={X(1)} y={Y(0.15) + 18} anchor="end">position z</Label>
+    </svg>
+  )
+}
+
+/* Module 8: a released cloud spreads by its velocity spread */
+
+function TofExpansion() {
+  const stages = [
+    { cx: 130, r: 22, t: 't = 0' },
+    { cx: 340, r: 44, t: 'later' },
+    { cx: 600, r: 80, t: 'later still' },
+  ]
+  const atoms = [
+    { a: 20, v: 1 }, { a: 75, v: 0.5 }, { a: 140, v: 0.9 }, { a: 200, v: 0.35 }, { a: 255, v: 0.8 }, { a: 315, v: 0.6 },
+  ]
+  const CY = 120
+  return (
+    <svg viewBox="0 0 760 262" role="img" aria-label="A released cloud grows as each atom flies straight at its own velocity; fast atoms reach farthest">
+      <defs>{arrowHead('tf-ah-orange', ORANGE)}</defs>
+      {stages.map(({ cx, r, t }, k) => (
+        <g key={t}>
+          <circle cx={cx} cy={CY} r={r} fill={ORANGE} fillOpacity={0.28 - k * 0.08} stroke={ORANGE} strokeOpacity="0.5" />
+          {k > 0 &&
+            atoms.map(({ a, v }) => {
+              const th = (a * Math.PI) / 180
+              const d = 14 + (r - 14) * v
+              return (
+                <line key={a} x1={cx} y1={CY} x2={cx + d * Math.cos(th)} y2={CY - d * Math.sin(th)} stroke={ORANGE} strokeWidth="1.6" markerEnd="url(#tf-ah-orange)" />
+              )
+            })}
+          <Label x={cx} y={CY + 104} anchor="middle">
+            {t}
+          </Label>
+        </g>
+      ))}
+      <Label x={380} y={254} anchor="middle">each atom flies straight at its own speed, so the cloud grows by the spread of speeds</Label>
+    </svg>
+  )
+}
+
 function LightMatterProcesses() {
   const photon = squiggle(70, 3.5, 6)
   const EX = 84
@@ -2123,27 +2486,36 @@ const FIGURES: Record<string, () => ReactNode> = {
   'dbr-feedback': DbrFeedback,
   'tuning-map': TuningMap,
   'beer-lambert': BeerLambert,
+  'velocity-classes': VelocityClasses,
+  'crossover': Crossover,
   'line-broadening': LineBroadening,
   'double-pass-alignment': DoublePassAlignment,
   'signal-buildup': SignalBuildup,
   sidebands: Sidebands,
+  'dither-slope': DitherSlope,
   'lockin-mixing': LockinMixing,
   'feedback-loop': FeedbackLoop,
   'phase-rotation': PhaseRotation,
   'gaussian-mode-match': GaussianModeMatch,
+  'fiber-guiding': FiberGuiding,
+  'waveplate-flip': WaveplateFlip,
   'pbs-waveplate-power': PbsWaveplatePower,
   'pm-fiber-axes': PmFiberAxes,
   'fiber-alignment-parameters': FiberAlignmentParameters,
+  'molecular-flow': MolecularFlow,
   'pumping-stages': PumpingStages,
   'ion-pump': IonPump,
   'outgassing-bakeout': OutgassingBakeout,
   'pumpdown-curve': PumpdownCurve,
   'beam-expander': BeamExpander,
   'circular-handedness': CircularHandedness,
+  'coil-compass': CoilCompass,
+  'zeeman-trap': ZeemanTrap,
   'launch-feed': LaunchFeed,
   'beam-waist-measurement': BeamWaistMeasurement,
   'polarization-checkout': PolarizationCheckout,
   'repump-cycle': RepumpCycle,
+  'tof-expansion': TofExpansion,
   'gaussian-fit': GaussianFitPipeline,
   'timing-sequence': TimingSequence,
 }
