@@ -99,7 +99,7 @@ and the rest, 69%, goes through. So at every bounce:
 
 ### Threshold
 
-**A laser works like microphone feedback.** Point a microphone at its own speaker. At low volume, a sound from the room comes out a little quieter, is picked up again even quieter, and dies: no squeal. Past a certain volume, each trip around the loop comes back louder, and a tiny noise grows into a squeal. The squeal does not grow forever; it grows until the amplifier is maxed out, then holds. In a laser, the chip is the amplifier, the cavity is the loop, and spontaneous emission is the noise. **Threshold** is the current at which the loop starts to build light instead of losing it.
+**A laser works like microphone feedback.** Point a microphone at its own speaker. At low volume, a sound from the room comes out a little quieter, is picked up again even quieter, and dies: no squeal. Past a certain volume, each trip around the loop comes back louder, and a tiny noise grows into a squeal. The squeal does not grow forever; it grows until the amplifier is maxed out, then holds. In a laser, the chip is the amplifier, the cavity is the loop, and spontaneous emission is the noise. **Threshold** is the current at which the loop starts to build light instead of losing it. Nothing has to be shone in to start it: the chip's own spontaneous emission always sends a few photons along the chip, and above threshold one is enough.
 
 **Follow 100 photons around the cavity** at three currents:
 
