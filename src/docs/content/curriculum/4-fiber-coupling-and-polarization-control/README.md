@@ -28,7 +28,7 @@ $$
 
 which compares the core radius $$a$$ with the wavelength. Below $$V = 2.405$$ (the exact value comes from solving for the mode shapes) only one mode fits, and its profile is very nearly a Gaussian bell.
 
-At 780 nm that takes a core only 4–5 µm across: with NA ≈ 0.13, $$V \approx 2.3$$, just under the limit. A 50 µm multimode fiber has $$V \approx 40$$ and about a thousand modes; its output is a speckle pattern that changes when you touch the fiber.
+At 780 nm that takes a core only about 4.5 µm across: with $$a = 2.25$$ µm and NA ≈ 0.13, $$V = 2\pi \times 2.25/0.78 \times 0.13 \approx 2.36$$, just under the limit. A multimode fiber with a 50 µm core and NA 0.2 has $$V \approx 40$$. The number of modes grows as about $$V^2/2$$, so it carries about 800, and its output is a speckle pattern that changes when you touch the fiber.
 
 **One mode makes the fiber a filter.** Because only one pattern can travel:
 

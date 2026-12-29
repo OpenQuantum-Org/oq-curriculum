@@ -18,7 +18,7 @@ $$
 \sigma^2(t) = \sigma_0^2 + \sigma_v^2 t^2 = \sigma_0^2 + \frac{k_B T}{m}t^2
 $$
 
-where $$\sigma_0$$ is the cloud's starting size. A hot cloud spreads fast; a cold one barely grows.
+where $$\sigma_0$$ is the cloud's starting size. A hot cloud spreads fast; a cold one barely grows. At the 146 µK Doppler limit (Module 7), $$\sigma_v = \sqrt{k_BT/m} \approx 12$$ cm/s, so in 10 ms the spread grows by 1.2 mm, about the size of the cloud itself. Release times from a few to a few tens of milliseconds therefore span the whole change from starting size to free flight.
 
 <docs-figure name="tof-expansion"></docs-figure>
 

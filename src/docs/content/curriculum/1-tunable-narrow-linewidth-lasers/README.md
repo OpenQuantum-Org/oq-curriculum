@@ -153,8 +153,9 @@ In the diode OpenQuantum uses, each of these takes a concrete form:
 * **Gain medium:** a thin semiconductor layer whose band gap matches 780 nm.
 * **Pumping:** forward current across the p-n junction. Above transparency the layer is inverted; above threshold it lases.
 * **Cavity:** in a basic diode, the two ends of the chip are the mirrors. In the Photodigm DBR, one end and an on-chip Bragg grating form the cavity.
-* **Threshold:** below it the diode glows dimly, like an LED; above it, laser output turns on. You find it in the lab's turn-on step.
-* **Beam:** the light travels in a channel about 1 µm × 3 µm. Light leaving an opening that small spreads quickly, and spreads more along the narrower side, giving the datasheet's 8° × 32° divergence. The beam is elliptical because of the channel, not misalignment; Module 4 collimates it.
+* **Threshold:** below it the diode glows dimly, like an LED; above it, laser output turns on. Photodigm specifies 30 to 60 mA, depending on the version; you find it in the lab's turn-on step.
+* **Power:** above threshold, each extra milliamp adds 0.6 to 0.9 mW, the datasheet's slope efficiency. One electron makes at most one 1.59 eV photon, so 1 A could make at most 1.59 W; 0.9 W/A means about 57% of the extra photons leave as the beam, and the rest are lost inside the chip or leave through the grating end.
+* **Beam:** the light travels in a channel about 1 µm × 3 µm. Light leaving an opening that small spreads quickly, and spreads more along the narrower side, giving the datasheet's 6° × 28° divergence. The beam is elliptical because of the channel, not misalignment; Module 4 collimates it.
 * **Speed:** electron-hole pairs make photons and photons use up pairs, so after a sudden change in current the two overshoot and slosh back and forth, like a spring, about a billion times a second. The diode cannot follow current changes faster than that, which matters when Module 3 locks the laser through its current.
 
 The grating does more than close the cavity: it is what makes the line narrow.
@@ -170,25 +171,20 @@ The grating does more than close the cavity: it is what makes the line narrow.
 
 <docs-figure name="phase-walk"></docs-figure>
 
-Both depend on the photon lifetime. The mode holds about $$P\tau_p/h\nu$$ photons, the output power times how long each one stays, divided by one photon's energy. At threshold, gain replaces loss, so the mode gains photons at a rate of about one per photon per lifetime; by the $$n + 1$$ rule, the spontaneous photons landing in it arrive at about the same rate, $$1/\tau_p$$. The linewidth is roughly the nudge rate divided by the number of photons:
+**The Bragg grating picks one mode and slows the walk.** A Bragg grating is a row of fine ridges etched into the chip beside the gain section. It replaces one of the chip's end mirrors with a mirror that reflects only one wavelength. The argument:
 
-$$
-\Delta\nu \;\sim\; \frac{1/\tau_p}{P\tau_p/h\nu} \;=\; \frac{h\nu}{P\,\tau_p^{2}}
-$$
+1. **Each ridge reflects a tiny fraction.** A ridge is a small step in refractive index, and by the reflection formula above, a small step reflects a tiny fraction of the light, far less than the 31% of a bare end.
+2. **Reflections from successive ridges must add in step.** Light reflected by the next ridge travels an extra $$2\Lambda$$, there and back, where $$\Lambda$$ is the ridge spacing. If that extra path is exactly one wavelength in the material, every reflection returns in step, and thousands of tiny reflections add up to a strong one. That happens at $$\lambda = 2n\Lambda$$: for 780 nm in a material of index 3.5, ridges about 110 nm apart.
+3. **At any other wavelength they cancel.** If the wavelength is off by one part in $$N$$, each ridge's reflection slips $$1/N$$ of a cycle behind the one before. Across $$N$$ ridges the slips add to a whole cycle, so every reflection meets another half a cycle out of step, and they cancel. A grating thousands of ridges long therefore reflects only within a fraction of a nanometer of $$2n\Lambda$$.
 
-This is the **Schawlow–Townes limit** (exact forms differ by factors near one). Two lessons follow:
+<docs-figure name="bragg-ridges"></docs-figure>
 
-* **More power narrows the line**, because a fuller mode is nudged less.
-* **A longer photon lifetime narrows it quadratically**: it fills the mode and slows the nudges at once, so doubling $$\tau_p$$ narrows the line fourfold. Every narrowing technique works this way or by sensing the frequency and correcting it, which is what locking to rubidium in Module 3 does.
+Two consequences follow:
 
-**Diodes pay an extra penalty.** In a diode, the number of electron-hole pairs sets both the gain and the refractive index. A spontaneous photon changes the number of photons, which changes how fast pairs are used up, which changes the index, which by $$\nu_m = mc/2nL$$ changes the frequency. So each nudge comes with a second, larger one. Henry measured this coupling as a factor $$\alpha_H$$ of about 2 to 6, which multiplies the linewidth by $$1 + \alpha_H^2$$: 5 to 37 times. A gas laser like helium-neon has no such coupling. Between its short photon lifetime and this penalty, a plain diode is tens of megahertz wide, wider than the rubidium features it must resolve.
+* **One mode wins.** Of the hundred modes under the gain, only the one nearest the grating's wavelength gets strong feedback, so only it reaches threshold. The [datasheet](https://photodigm.com/wp-content/uploads/2024/01/780.241-DBR-Spec-Sheet.pdf) puts the others 40 dB down, 10,000 times weaker.
+* **The photon lifetime grows.** Light travels some way into the grating before it is turned around, so the cavity acts longer than the gain section alone, photons stay longer, and by step 4 the mode is fuller and nudged less often, so the line narrows.
 
-**The Bragg grating fixes this.** A Bragg grating is a row of fine ridges etched into the chip, each reflecting a little light. Like the cavity, the reflections add only when they return in step, which happens only when the ridge spacing $$\Lambda$$ is half a wavelength in the material: $$\lambda \approx 2n\Lambda$$. At every other wavelength the reflections cancel. Two consequences follow from what came before:
-
-* **One mode wins.** Only the cavity mode closest to the grating's wavelength is reflected back strongly, so it is the only one with enough gain to lase. The laser runs on a single frequency, with the other modes typically a thousand to ten thousand times weaker.
-* **The photon lifetime grows.** Light travels some way into the grating before it is turned around, so the cavity acts longer than the chip's gain section, photons stay longer, and by the Schawlow–Townes result the line narrows quadratically.
-
-The result is about 1 MHz or better, well inside rubidium's 6 MHz natural linewidth. An external-cavity laser, which uses a separate grating centimeters away, reaches about 100 kHz, but it needs alignment and is sensitive to vibration and sound. The DBR gives up some linewidth for a single chip with nothing to align.
+**The result is 500 kHz,** Photodigm's typical linewidth: twelve times narrower than rubidium's 6 MHz natural linewidth. That is the width over a short time; over seconds the whole line also drifts with temperature and current, which is why Module 3 locks it. An external-cavity laser, which uses a separate grating centimeters away, reaches about 100 kHz, but it needs alignment and is sensitive to vibration and sound. The DBR gives up some linewidth for a single chip with nothing to align.
 
 <docs-figure name="dbr-feedback" caption="The on-chip Bragg grating gives wavelength-selective feedback and narrows the output spectrum."></docs-figure>
 
@@ -204,11 +200,13 @@ The result is about 1 MHz or better, well inside rubidium's 6 MHz natural linewi
 
 **More current tunes the laser two ways.** It raises the output power, but it also heats the chip, which raises $$n$$, and it changes the number of electron-hole pairs, which also changes $$n$$. For slow changes, heating dominates. For fast ones, the chip cannot heat and cool quickly enough, and the electron-hole effect takes over. That is why the same current input serves both for slow tuning and for the fast modulation of Module 3.
 
+**The datasheet gives 0.002 nm per mA.** Since $$\nu = c/\lambda$$, a small wavelength change $$\Delta\lambda$$ is a frequency change $$c\,\Delta\lambda/\lambda^2$$, so 0.002 nm is about 1 GHz. A microamp of current noise therefore moves the laser 1 MHz, a sixth of the atomic linewidth: the current source must be quiet.
+
 Current is not only a frequency knob: it also changes the power, the mode stability, and the noise, and too much destroys the diode. Stay within the datasheet's current limit.
 
 ### Temperature
 
-**Temperature tunes further, but slower.** The temperature controller warms or cools the whole mount, which changes $$n$$ and $$L$$ across the whole chip. A fraction of a degree moves the wavelength by many atomic linewidths, so the range is large. But heat must spread through the mount before the chip settles, so each change takes seconds.
+**Temperature tunes further, but slower.** The temperature controller warms or cools the whole mount, which changes $$n$$ and $$L$$ across the whole chip. The datasheet gives 0.06 nm per °C, about 30 GHz per degree, so a thousandth of a degree moves the laser five atomic linewidths and the range is large. The chip is made to 780.241 ± 0.6 nm, and 0.6 nm at 0.06 nm per degree is 10 °C: that is why Photodigm guarantees reaching the rubidium line within 10 °C of room temperature. But heat must spread through the mount before the chip settles, so each change takes seconds.
 
 The controller can reach its setpoint before the chip itself is stable, so wait for the output to settle before trusting a feature. A tuning map should record power and stability as well as wavelength, because the range over which the material amplifies also drifts with temperature, and a mode far from its center is weaker and less stable.
 
@@ -223,7 +221,7 @@ A good operating point is therefore not merely "near 780 nm". It is one where th
 1. Why does a laser need population inversion, and how does forward current across the diode's p-n junction produce it?
 2. Why can a strict two-level system never be inverted by optical pumping, no matter how hard you pump it?
 3. Above threshold, why does the gain stop increasing with current even though the output power keeps rising?
-4. Laser linewidth scales as $$1/\tau_p^2$$. Explain why that quadratic dependence makes wavelength-selective feedback such an effective way to narrow a diode laser.
+4. Why does a longer photon lifetime make the line narrower?
 5. A diode cavity has a finesse of about 2, versus several hundred for a HeNe. Why is a diode still a practical laser despite such a leaky resonator?
 6. Why is a narrow-linewidth laser useful for laser cooling even though the atom has a finite natural linewidth?
 7. Why can diode current change both optical power and optical frequency?
@@ -233,7 +231,7 @@ A good operating point is therefore not merely "near 780 nm". It is one where th
 
 ## Further Reading
 
-* Anthony E. Siegman, *Lasers* (University Science Books, 1986) — the standard graduate reference on laser physics, from stimulated emission to the Schawlow–Townes limit.
+* Anthony E. Siegman, *Lasers* (University Science Books, 1986) — the standard graduate reference on laser physics, including what sets the linewidth.
 * C. H. Henry, "Theory of the linewidth of semiconductor lasers," *IEEE Journal of Quantum Electronics* **18**, 259 (1982) — the origin of the $$(1 + \alpha_H^2)$$ linewidth enhancement factor.
 
 ## The Lab

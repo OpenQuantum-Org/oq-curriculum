@@ -4,7 +4,7 @@ Module 1 produced a laser that is narrow enough and can be tuned. To lock it to 
 
 ## The Vapor Cell
 
-**A sealed cell of rubidium holds a thin gas of atoms.** Any solid slowly sheds atoms from its surface, and rubidium sheds them readily: at 25 °C the gas above the metal reaches about $$10^{-7}$$ Torr, roughly $$10^{10}$$ atoms per cm³. That is a billionth of the density of air, but over a few centimeters of cell it is enough to absorb a measurable fraction of a resonant beam.
+**A sealed cell of rubidium holds a thin gas of atoms.** Any solid slowly sheds atoms from its surface, and rubidium sheds them readily: at 25 °C the gas above the metal reaches about $$4 \times 10^{-7}$$ Torr. Pressure counts atoms, $$n = P/k_BT$$ (Module 5), which here gives about $$10^{10}$$ atoms per cm³. That is a billionth of the density of air, but over a few centimeters of cell it is enough to absorb a measurable fraction of a resonant beam.
 
 The cell holds natural rubidium, 72% rubidium-85 and 28% rubidium-87. Both absorb near 780 nm, so a full sweep shows both isotopes' features side by side.
 
@@ -23,7 +23,7 @@ The cell holds natural rubidium, 72% rubidium-85 and 28% rubidium-87. Both absor
 
 ## Ordinary Absorption
 
-**The beam fades exponentially through the cell.** By Module 0, atoms absorb only near a transition frequency. Each thin slice of vapor absorbs the same fraction of whatever light reaches it, so every centimeter multiplies the light by the same factor. This is the gain of Module 1 run backward, and it is called the Beer–Lambert law:
+**The beam fades exponentially through the cell.** By Module 0, atoms absorb only near a transition frequency. Each centimeter of vapor holds the same number of atoms, so it absorbs the same fraction of whatever light reaches it. If the first centimeter keeps half the light, the second keeps half of that, and three centimeters keep an eighth. This is Module 1's gain run backward: each pass divides instead of multiplying. It is called the Beer–Lambert law:
 
 $$
 I = I_0\, e^{-\alpha L}
@@ -35,11 +35,11 @@ where $$I_0$$ is the light going in, $$I$$ the light coming out, $$L$$ the cell 
 
 ## Doppler Broadening
 
-**Moving atoms see a shifted laser.** Module 0 showed that an atom moving at speed $$v$$ along the beam sees the laser shifted by $$v/\lambda$$: about 1.3 MHz for every meter per second. An atom absorbs when the shifted frequency it sees matches its transition.
+**Moving atoms see a shifted laser.** Module 0 showed that an atom moving at speed $$v$$ along the beam sees the laser shifted by $$v/\lambda$$. For 1 m/s at 780 nm that is $$(1\text{ m/s})/(780\text{ nm}) \approx 1.3$$ MHz, so every meter per second shifts the laser by 1.3 MHz. An atom absorbs when the shifted frequency it sees matches its transition.
 
 **So different atoms absorb at different laser frequencies.** Set the laser slightly below the transition: atoms moving toward the laser see it shifted up into resonance, and they absorb. Set it further below, and faster atoms take over. As the sweep proceeds, each speed group takes its turn.
 
-**The dip is as wide as the spread of speeds.** At room temperature, rubidium atoms' speeds along the beam spread over about 400 m/s (the full width of the bell curve). Multiplying by 1.3 MHz per m/s gives a dip about 500 MHz wide, set by temperature, not by the atom.
+**The dip is as wide as the spread of speeds.** Temperature sets how fast atoms move: along the beam, the typical speed is $$\sqrt{k_BT/m} \approx 170$$ m/s for rubidium at room temperature, and the bell curve of speeds is about 2.4 times that, 400 m/s, wide at half its height. Multiplying by 1.3 MHz per m/s gives a dip about 500 MHz wide, set by temperature, not by the atom.
 
 <docs-figure name="line-broadening" caption="A narrow natural line broadened into a thermal Doppler envelope."></docs-figure>
 
@@ -47,7 +47,7 @@ where $$I_0$$ is the light going in, $$I$$ the light coming out, $$L$$ the cell 
 
 ## Saturated Absorption
 
-**Send a second beam back through the same atoms.** In OpenQuantum a mirror retro-reflects the beam, so the cell holds two beams at the same frequency traveling in opposite directions. The strong one is the **pump**; the weak one, whose transmission we record, is the **probe**.
+**Send a second beam back through the same atoms.** In OpenQuantum a mirror retro-reflects the beam, so the cell holds two beams traveling in opposite directions. A mirror, rather than a second laser, guarantees the two beams have exactly the same frequency and cross the same atoms. The strong one is the **pump**; the weak one, whose transmission we record, is the **probe**.
 
 **The two beams usually address different atoms.** An atom moving toward one beam is moving away from the other, so the two beams see opposite Doppler shifts. With the laser a little below the transition, the pump talks to atoms moving toward it, and the probe to atoms moving the other way. They never share atoms.
 
@@ -57,7 +57,7 @@ where $$I_0$$ is the light going in, $$I$$ the light coming out, $$L$$ the cell 
 
 **There the pump hides the atoms from the probe.** The strong pump keeps exciting those atoms. An excited atom cannot absorb, so the pump leaves fewer ground-state atoms for the probe. This is **saturation**. The probe is absorbed less, and the detector shows a narrow spike of extra transmission on top of the broad dip.
 
-**The spike is as narrow as the transition.** Only atoms slow enough to stay within one linewidth of resonance with both beams take part, those within a few meters per second of standing still. The spike is therefore about as wide as the 6 MHz natural line, not the 500 MHz dip, and it sits exactly at the transition frequency. These **Doppler-free** features are what Module 3 locks to.
+**The spike is as narrow as the transition.** Only atoms slow enough to stay within one linewidth of resonance with both beams take part: a 6 MHz linewidth divided by 1.3 MHz per m/s is about 5 m/s, so only atoms within 5 m/s of standing still. The spike is therefore about as wide as the 6 MHz natural line, not the 500 MHz dip, and it sits exactly at the transition frequency. These **Doppler-free** features are what Module 3 locks to.
 
 In the figure, the laser frequency is measured from the F=3 &#8594; F'=4 transition, and the pump intensity is $$s = I/I_\text{sat}$$, its intensity relative to the saturation intensity, where it starts to empty the ground state. CO marks a crossover, explained below.
 

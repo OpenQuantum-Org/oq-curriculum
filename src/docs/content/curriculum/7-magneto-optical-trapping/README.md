@@ -57,7 +57,7 @@ $$
 
 For a 1 cm beam, $$v_c \approx 50$$ m/s. That is an upper limit, since the atom is near resonance for only part of its crossing; a full simulation gives about half.
 
-**The catchable atoms are rare.** The most common speed in room-temperature vapor is about 240 m/s. Only atoms in the slow tail, well under one percent, are below $$v_c$$.
+**The catchable atoms are rare.** The most common speed in room-temperature vapor is about 240 m/s. An atom is caught only if its whole speed is below $$v_c$$, which means landing inside a small sphere of velocities, so the fraction caught grows as $$(v_c/240\text{ m/s})^3$$. For $$v_c = 50$$ m/s that is about 0.7%; for the simulated 25 m/s, under 0.1%.
 
 **So beam size matters more than it seems.** The number of atoms caught per second grows with beam size in three ways:
 
@@ -91,7 +91,7 @@ $$
 N(t)=N_\infty\left(1-e^{-t/\tau}\right)
 $$
 
-**Rubidium appears on both sides.** A hotter dispenser raises $$R$$, but the extra rubidium is also background gas, which shortens $$\tau$$. Past the best setting, adding rubidium *dims* the MOT, often after a bright flare. Maximize the product $$R\tau$$, not either factor.
+**Rubidium appears on both sides.** A hotter dispenser raises $$R$$, but the extra rubidium is also background gas, which shortens $$\tau$$. That is why a vapor-cell MOT fills in about a second, not the minutes Module 5 estimates from the leftover gas alone: the rubidium it loads from is what knocks it out. Past the best setting, adding rubidium *dims* the MOT, often after a bright flare. Maximize the product $$R\tau$$, not either factor.
 
 ## What A Good MOT Looks Like
 

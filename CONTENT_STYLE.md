@@ -24,7 +24,9 @@ commit, rule changes proposed from the diff and approved before they land.
 - **Argue, don't assert.** Every claim follows from chapter 0 or from the step
   before it. A reader who knows only chapter 0 should be able to follow each
   "because". If an idea cannot be argued at that level (quasi-Fermi levels,
-  matrix elements), replace it with one that can, or cut it.
+  matrix elements), replace it with one that can, or cut it. Argue a
+  mechanism from what drives it, not by naming it: the diode's inversion
+  "just stated no logic" until it was argued from the current, in three steps.
 - **Sequential.** A short bold claim opens each paragraph; the argument
   follows; numbered steps when a derivation has several moves.
 - **Diagram the hard step.** Where an argument asks the reader to picture
@@ -58,7 +60,10 @@ commit, rule changes proposed from the diff and approved before they land.
 - **Numbers are checked**, rubidium values against Steck's
   [Rubidium 85 D Line Data](https://steck.us/alkalidata/rubidium85numbers.pdf).
   Keep numbers that explain something (6 mm/s per photon, about 12,000 g,
-  146 µK); cut decorative ones ("one part in 60 million").
+  146 µK); cut decorative ones ("one part in 60 million"; a 10⁻²⁷ thermal
+  factor became "heat almost never excites an atom").
+- **Derive a number from the reader's inputs, in one line.** "About 1.3 MHz
+  for every meter per second" became "(1 m/s)/(780 nm) ≈ 1.3 MHz".
 - Round to what the argument needs.
 - **Link the source, not a summary of it.** Point to the reference page or
   PDF; do not reproduce datasheet tables or add sentences restating it.

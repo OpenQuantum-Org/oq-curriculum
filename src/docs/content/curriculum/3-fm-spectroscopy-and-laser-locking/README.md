@@ -2,6 +2,12 @@
 
 Module 2 found rubidium's transitions as narrow spikes in a saturated absorption trace. This module uses one of them to hold the laser in place. OpenQuantum runs the whole loop on a **Red Pitaya** board with the open-source **Linien** software.
 
+## Why the Laser Must Be Held
+
+**A narrow laser still wanders.** The DBR780 is 500 kHz wide, narrow enough for the atoms, but where it sits drifts. Module 1 converts the datasheet's tuning rates: 30 GHz per degree and 1 GHz per mA. So a thousandth of a degree moves the laser five atomic linewidths, and a microamp of current noise moves it 1 MHz.
+
+No controller holds a chip to a thousandth of a degree, so the laser must be compared with the atoms and corrected continuously. That is a lock.
+
 ## Why a Peak Cannot Steer the Laser
 
 **A correction needs a direction.** To hold the laser on a peak, a feedback loop must know whether the laser has drifted too high or too low. The peak itself cannot say: the signal drops by the same amount whichever way the laser drifts, and at the very top it barely changes at all.
@@ -64,7 +70,7 @@ Below, the upper panel is a simulated rubidium-85 saturated absorption spectrum 
 
 <docs-figure name="feedback-loop" caption="The feedback loop, from laser to actuator."></docs-figure>
 
-**Delay is what makes high gain oscillate.** Every correction arrives a little late. For a slow wobble, a little late hardly matters. For a fast enough wobble, the delay equals half its period, so the correction arrives just as the wobble has reversed and pushes the wrong way, making it bigger. With high gain, each wrong push is bigger than the wobble it meets, so the wobble grows into oscillation. The faster the loop needs to respond, the less delay it can tolerate.
+**Delay is what makes high gain oscillate.** Every correction arrives a little late. For a slow wobble, a little late hardly matters. For a fast enough wobble, the delay equals half its period, so the correction arrives just as the wobble has reversed and pushes the wrong way, making it bigger. With high gain, each wrong push is bigger than the wobble it meets, so the wobble grows into oscillation. For example, if each correction arrives 50 µs late, a wobble with a 100 µs period, 10 kHz, gets pushed exactly the wrong way, so that loop can only be trusted well below 10 kHz. The faster the loop needs to respond, the less delay it can tolerate.
 
 **The servo combines three kinds of correction (PID):**
 
@@ -120,21 +126,21 @@ Proportional is one multiplication, integral is a running sum, and derivative is
 
 ## Sideband Locking in OpenQuantum
 
-**OpenQuantum needs two frequencies from one laser.** Module 0 showed that cooling drives F=3 &#8594; F'=4 and a repump must drive F=2 &#8594; F'=3, about 2.9 GHz higher. Rather than a second laser, OpenQuantum makes the repump light from the cooling laser.
+**OpenQuantum needs two frequencies from one laser.** Module 0 showed that cooling drives F=3 &#8594; F'=4 and a repump must drive F=2 &#8594; F'=3. The two ground levels are 3.036 GHz apart, and the repump's upper level F'=3 sits 0.121 GHz below F'=4, so the repump is $$3.036 - 0.121 = 2.915$$ GHz above the cooling light. Rather than a second laser, OpenQuantum makes the repump light from the cooling laser.
 
-**A wobbling phase makes new frequencies.** A microwave oscillator (a VCO) at $$\Omega_0 \approx 2\pi \times 2.915$$ GHz wobbles the phase of the laser light. A wave whose phase wobbles regularly is no longer one frequency: it is the same as a set of steady waves, the **carrier** at the original frequency plus **sidebands** above and below it, spaced by exactly the wobble rate $$\Omega_0$$. How the power is shared is set by the **modulation index** $$\beta$$, the size of the wobble: the carrier gets a fraction $$J_0(\beta)^2$$ and each first sideband $$J_1(\beta)^2$$, where $$J_0$$ and $$J_1$$ are Bessel functions. More wobble means more repump and less cooling light.
+**A wobbling phase makes new frequencies.** Add two steady waves whose frequencies differ by $$f$$: they drift into and out of step $$f$$ times a second, so their sum is one wave whose phase and strength wobble at $$f$$. Run that backward, and a wave whose phase wobbles at $$f$$ must contain steady waves spaced by $$f$$. OpenQuantum wobbles the laser's phase with a microwave oscillator (a **VCO**) at $$f_0 = 2.915$$ GHz, which splits the light into the **carrier**, at the original frequency, and **sidebands** $$f_0$$ above and below it. The size of the wobble, the **modulation index** $$\beta$$, sets how the power is shared: more wobble moves more light out of the carrier into the sidebands, so more repump means less cooling light. (The exact shares are Bessel functions of $$\beta$$.)
 
 **The 3 MHz wiggle is the same thing on a small scale.** It too makes sidebands, only 3 MHz either side of the light it wiggles. On a line's center the two sidebands are absorbed equally and their effects cancel; off center one is absorbed more, and the imbalance is the error signal.
 
 <docs-figure name="sidebands" caption="Carrier and FM sidebands scanned across an absorption line."></docs-figure>
 
-**The upper sideband is locked to the repump line.** The carrier then sits at the repump frequency minus $$\Omega_0$$:
+**The upper sideband is locked to the repump line.** The carrier then sits at the repump frequency minus $$f_0$$:
 
 $$
-\nu_\text{carrier} = \nu(F{=}2\to F'{=}3) - \Omega_0/2\pi
+\nu_\text{carrier} = \nu(F{=}2\to F'{=}3) - f_0
 $$
 
-The transition frequency is fixed by nature, but $$\Omega_0$$, set by the front-panel repump-frequency knob, is free. Turning the knob moves the carrier while the sideband stays locked, which changes the cooling detuning without unlocking. That is how Module 7 searches for the right detuning while acquiring a MOT.
+The transition frequency is fixed by nature, but $$f_0$$, set by the front-panel repump-frequency knob, is free. Turning the knob moves the carrier while the sideband stays locked, which changes the cooling detuning without unlocking. That is how Module 7 searches for the right detuning while acquiring a MOT.
 
 **The 3 MHz wiggle is applied to the microwave, not the laser.** Wiggling the VCO frequency wiggles only the sideband across the repump feature, so the lock-in sees the repump feature's slope, while the carrier, which the wiggle does not move, contributes nothing.
 

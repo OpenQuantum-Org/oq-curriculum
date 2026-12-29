@@ -28,7 +28,7 @@ $$
 I_0 = \frac{2P}{\pi w^2}
 $$
 
-The factor 2 comes from the bell's shape: the peak is twice the average over a circle of radius $$w$$. Doubling the radius cuts the intensity by four. So check whether a quoted size is a radius, a diameter, or a full width at half maximum: mixing them up gives a factor-of-four error.
+The factor 2 comes from the bell's shape: the peak is twice the average over a circle of radius $$w$$. For example, 5 mW in a beam of radius 5 mm gives $$I_0 = 2 \times 5/(\pi \times 0.5^2) \approx 13$$ mW/cm², so $$s \approx 8$$. Doubling the radius to 10 mm cuts that by four, to $$s \approx 2$$. So check whether a quoted size is a radius, a diameter, or a full width at half maximum: mixing them up gives a factor-of-four error.
 
 <saturation-calculator></saturation-calculator>
 

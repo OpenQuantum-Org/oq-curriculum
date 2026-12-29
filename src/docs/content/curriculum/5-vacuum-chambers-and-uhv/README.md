@@ -34,7 +34,7 @@ $$
 \frac{1}{\tau} \sim n\sigma v \propto P
 $$
 
-Halving the pressure doubles the lifetime, so the pressure gauge is a lifetime meter. OpenQuantum operates below 10⁻¹⁰ Torr: there are still a few million molecules per cm³, but each flies about 500 km between collisions, and a trapped atom survives for many seconds.
+Halving the pressure doubles the lifetime, so the pressure gauge is a lifetime meter. OpenQuantum operates below 10⁻¹⁰ Torr. There are still $$2.5\times10^{19} \times 10^{-10}/760 \approx 3\times10^{6}$$ molecules per cm³, but each flies about 500 km between collisions. With $$v \approx 500$$ m/s and $$\sigma \approx 2\times10^{-14}$$ cm² for a rubidium atom, a trapped atom is hit about once every five minutes, so background gas allows lifetimes of minutes.
 
 <vacuum-pressure-explorer></vacuum-pressure-explorer>
 

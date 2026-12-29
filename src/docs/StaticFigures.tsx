@@ -1087,6 +1087,46 @@ function LasingChain() {
   )
 }
 
+function BraggRidges() {
+  const LAM = 70
+  const W = 234
+  const wave = (x0: number, yc: number, amp: number, phase: number) =>
+    curve((x) => amp * Math.sin((2 * Math.PI * (x - x0)) / LAM + phase), x0, x0 + W, (x) => x, (y) => yc - y, 160)
+  const ridges = [70, 110, 150, 190]
+  const SUM = 256
+  // each ridge further in adds one extra round trip; at the Bragg wavelength that is a whole wavelength
+  const panels = [
+    { x0: 150, title: 'At the grating’s wavelength', step: 0, verdict: 'strong reflection' },
+    { x0: 462, title: 'At any other wavelength', step: Math.PI / 2, verdict: 'cancels' },
+  ]
+  return (
+    <svg viewBox="0 0 760 326" role="img" aria-label="Reflections from successive grating ridges add in step at the Bragg wavelength and cancel at other wavelengths">
+      {ridges.map((y, k) => (
+        <Label key={y} x={138} y={y + 4} anchor="end">
+          {`ridge ${k + 1}`}
+        </Label>
+      ))}
+      <Label x={138} y={SUM + 4} anchor="end">
+        together
+      </Label>
+      {panels.map(({ x0, title, step, verdict }) => (
+        <g key={title}>
+          <Title x={x0 + W / 2} y={30} anchor="middle">
+            {title}
+          </Title>
+          {ridges.map((y, k) => (
+            <path key={y} d={wave(x0, y, 9, -k * step)} fill="none" stroke={NUTMEG} strokeWidth="2" />
+          ))}
+          <path d={wave(x0, SUM, step === 0 ? 36 : 0, 0)} fill="none" stroke={TEXT} strokeWidth="2.4" />
+          <Label x={x0 + W / 2} y={SUM + 60} anchor="middle" color={step === 0 ? TEXT : SUB}>
+            {verdict}
+          </Label>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
 function DbrFeedback() {
   const fp = (x: number) => gauss(x, 0, 0.45)
   const L = { x0: 40, x1: 360 }
@@ -1138,7 +1178,7 @@ function DbrFeedback() {
       <line x1={L.x0} y1={Y(0)} x2={L.x1 + 8} y2={Y(0)} stroke={SUB} strokeWidth="1.2" markerEnd="url(#dbr-ah-sub)" />
       <Label x={L.x1} y={Y(0) + 18} anchor="end">frequency</Label>
 
-      <Title x={R.x0} y={196}>With the grating: one mode, ~1 MHz wide</Title>
+      <Title x={R.x0} y={196}>With the grating: one mode, 500 kHz wide</Title>
       <path d={curve(bragg, -1, 1, RX, Y)} fill={NUTMEG} fillOpacity="0.12" stroke={NUTMEG} strokeWidth="1.6" />
       {modes.map((x) => (
         <line key={x} x1={RX(x)} y1={Y(0)} x2={RX(x)} y2={Y(Math.abs(x - 0.1) < 0.01 ? 1 : 0.05)} stroke={Math.abs(x - 0.1) < 0.01 ? ORANGE : SUB} strokeWidth={Math.abs(x - 0.1) < 0.01 ? 3.5 : 1.4} />
@@ -1147,7 +1187,7 @@ function DbrFeedback() {
       <Label x={R.x1} y={Y(0) + 18} anchor="end">frequency</Label>
       <Label x={RX(0.28)} y={Y(0.62)} color={NUTMEG}>grating reflectivity</Label>
       <Label x={RX(-1)} y={Y(0.62)}>side modes:</Label>
-      <Label x={RX(-1)} y={Y(0.62) + 16}>30–40 dB down</Label>
+      <Label x={RX(-1)} y={Y(0.62) + 16}>40 dB down</Label>
     </svg>
   )
 }
@@ -2742,6 +2782,7 @@ const FIGURES: Record<string, () => ReactNode> = {
   'cavity-modes': CavityStandingWaves,
   'phase-walk': PhaseWalk,
   'lasing-chain': LasingChain,
+  'bragg-ridges': BraggRidges,
   'dbr-feedback': DbrFeedback,
   'tuning-map': TuningMap,
   'beer-lambert': BeerLambert,
