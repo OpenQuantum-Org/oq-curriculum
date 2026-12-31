@@ -21,9 +21,9 @@ These documents are organized into two primary categories: **blueprints** and **
 
 ### Blueprints
 
-Start with [Full System CAD](blueprints/full-system-cad.md) to explore the qMOT 85 rubidium magneto-optical trap. The Rev L.2 mechanical preview shows how the laser source, spectroscopy rail and trap share a 48 × 36 in breadboard. You can isolate each station and follow the fibers and cables between them.
+Explore the qMOT 85 rubidium magneto-optical trap in [Full System CAD](blueprints/full-system-cad.md). Rotate the assembly, trace the fibers and cables across the 48 × 36 in breadboard, or download the complete STEP file.
 
-Download the [trial prints](blueprints/printables/README.md), check the [mechanical interfaces](blueprints/machinables/README.md) or [rebuild the CAD](blueprints/full-system-cad.md#rebuild-the-cad). The design is ready for fit review. Physical qualification is still open.
+Inspect the [optomechanical rig](blueprints/machinables/optomechanical-rig.md), find the [printable fixtures](blueprints/printables/README.md) and check the [machined supports](blueprints/machinables/README.md) against the parts in your lab.
 
 ### Curriculum
 

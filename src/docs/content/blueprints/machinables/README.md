@@ -1,24 +1,24 @@
 # Machinables
 
-The qMOT 85 Rev L.2 layout retains nine custom supports at the spectroscopy and trap stations. The STEP files show their positions and overall dimensions. **Separate fabrication drawings or supplier specifications are required** to make replacements.
+The [optomechanical rig](optomechanical-rig.md) uses a central frame, two endplates and two coil bobbins. The view below shows the original cage with its posts and locating hardware.
 
 <figure data-cad="frame">
-  <img src="/qmot-85-l2/frame.webp" alt="The frame, two endplates and two coil bobbins isolated from the trap assembly." />
+  <img src="/qmot-85/frame.webp" alt="The cage with the optical arms removed, showing the frame, endplates, locating hardware and coil bobbins." />
 </figure>
 
-## Locate the supports
+## Find a support
+
+Search the [full assembly STEP](../full-system-cad.md) by reference to isolate a part in place.
 
 | Assembly | References | Parts |
 | --- | --- | --- |
-| [Vapor cell holder](../printables/vapor-cell-holder.md) | CELL-02, CELL-03 | Two angled plates |
-| [Chamber holder](../printables/chamber-holder.md) | CH-V06, CH-V07 | Base and upper cradle |
-| [Optomechanical rig](optomechanical-rig.md) | CH-K02, CH-K05, CH-K09 | Frame and two endplates |
-| [Coil supports](optomechanical-rig.md#coil-supports) | CH-C1A, CH-C2A | Two bobbins |
+| [Optomechanical rig](optomechanical-rig.md) | `CH-K02`, `CH-K05`, `CH-K09` | Main frame and two endplates |
+| [Coil supports](optomechanical-rig.md#coil-supports) | `CH-C1A`, `CH-C2A` | Two bobbins |
+| [Chamber holder](../printables/chamber-holder.md) | `CH-V06`, `CH-V07` | Base and upper cradle |
+| [Vapor cell holder](../printables/vapor-cell-holder.md) | `CELL-02`, `CELL-03` | Angled plates shown in simplified form |
 
-Open the [reference STEP](https://github.com/OpenQuantum-Org/oq-curriculum/releases/download/qmot-85-l.2-cad/L-Reference.step) and [trap STEP](https://github.com/OpenQuantum-Org/oq-curriculum/releases/download/qmot-85-l.2-cad/L-Trap.step) at their common origin. Use the [component table](/docs-assets/qmot-85-l2/occurrences.csv) to match each reference to its station and the [mounting table](/docs-assets/qmot-85-l2/mounts.csv) to locate the board holes.
+## Before machining
 
-## Check an existing assembly
+Check existing supports against the model before ordering replacements. Confirm the contact faces, thread specifications, fits and tolerances against the mating parts and fabrication drawings. The 1 in board grid uses 1/4-20 UNC taps. A metric breadboard pattern is incompatible.
 
-Compare the installed parts with the reference positions before moving the rail or chamber. For a new build, confirm contact faces, threads, clearances and tolerances against the actual mating hardware before ordering work. The 1 in board grid uses 1/4-20 UNC taps. A metric breadboard pattern is incompatible.
-
-[Printable fixtures](../printables/README.md) · [Full assembly](../full-system-cad.md)
+[Printable fixtures](../printables/README.md) · [Full System CAD](../full-system-cad.md)

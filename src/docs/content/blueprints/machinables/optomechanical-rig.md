@@ -1,21 +1,32 @@
 # Optomechanical Rig
 
-Three retroreflected arms meet at the center of the rubidium-85 trap. The [trap STEP](https://github.com/OpenQuantum-Org/oq-curriculum/releases/download/qmot-85-l.2-cad/L-Trap.step) places the frame, coils and optics around the [chamber](../printables/chamber-holder.md).
+Three beams cross at the center of the glass cell. A mirror on each axis sends the light back through the trap. The original qMOT cage holds the input optics, return mirrors and two coil bobbins around the cell.
 
-<figure data-cad="trap">
-  <img src="/qmot-85-l2/trap.webp" alt="The trap station with two diagonal optical arms, a rear arm and a pair of coils around the chamber." />
+<figure data-cad="rig">
+  <img src="/qmot-85/rig.webp" alt="The qMOT cage with its machined frame, endplates, two coils and three pairs of optical arms." />
 </figure>
 
-## Frame and beam axes
+Choose **Frame and bobbins** to see the cage without the optical arms. Switch to **Trap and optics** to see how the rig sits above the [chamber holder](../printables/chamber-holder.md). In the [full assembly STEP](../full-system-cad.md), expand **Optomechanical rig** to find the same parts.
 
-The frame is `CH-K02`. The lower and upper endplates are `CH-K05` and `CH-K09`. Open the [beam overlay](https://github.com/OpenQuantum-Org/oq-curriculum/releases/download/qmot-85-l.2-cad/L-Beams.step) at the same origin as the trap STEP. Disable automatic centering so both files keep their coordinates.
+## Frame and endplates
 
-The nominal intersection is **X = 29 in, Y = 27 in, Z = 7.13288 in** from the board’s top front left corner. Two axes cross diagonally in the X–Z plane. The third runs along Y. These lines describe the design geometry. Actual optical alignment remains to be measured.
+| Reference | Part | Qty |
+| --- | --- | ---: |
+| `CH-K02` | Main frame | 1 |
+| `CH-K05`, `CH-K09` | Lower and upper endplates | 2 |
+| `CH-K01`, `CH-K03`, `CH-K04`, `CH-K06`–`CH-K08` | 1/4 in locating balls | 6 |
+| `CH-K10`, `CH-K11` | Support posts | 2 |
+| `CH-K12`–`CH-K19` | 1/16 × 3/8 in dowel pins | 8 |
+| `CH-K20`–`CH-K23` | Extension springs | 4 |
+
+## Optical arms
+
+The input arms are `CH-I1`, `CH-I2` and `CH-I3`. The corresponding mirror arms are `CH-R1`, `CH-R2` and `CH-R3`. For example, follow the first axis from the lens `CH-I1-C` to the return mirror `CH-R1-M`.
+
+The first two inputs approach from the upper right and upper left in the X–Z plane. The third approaches from the rear along Y. Their nominal intersection is **X = 29 in, Y = 27 in, Z = 7.13288 in**, measured from the board’s top front left corner. Check the alignment on the bench.
 
 ## Coil supports
 
-The two bobbins are `CH-C1A` and `CH-C2A`. The corresponding winding envelopes are `CH-C1B` and `CH-C2B`. Verify the groove, winding pack and clearance to the chamber against the installed parts before replacing either bobbin.
+`CH-C1A` and `CH-C2A` are the two bobbins. `CH-C1B` and `CH-C2B` show the space occupied by the windings. Check the winding pack and clearance to the glass cell before fitting either coil.
 
-The [component table](/docs-assets/qmot-85-l2/occurrences.csv) lists all 102 items in the Chamber group. The [geometry report](/docs-assets/qmot-85-l2/geometry-check.txt) describes the checks performed on the layout.
-
-[Machinables](README.md) · [Full assembly](../full-system-cad.md)
+[Machinables](README.md) · [Full System CAD](../full-system-cad.md)

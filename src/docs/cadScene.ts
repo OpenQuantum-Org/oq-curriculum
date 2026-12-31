@@ -3,8 +3,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 
-// The public GLB has a named node per component under each assembly group.
-// Keep the original names (including spaces) when matching the STEP schedule.
+// The viewer and the STEP assembly use the same component references.
+// Three.js keeps the original group names, including spaces, in userData.
 type View = {
   label: string
   visible: (group: string, ref: string) => boolean
@@ -20,8 +20,13 @@ const views: Record<string, View> = {
   },
   reference: { label: 'Reference rail', visible: group => group === 'Spectroscopy' },
   cell: { label: 'Vapor cell holder', visible: (_, ref) => ref.startsWith('CELL-') },
-  trap: { label: 'Trap and optics', visible: group => group === 'Chamber', eye: [0.75, 0.58, 1] },
-  frame: { label: 'Frame and bobbins', visible: (_, ref) => /^CH-(K0[259]|C[12]A)$/.test(ref) },
+  trap: {
+    label: 'Trap and optics',
+    visible: group => group === 'Chamber' || group === 'Optomechanical rig',
+    eye: [0.75, 0.58, 1],
+  },
+  rig: { label: 'Optomechanical rig', visible: group => group === 'Optomechanical rig', eye: [-0.72, 0.41, -1] },
+  frame: { label: 'Frame and bobbins', visible: (_, ref) => /^CH-(K\d{2}|C[12]A)$/.test(ref), eye: [0.8, 0.58, 1] },
   cradle: { label: 'Chamber holder', visible: (_, ref) => /^CH-(V0[67]|[BT][1-4])$/.test(ref) },
   fibers: { label: 'Fibers and guides', visible: group => ['Routes', 'Supports'].includes(group) },
   cables: { label: 'Cables', visible: group => group === 'Cables', eye: [0.27, 1.25, 1] },
@@ -37,7 +42,7 @@ export async function createScene(
   signal: AbortSignal,
   onSelect: (label: string) => void,
 ) {
-  const response = await fetch('/docs-assets/qmot-85-l2/assembly.glb', { signal })
+  const response = await fetch('/docs-assets/qmot-85/assembly.glb', { signal })
   if (!response.ok) throw new Error('Model unavailable')
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const { scene: model } = await loader.parseAsync(await response.arrayBuffer(), '')

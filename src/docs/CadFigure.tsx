@@ -56,7 +56,7 @@ function CadPreview({ initial, children }: { initial: string, children: React.Re
   }
 
   return (
-    <figure className="cad-preview" ref={frame}>
+    <figure className="cad-preview" data-view={initial} ref={frame}>
       <div className="cad-stage">
         {!viewer && children}
         {open && (
@@ -77,7 +77,7 @@ function CadPreview({ initial, children }: { initial: string, children: React.Re
           {open ? 'Loading 3D… Cancel' : 'Explore in 3D'}
         </button>
       )}
-      {error && <figcaption role="status">3D could not load. The CAD downloads are still available.</figcaption>}
+      {error && <figcaption role="status">The 3D view couldn’t load. You can still download the STEP file from Full System CAD.</figcaption>}
       {viewer && (
         <>
           <div className="cad-toolbar">

@@ -1,26 +1,24 @@
 # Chamber Holder
 
-The chamber sits on a two-piece cradle at the rear of the breadboard. Open the [trap station STEP](https://github.com/OpenQuantum-Org/oq-curriculum/releases/download/qmot-85-l.2-cad/L-Trap.step) to inspect the cradle with the chamber, coils and optical frame.
+The chamber sits in a two-piece cradle at the rear of the breadboard. The base is `CH-V06` and the upper cradle is `CH-V07`. Both are in the **Chamber** group of the [full assembly STEP](../full-system-cad.md).
 
 <figure data-cad="cradle">
-  <img src="/qmot-85-l2/cradle.webp" alt="Chamber base, upper cradle and fasteners at the bottom of the trap station." />
+  <img src="/qmot-85/cradle.webp" alt="The chamber base and upper cradle with the mounting and clamping screws in place." />
 </figure>
 
 ## Mounting points
 
-Find `CH-V06` (base) and `CH-V07` (upper cradle) in the [component table](/docs-assets/qmot-85-l2/occurrences.csv). The base is centered at X = 29 in, Y = 27 in. Four existing 1/4-20 UNC board taps form a 3 × 3 in square.
+The base is centered at X = 29 in, Y = 27 in. Four 1/4-20 UNC × 1-1/8 in screws use existing breadboard taps on a 3 × 3 in square. Measure from the top front left corner of the board.
 
 | Fastener | X (in) | Y (in) |
 | --- | ---: | ---: |
-| CH-B1 | 27.5 | 25.5 |
-| CH-B2 | 27.5 | 28.5 |
-| CH-B3 | 30.5 | 25.5 |
-| CH-B4 | 30.5 | 28.5 |
+| `CH-B1` | 27.5 | 25.5 |
+| `CH-B2` | 27.5 | 28.5 |
+| `CH-B3` | 30.5 | 25.5 |
+| `CH-B4` | 30.5 | 28.5 |
 
-The [mounting table](/docs-assets/qmot-85-l2/mounts.csv) gives screw lengths and positions measured from the top front left corner of the board.
+## Check the fit
 
-## Model limits
+Switch to **Trap and optics** to see how the chamber and cage share the same centerline. Inspect the contact surfaces, counterbores and mating threads before fitting a replacement. Keep clamping loads off the rectangular glass cell.
 
-The cradle models show occupied space and mounting locations. A replacement needs separate details for the contact surfaces, counterbores and mating threads. Keep the installed cradle where practical. The rectangular glass cell must remain free of clamping loads.
-
-[Optomechanical rig](../machinables/optomechanical-rig.md) · [Full assembly](../full-system-cad.md)
+[Optomechanical rig](../machinables/optomechanical-rig.md) · [Full System CAD](../full-system-cad.md)
