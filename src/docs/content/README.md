@@ -21,13 +21,9 @@ These documents are organized into two primary categories: **blueprints** and **
 
 ### Blueprints
 
-Our **blueprints** will contain links to all files relevant to the fabrication and construction of a [magneto-optical trap](https://en.wikipedia.org/wiki/Magneto-optical_trap) for rubidium. This consists of three subsystems:
+Start with [Full System CAD](blueprints/full-system-cad.md) to explore the qMOT 85 rubidium magneto-optical trap. The Rev L.2 mechanical preview shows how the laser source, spectroscopy rail and trap share a 48 × 36 in breadboard. You can isolate each station and follow the fibers and cables between them.
 
-1. Laser Locking - the components that enable the generation and control of a laser beam that is 'locked' to the resonant frequency of the 5S1/2 -> 5P3/2 "cooling transition" of rubidium-85.
-2. Ultrahigh Vacuum - the components that enable a stable, clean environment in which rubidium vapor can then be cooled & trapped.
-3. Magneto-Optical Trap - the remaining components and control software that enable the use of the previous two subsystems to generate a stable ultracold gas.
-
-Each subsection of the documentation contains all relevant CAD files, bills of materials, electronic schematics, driver firmware, and control software necessary, along with descriptions of usage for each component.
+Download the [trial prints](blueprints/printables/README.md), check the [mechanical interfaces](blueprints/machinables/README.md) or [rebuild the CAD](blueprints/full-system-cad.md#rebuild-the-cad). The design is ready for fit review. Physical qualification is still open.
 
 ### Curriculum
 

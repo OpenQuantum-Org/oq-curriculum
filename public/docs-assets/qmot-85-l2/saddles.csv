@@ -1,0 +1,4 @@
+Guide,Run,Tap X in,Tap Y in,Post X in,Post Y in,Rod cut in,Floor to fiber center in
+G1,P11,35.5,25.5,35.856,26.994,12.0625,0.109
+G2,P12,25.5,23.5,25.157,25.026,15.375,0.092
+G3,P13,32.5,34.5,32.823,35.381,6.1875,0.089

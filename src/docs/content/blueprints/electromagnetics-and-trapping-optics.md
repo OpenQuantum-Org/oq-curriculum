@@ -1,3 +1,3 @@
 # Electromagnetics & Trapping Optics
 
-{% embed url="https://a360.co/3zs5iP3" %}
+See the [optomechanical rig](machinables/optomechanical-rig.md) for the trap assembly and beam axes.

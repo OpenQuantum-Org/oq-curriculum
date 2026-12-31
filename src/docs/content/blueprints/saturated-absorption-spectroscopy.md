@@ -6,4 +6,4 @@ The pump beam saturates the transition of rubidium atoms moving with zero veloci
 
 This technique is particularly useful in laser cooling experiments, where precise control of laser frequency is crucial. For laser cooling rubidium atoms, an External Cavity Diode Laser (ECDL) is often used. By using saturated absorption spectroscopy, the frequency of the ECDL can be locked to the narrow peak in the absorption spectrum. This ensures that the laser frequency remains stable and resonant with the rubidium atoms' transition, which is essential for efficient laser cooling and trapping. This stability enables the manipulation of atomic motion, cooling the atoms to extremely low temperatures and allowing for further experiments in atomic physics and quantum mechanics.
 
-{% embed url="https://a360.co/4b93SGr" %}
+See the [reference rail and vapor cell holder](printables/vapor-cell-holder.md) in the current mechanical model.

@@ -1,3 +1,3 @@
 # External Cavity Diode Laser
 
-{% embed url="https://a360.co/4ffQh3q" %}
+The [current qMOT layout](full-system-cad.md) uses a single DBR78TK laser. Its position and mounting hardware appear in the source assembly.

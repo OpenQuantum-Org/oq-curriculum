@@ -1,0 +1,5 @@
+/blueprints/machinables/laser-mount /blueprints/full-system-cad 301
+/blueprints/machinables/laser-mount/ /blueprints/full-system-cad 301
+/blueprints/machinables/laser-mount.md /blueprints/full-system-cad 301
+/blueprints/electronics /blueprints/full-system-cad 301
+/blueprints/electronics/* /blueprints/full-system-cad 301

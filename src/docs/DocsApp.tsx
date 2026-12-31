@@ -7,6 +7,7 @@ import rehypeSlug from 'rehype-slug'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import 'katex/dist/katex.min.css'
+import CadFigure from './CadFigure'
 import {
   defaultDocPage,
   docsNav,
@@ -253,7 +254,9 @@ export default function DocsApp() {
   }
 
   const markdownComponents: Components = {
+    figure: CadFigure,
     a({ children, href = '', ...props }) {
+      delete props.node
       const resolved = resolveDocRoute(href, currentPage)
 
       if (resolved) {
@@ -278,6 +281,7 @@ export default function DocsApp() {
       )
     },
     img({ alt = '', src, ...props }) {
+      delete props.node
       return <img {...props} alt={alt} loading="lazy" src={resolveImageSrc(src, currentPage)} />
     },
   }
