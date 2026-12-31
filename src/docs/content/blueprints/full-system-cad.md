@@ -10,6 +10,10 @@
   <a href="https://github.com/OpenQuantum-Org/oq-curriculum/releases/download/qmot-85-cad/qMOT-85.step" download="qMOT-85.step">Download STEP file <small>qMOT-85.step · 79.8 MiB</small></a>
 </div>
 
+## Bill of Materials
+
+Find quantities, suppliers and part numbers for the [system components](full-system-cad/bill-of-materials.md) or jump to the [tools](full-system-cad/bill-of-materials.md#tools) for assembly and alignment.
+
 ## Explore the assembly
 
 Choose **Explore in 3D**, then use the view menu to isolate a station. Select a part to see its reference. The same reference starts its name in the STEP assembly tree.

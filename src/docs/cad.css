@@ -136,6 +136,74 @@
 .cad-download small { font-size: 14px; opacity: 0.9; font-weight: 400; }
 
 @media (max-width: 620px) {
-  .docs-main:has(.cad-preview) { padding-inline: 0; }
-  .docs-article:has(.cad-preview) h1 { font-size: clamp(30px, 9vw, 36px); }
+  .docs-main:has(.cad-preview, .bom-table) { padding-inline: 0; }
+  .docs-article:has(.cad-preview, .bom-table) h1 { font-size: clamp(30px, 9vw, 36px); }
+}
+
+/* Keep column labels visible while scrolling through the parts for one system. */
+.docs-article:has(.bom-table) {
+  container-type: inline-size;
+}
+
+.docs-article .bom-table {
+  display: table;
+  table-layout: fixed;
+  overflow: visible;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.bom-table tr > :is(th, td) {
+  padding: 10px;
+  vertical-align: middle;
+  border-width: 0 0 1px;
+  overflow-wrap: anywhere;
+}
+
+.bom-table thead {
+  position: sticky;
+  top: 72px;
+  z-index: 1;
+  background: #353333;
+}
+
+.bom-table thead th { background: none; }
+.bom-table tr > :nth-child(2) { text-align: center; font-variant-numeric: tabular-nums; }
+.bom-table th[scope="row"] { background: none; font-weight: 500; }
+.bom-table th[scope="rowgroup"] {
+  background: #37272a;
+  box-shadow: inset 3px 0 #bc3e44;
+  padding-left: 14px;
+  font-weight: 600;
+}
+
+.bom-table tbody tr:is(:hover, :focus-within) { background: #ffffff08; }
+.bom-table td a { text-decoration-color: #b35c60; }
+.bom-table a:hover { text-decoration-color: currentColor; }
+
+@container (width > 600px) {
+  .bom-table thead th:first-child { width: 34%; }
+  .bom-table thead th:nth-child(2) { width: 9%; }
+  .bom-table thead th:nth-child(3) { width: 22%; }
+}
+
+/* Stack supplier and model in the last column on narrow screens. */
+@container (max-width: 600px) {
+  .docs-article .bom-table,
+  .bom-table :is(thead, tbody) { display: block; font-size: 14px; }
+  .bom-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1.1fr);
+    border-bottom: 1px solid var(--docs-line);
+  }
+  .bom-table tr > :is(th, td) {
+    padding: 9px 5px;
+    border: 0;
+  }
+  .bom-table tr > :nth-child(-n+2) { grid-row: span 2; align-self: center; }
+  .bom-table tr > :nth-child(3) { padding-bottom: 0; color: var(--text); }
+  .bom-table tr > :nth-child(4) { padding-top: 2px; }
+  .bom-table th[scope="rowgroup"] { grid-column: 1 / -1; }
 }

@@ -226,8 +226,9 @@ export default function DocsApp() {
     setQuery('')
 
     window.setTimeout(() => {
-      if (hash) {
-        document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+      const target = window.location.hash.slice(1)
+      if (target) {
+        document.getElementById(target)?.scrollIntoView({ block: 'start' })
         return
       }
 
@@ -241,6 +242,18 @@ export default function DocsApp() {
     window.addEventListener('popstate', onPopState)
 
     return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  useEffect(() => {
+    // A direct link can arrive before the Markdown headings and web fonts are ready.
+    const { hash } = window.location
+    if (!hash) return
+    const heading = document.getElementById(hash.slice(1))
+    void document.fonts.ready.then(() => {
+      if (heading?.isConnected && window.location.hash === hash) {
+        heading.scrollIntoView({ behavior: 'instant' })
+      }
+    })
   }, [])
 
   useEffect(() => {

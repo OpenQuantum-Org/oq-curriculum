@@ -5,6 +5,7 @@
 ## Blueprints
 
 * [Full System CAD](blueprints/full-system-cad.md)
+  * [Bill of Materials](blueprints/full-system-cad/bill-of-materials.md)
 * [Printables](blueprints/printables/README.md)
   * [Vapor Cell Holder](blueprints/printables/vapor-cell-holder.md)
   * [Chamber Holder](blueprints/printables/chamber-holder.md)
