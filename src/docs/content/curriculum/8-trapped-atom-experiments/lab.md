@@ -56,7 +56,7 @@ $$
 T = \frac{m}{k_B}\frac{d\sigma^2}{dt^2}.
 $$
 
-Use the atom mass for the isotope being trapped. If fitting both horizontal and vertical widths, calculate temperatures for both axes or explain why one axis is more reliable. Disagreement between axes can indicate anisotropic temperature, imaging calibration errors, residual forces during release, or fit artifacts.
+Use the atom mass for the isotope being trapped, which is 84.91 atomic mass units for the rubidium-85 of the [qMOT 85](../../blueprints/full-system-cad.md). If fitting both horizontal and vertical widths, calculate temperatures for both axes or explain why one axis is more reliable. Disagreement between axes can indicate anisotropic temperature, imaging calibration errors, residual forces during release, or fit artifacts.
 
 ### 6. Check Systematics
 

@@ -14,7 +14,7 @@ Generate a frequency-modulated absorption signal, demodulate it to produce a zer
 ## Apparatus
 
 * Saturated absorption setup from Module 2
-* Laser current modulation input or equivalent actuator
+* Laser current modulation input or equivalent actuator (the phase modulator E1 in the [qMOT 85](../../blueprints/full-system-cad.md))
 * Function generator or modulation source
 * Lock-in amplifier or software demodulation system
 * Servo controller or feedback electronics

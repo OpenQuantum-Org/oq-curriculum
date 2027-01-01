@@ -29,15 +29,15 @@
     "webm": "/docs-assets/animations/anim-00-doppler-cooling.webm",
     "thumbnail": "/docs-assets/animations/anim-00-doppler-cooling.png"
   },
-  "ANIM-00-RB87-LEVELS": {
-    "scene": "Anim00Rb87Levels",
-    "slug": "anim-00-rb87-levels",
-    "title": "Rb-87 D2 levels",
-    "template": "rb87_levels",
-    "note": "Simplified hyperfine diagram; individual magnetic sublevels are intentionally omitted.",
-    "mp4": "/docs-assets/animations/anim-00-rb87-levels.mp4",
-    "webm": "/docs-assets/animations/anim-00-rb87-levels.webm",
-    "thumbnail": "/docs-assets/animations/anim-00-rb87-levels.png"
+  "ANIM-00-RB85-LEVELS": {
+    "scene": "Anim00Rb85Levels",
+    "slug": "anim-00-rb85-levels",
+    "title": "Rb-85 D2 levels",
+    "template": "rb85_levels",
+    "note": "Simplified hyperfine diagram; level spacings are not to scale and magnetic sublevels are omitted.",
+    "mp4": "/docs-assets/animations/anim-00-rb85-levels.mp4",
+    "webm": "/docs-assets/animations/anim-00-rb85-levels.webm",
+    "thumbnail": "/docs-assets/animations/anim-00-rb85-levels.png"
   },
   "ANIM-01-LASING-CHAIN": {
     "scene": "Anim01LasingChain",
@@ -49,15 +49,15 @@
     "webm": "/docs-assets/animations/anim-01-lasing-chain.webm",
     "thumbnail": "/docs-assets/animations/anim-01-lasing-chain.png"
   },
-  "ANIM-01-INTERNAL-ECL-FEEDBACK": {
-    "scene": "Anim01InternalEclFeedback",
-    "slug": "anim-01-internal-ecl-feedback",
-    "title": "Integrated ECL feedback",
-    "template": "ecl_feedback",
-    "note": "Shows a wavelength-selective internal feedback path without a piezo actuator.",
-    "mp4": "/docs-assets/animations/anim-01-internal-ecl-feedback.mp4",
-    "webm": "/docs-assets/animations/anim-01-internal-ecl-feedback.webm",
-    "thumbnail": "/docs-assets/animations/anim-01-internal-ecl-feedback.png"
+  "ANIM-01-DBR-FEEDBACK": {
+    "scene": "Anim01DbrFeedback",
+    "slug": "anim-01-dbr-feedback",
+    "title": "DBR laser feedback",
+    "template": "dbr_feedback",
+    "note": "Schematic of a distributed-Bragg-reflector diode; section lengths, grating period, and facets are not to scale.",
+    "mp4": "/docs-assets/animations/anim-01-dbr-feedback.mp4",
+    "webm": "/docs-assets/animations/anim-01-dbr-feedback.webm",
+    "thumbnail": "/docs-assets/animations/anim-01-dbr-feedback.png"
   },
   "ANIM-01-MODE-COMPETITION": {
     "scene": "Anim01ModeCompetition",

@@ -13,7 +13,7 @@ Build and observe rubidium saturated absorption spectroscopy. Students should se
 
 ## Apparatus
 
-* Tunable ECL from Module 1
+* Tunable DBR laser from Module 1
 * Rubidium vapor cell and mount
 * Mirrors, irises, beam splitter or pickoff optics
 * Retro-reflection mirror for double-pass geometry
@@ -66,7 +66,7 @@ Save a trace with visible Doppler envelope and Doppler-free features. Label the 
 
 ### 6. Estimate A Frequency Scale
 
-If the trace contains identifiable hyperfine or cross-over features, use known frequency spacings supplied by the instructor to estimate the scan's frequency axis. This does not require a perfect calibration. A rough megahertz-per-volt or megahertz-per-sample scale is enough to help choose modulation depth and lock point in Module 3.
+If the trace contains identifiable hyperfine or cross-over features, use known frequency spacings supplied by the instructor to estimate the scan's frequency axis. For example, the $$F'=3$$ and $$F'=4$$ excited levels of rubidium-85 are 120.86 MHz apart, and the rubidium-85 $$F=3 \to F'=4$$ and rubidium-87 $$F=2 \to F'=3$$ peaks are 1126.64 MHz apart. This does not require a perfect calibration. A rough megahertz-per-volt or megahertz-per-sample scale is enough to help choose modulation depth and lock point in Module 3.
 
 ## Deliverables
 

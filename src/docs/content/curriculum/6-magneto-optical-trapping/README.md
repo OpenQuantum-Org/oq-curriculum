@@ -11,7 +11,7 @@ By the end of this section, students should be able to:
 * Explain the scattering force from repeated absorption and spontaneous emission.
 * Explain why red-detuned counter-propagating beams create optical molasses.
 * Explain how a quadrupole magnetic field and circular polarization produce a position-dependent restoring force.
-* Describe the cooling and repump light requirements for rubidium-87.
+* Describe the cooling and repump light requirements for rubidium-85.
 * Couple locked light into the monolithic MOT beam-launch rig.
 * Identify practical integration risks: insufficient power, wrong detuning, wrong fiber input, clipping, poor overlap, and unstable lock.
 

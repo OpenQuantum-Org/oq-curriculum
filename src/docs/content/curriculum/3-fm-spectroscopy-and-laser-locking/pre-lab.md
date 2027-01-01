@@ -12,6 +12,8 @@ If the laser frequency is modulated sinusoidally, the optical field can be viewe
 
 In the lab this modulation may be applied through the laser current or another available actuator. Current modulation is convenient because it can be fast, but it also introduces amplitude modulation and can couple to diode power. The measured signal is therefore a real experimental object, not a perfect textbook derivative.
 
+In the [qMOT 85](../../blueprints/full-system-cad.md) the dither is applied outside the laser, by a fiber electro-optic phase modulator (E1) in the reference arm, the branch of the light that goes to the vapor cell, so the light sent to the trap is not dithered. E1 shifts the phase of the light in step with a drive voltage, and it also adds a sideband at an offset set by a synthesizer; that sideband is locked to a rubidium-87 cross-over line, so the synthesizer frequency sets the cooling detuning.
+
 <div class="animation-placeholder"><strong>Animation placeholder</strong><code>ANIM-03-SIDEBANDS</code><span>Carrier and FM sidebands moving across an absorption line as the laser frequency is scanned.</span></div>
 
 A frequency-modulated optical field can be written schematically as

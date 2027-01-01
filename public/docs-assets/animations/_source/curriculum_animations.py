@@ -48,10 +48,10 @@ SPECS: dict[str, AnimationSpec] = {
         "Shows one dimension of Doppler cooling with red-detuned counter-propagating beams.",
         ("red detuned", "stronger scatter", "damping"),
     ),
-    "ANIM-00-RB87-LEVELS": AnimationSpec(
-        "Rb-87 D2 levels",
-        "rb87_levels",
-        "Simplified hyperfine diagram; individual magnetic sublevels are intentionally omitted.",
+    "ANIM-00-RB85-LEVELS": AnimationSpec(
+        "Rb-85 D2 levels",
+        "rb85_levels",
+        "Simplified hyperfine diagram; level spacings are not to scale and magnetic sublevels are omitted.",
         ("cooling", "repump", "leakage"),
     ),
     "ANIM-01-LASING-CHAIN": AnimationSpec(
@@ -60,11 +60,11 @@ SPECS: dict[str, AnimationSpec] = {
         "Conceptual gain and resonator feedback diagram, not a rate-equation simulation.",
         ("gain", "feedback", "coherent output"),
     ),
-    "ANIM-01-INTERNAL-ECL-FEEDBACK": AnimationSpec(
-        "Integrated ECL feedback",
-        "ecl_feedback",
-        "Shows a wavelength-selective internal feedback path without a piezo actuator.",
-        ("gain chip", "filter", "narrow spectrum"),
+    "ANIM-01-DBR-FEEDBACK": AnimationSpec(
+        "DBR laser feedback",
+        "dbr_feedback",
+        "Schematic of a distributed-Bragg-reflector diode; section lengths, grating period, and facets are not to scale.",
+        ("Bragg grating", "gain section", "narrow spectrum"),
     ),
     "ANIM-01-MODE-COMPETITION": AnimationSpec(
         "Mode competition",
@@ -624,42 +624,46 @@ class CurriculumAnimation(Scene):
             self.caption(label, bar_base + RIGHT * xoff + DOWN * 0.25, 12, color)
         self.caption("red detuning turns Doppler shift into velocity damping", DOWN * 3.16, 20, SUBTEXT)
 
-    def template_rb87_levels(self) -> None:
-        x0 = -3.4
-        x1 = 4.3
-        ground = [(-2.55, "F=1"), (-1.82, "F=2")]
-        excited = [(0.95, "F'=0"), (1.23, "F'=1"), (1.58, "F'=2"), (2.10, "F'=3")]
+    def template_rb85_levels(self) -> None:
+        x0 = -2.6
+        x1 = 3.35
+        ground = [(-2.55, "F=2"), (-1.82, "F=3")]
+        excited = [(0.95, "F'=1"), (1.23, "F'=2"), (1.58, "F'=3"), (2.10, "F'=4")]
         for y, lab in ground:
-            line = Line(LEFT * 2.0 + UP * y, RIGHT * 3.35 + UP * y, color=TEXT).set_stroke(width=2.8, opacity=0.9)
+            line = Line(RIGHT * x0 + UP * y, RIGHT * x1 + UP * y, color=TEXT).set_stroke(width=2.8, opacity=0.9)
             self.add(line)
             self.caption(lab, RIGHT * 3.75 + UP * y, 18, TEXT)
         for y, lab in excited:
-            line = Line(LEFT * 2.0 + UP * y, RIGHT * 3.35 + UP * y, color=TEXT).set_stroke(width=2.1, opacity=0.72)
+            line = Line(RIGHT * x0 + UP * y, RIGHT * x1 + UP * y, color=TEXT).set_stroke(width=2.1, opacity=0.72)
             self.add(line)
             self.caption(lab, RIGHT * 3.75 + UP * y, 17, TEXT)
-        self.caption("5S1/2", LEFT * 3.05 + DOWN * 2.18, 19, SUBTEXT)
-        self.caption("5P3/2", LEFT * 3.05 + UP * 1.62, 19, SUBTEXT)
+        self.caption("5S1/2", LEFT * 3.65 + DOWN * 2.18, 19, SUBTEXT)
+        self.caption("5P3/2", LEFT * 3.65 + UP * 1.62, 19, SUBTEXT)
 
-        split = DoubleArrow(LEFT * 1.15 + DOWN * 2.55, LEFT * 1.15 + DOWN * 1.82, buff=0, color=SUBTEXT, stroke_width=2, max_tip_length_to_length_ratio=0.24)
+        split = DoubleArrow(LEFT * 2.25 + DOWN * 2.55, LEFT * 2.25 + DOWN * 1.82, buff=0, color=SUBTEXT, stroke_width=2, max_tip_length_to_length_ratio=0.24)
         self.add(split)
-        self.caption("6.835 GHz", LEFT * 0.45 + DOWN * 2.2, 15, SUBTEXT)
+        self.caption("3.036 GHz", LEFT * 1.62 + DOWN * 2.2, 15, SUBTEXT)
 
-        cooling = Arrow(RIGHT * 0.82 + DOWN * 1.72, RIGHT * 0.82 + UP * 1.98, buff=0, color=CRIMSON, stroke_width=6, max_tip_length_to_length_ratio=0.09)
-        repump = Arrow(LEFT * 0.82 + DOWN * 2.45, LEFT * 0.82 + UP * 1.47, buff=0, color=ORANGE, stroke_width=5, max_tip_length_to_length_ratio=0.09)
-        off_res = DashedLine(RIGHT * 1.38 + DOWN * 1.72, RIGHT * 1.38 + UP * 1.47, color=ROSE).set_stroke(width=3, opacity=0.58)
-        self.add(cooling, repump, off_res)
-        self.caption("cooling", RIGHT * 1.53 + UP * 0.25, 18, CRIMSON)
-        self.caption("repump", LEFT * 1.52 + DOWN * 0.28, 18, ORANGE)
-        self.caption("weak off-resonant leak", RIGHT * 2.45 + DOWN * 0.2, 15, ROSE)
+        repump = Arrow(LEFT * 0.9 + DOWN * 2.45, LEFT * 0.9 + UP * 1.47, buff=0, color=ORANGE, stroke_width=5, max_tip_length_to_length_ratio=0.09)
+        cooling = Arrow(RIGHT * 0.75 + DOWN * 1.72, RIGHT * 0.75 + UP * 1.98, buff=0, color=CRIMSON, stroke_width=6, max_tip_length_to_length_ratio=0.09)
+        off_res = DashedLine(RIGHT * 2.0 + DOWN * 1.72, RIGHT * 2.0 + UP * 1.47, color=ROSE).set_stroke(width=3, opacity=0.7)
+        self.add(repump, cooling, off_res)
+        self.caption("repump", LEFT * 1.55 + DOWN * 0.28, 18, ORANGE)
+        self.caption("cooling", RIGHT * 0.18 + UP * 0.25, 18, CRIMSON)
+        self.caption("weak off-resonant leak", RIGHT * 3.75 + DOWN * 0.2, 15, ROSE)
 
-        decay1 = CurvedArrow(RIGHT * 1.22 + UP * 1.78, RIGHT * 1.65 + DOWN * 1.62, color=SUBTEXT, radius=-4.5)
-        decay2 = CurvedArrow(LEFT * 0.55 + UP * 1.34, LEFT * 1.55 + DOWN * 2.35, color=SUBTEXT, radius=4.8)
-        decay3 = CurvedArrow(LEFT * 0.95 + UP * 1.34, LEFT * 0.25 + DOWN * 1.62, color=SUBTEXT, radius=-4.5)
-        for decay in [decay1, decay2, decay3]:
-            decay.set_stroke(width=2.1, opacity=0.55)
+        # Spontaneous decay: F'=3 back to F=3, F'=4 back to F=3, and the leak from F'=3 to F=2.
+        decays = [
+            (LEFT * 0.45 + UP * 1.47, LEFT * 0.45 + DOWN * 1.7, SUBTEXT),
+            (RIGHT * 1.2 + UP * 1.98, RIGHT * 1.2 + DOWN * 1.7, SUBTEXT),
+            (RIGHT * 2.5 + UP * 1.47, RIGHT * 2.5 + DOWN * 2.43, ROSE),
+        ]
+        for top, bottom, color in decays:
+            decay = Arrow(top, bottom, buff=0, color=color, stroke_width=2.1, max_tip_length_to_length_ratio=0.05)
+            decay.set_opacity(0.7)
             self.add(decay)
-        self.caption("spontaneous decay", LEFT * 3.05 + DOWN * 0.35, 15, SUBTEXT)
-        self.caption("cooling: F=2 -> F'=3     repump: F=1 -> F'=2     F=1 is dark to cooling light", DOWN * 3.16, 18, SUBTEXT)
+        self.caption("spontaneous decay", LEFT * 3.65 + DOWN * 0.35, 15, SUBTEXT)
+        self.caption("cooling: F=3 -> F'=4     repump: F=2 -> F'=3     F=2 is dark to cooling light", DOWN * 3.16, 18, SUBTEXT)
 
     def template_lasing_chain(self) -> None:
         atoms = VGroup()
@@ -679,18 +683,35 @@ class CurriculumAnimation(Scene):
         self.caption("narrowband tunable output", RIGHT * 3.6 + DOWN * 1.35, 18, CRIMSON)
         beam.add_updater(lambda m: m.set_opacity(0.65 + 0.25 * sin(tau * self.phase.get_value()) ** 2))
 
-    def template_ecl_feedback(self) -> None:
-        chip = RoundedRectangle(width=2.0, height=1.1, corner_radius=0.12).move_to(LEFT * 3.8)
-        chip.set_fill(NUTMEG, opacity=0.28).set_stroke(NUTMEG, width=2)
-        filt = Rectangle(width=0.25, height=1.75, color=ROSE).move_to(LEFT * 0.95).rotate(-0.24)
-        filt.set_fill(ROSE, opacity=0.28)
-        spec = self.spectrum(RIGHT * 3.0 + DOWN * 0.7, narrowed=True)
-        self.add(chip, filt, spec)
-        self.laser(LEFT * 2.75, RIGHT * 5.25, CRIMSON, 7)
-        self.add(CurvedArrow(LEFT * 0.75 + UP * 1.15, LEFT * 3.1 + UP * 0.75, color=ORANGE))
-        self.caption("gain chip", LEFT * 3.8 + DOWN * 1.05, 18)
-        self.caption("wavelength selective feedback", LEFT * 1.3 + UP * 1.8, 18, ORANGE)
+    def template_dbr_feedback(self) -> None:
+        # One chip: a Bragg-grating section at the rear and a gain section at the front.
+        chip = RoundedRectangle(width=4.6, height=1.1, corner_radius=0.1).move_to(LEFT * 3.5)
+        chip.set_fill(NUTMEG, opacity=0.18).set_stroke(NUTMEG, width=2)
+        guide = Line(LEFT * 5.7, LEFT * 1.2, color=CRIMSON).set_stroke(width=5, opacity=0.4)
+        divider = DashedLine(LEFT * 4.0 + DOWN * 0.55, LEFT * 4.0 + UP * 0.55, color=SUBTEXT).set_stroke(width=1.4, opacity=0.5)
+        grating = VGroup()
+        for i in range(11):
+            x = -5.6 + 0.14 * i
+            grating.add(Line(RIGHT * x + DOWN * 0.32, RIGHT * x + UP * 0.32, color=ROSE).set_stroke(width=3, opacity=0.9))
+        spec = self.spectrum(RIGHT * 3.0 + DOWN * 1.9, narrowed=True)
+        self.add(chip, guide, divider, grating, spec)
+        self.laser(LEFT * 1.2, RIGHT * 5.25, CRIMSON, 7)
+        self.add(CurvedArrow(LEFT * 4.9 + UP * 0.75, LEFT * 2.6 + UP * 0.75, color=ORANGE, angle=-TAU / 4))
+        self.caption("Bragg grating", LEFT * 4.9 + DOWN * 1.0, 18)
+        self.caption("gain section", LEFT * 2.6 + DOWN * 1.0, 18)
+        self.caption("the grating reflects one narrow band", LEFT * 3.75 + UP * 1.85, 18, ORANGE)
         self.caption("narrowed spectrum", RIGHT * 3.0 + DOWN * 2.35, 18)
+        self.caption("grating and gain share one chip: no external cavity to align", DOWN * 3.05, 18, SUBTEXT)
+
+        # Light travelling between the grating and the front facet of the chip.
+        pulse = Dot(LEFT * 1.3, radius=0.09, color=TEXT).set_opacity(0.85)
+
+        def move_pulse(mob: Mobject) -> None:
+            trip = abs(sin(3 * pi * self.phase.get_value()))
+            mob.move_to(LEFT * (1.3 + 3.6 * trip))
+
+        pulse.add_updater(move_pulse)
+        self.add(pulse)
 
     def spectrum(self, center: np.ndarray, narrowed=False) -> VGroup:
         axis = Line(center + LEFT * 1.8, center + RIGHT * 1.8, color=SUBTEXT).set_stroke(width=1.3, opacity=0.5)
@@ -1137,7 +1158,7 @@ class CurriculumAnimation(Scene):
 
     def template_repump_cycle(self) -> None:
         positions = [LEFT * 3.3 + DOWN * 1.5, LEFT * 0.3 + UP * 1.1, RIGHT * 3.0 + DOWN * 1.5]
-        labs = ["ground F=2", "excited", "dark F=1"]
+        labs = ["ground F=3", "excited", "dark F=2"]
         for p, lab in zip(positions, labs):
             self.add(Circle(radius=0.55, color=NUTMEG).move_to(p).set_fill(NUTMEG, opacity=0.08).set_stroke(width=2))
             self.caption(lab, p + DOWN * 0.9, 17)

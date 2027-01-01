@@ -129,9 +129,9 @@ Cooling does not violate energy conservation. The atom loses kinetic energy beca
 
 Rubidium is a friendly atom for teaching and prototyping neutral-atom experiments. It has a high enough vapor pressure to produce atoms at modest temperatures, strong optical transitions near 780 nm, and diode-laser technology at that wavelength is accessible. It also has well-documented spectroscopy data and a long experimental history.
 
-This course focuses on rubidium-87. The cooling light is near the D2 line, primarily addressing the $$5^2S_{1/2}, F=2 \to 5^2P_{3/2}, F'=3$$ transition. A second optical frequency, called the repump, prevents atoms from accumulating in the $$F=1$$ ground hyperfine state where the cooling light no longer interacts strongly.
+Natural rubidium is a mixture of two isotopes, which are forms of the same element whose nuclei hold different numbers of neutrons: about 72% is rubidium-85 and about 28% is rubidium-87. This course focuses on rubidium-85. The cooling light is near the D2 line, tuned a few linewidths below the $$5^2S_{1/2}, F=3 \to 5^2P_{3/2}, F'=4$$ transition. A second optical frequency, called the repump, drives the $$F=2 \to F'=3$$ transition, about 2.9 GHz above the cooling transition. It prevents atoms from accumulating in the $$F=2$$ ground hyperfine state, where the cooling light no longer interacts strongly. The reference vapor cell used in Modules 2 and 3 holds natural rubidium, so its spectrum shows lines of both isotopes.
 
-<div class="animation-placeholder"><strong>Animation placeholder</strong><code>ANIM-00-RB87-LEVELS</code><span>Simplified rubidium-87 D2 hyperfine diagram with cooling and repump transitions highlighted.</span></div>
+<div class="animation-placeholder"><strong>Animation placeholder</strong><code>ANIM-00-RB85-LEVELS</code><span>Simplified rubidium-85 D2 hyperfine diagram with cooling and repump transitions highlighted.</span></div>
 
 ## What To Remember Before Lab
 
@@ -147,4 +147,4 @@ Students do not need to memorize every equation before the optical-table work be
 
 * Christopher Foot, *Atomic Physics*
 * Harold Metcalf and Peter van der Straten, *Laser Cooling and Trapping*
-* Daniel Steck, rubidium-87 and rubidium-85 alkali data
+* Daniel Steck, *Rubidium 85 D Line Data* and *Rubidium 87 D Line Data*

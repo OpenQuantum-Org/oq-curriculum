@@ -22,11 +22,11 @@ The scenes are compact teaching diagrams. They intentionally simplify apparatus 
 * Files: `anim-00-doppler-cooling.webm`, `anim-00-doppler-cooling.mp4`, `anim-00-doppler-cooling.png`
 * Assumption: Shows one dimension of Doppler cooling with red-detuned counter-propagating beams.
 
-## ANIM-00-RB87-LEVELS
+## ANIM-00-RB85-LEVELS
 
-* Scene: `Anim00Rb87Levels`
-* Files: `anim-00-rb87-levels.webm`, `anim-00-rb87-levels.mp4`, `anim-00-rb87-levels.png`
-* Assumption: Simplified hyperfine diagram; individual magnetic sublevels are intentionally omitted.
+* Scene: `Anim00Rb85Levels`
+* Files: `anim-00-rb85-levels.webm`, `anim-00-rb85-levels.mp4`, `anim-00-rb85-levels.png`
+* Assumption: Simplified hyperfine diagram; level spacings are not to scale and magnetic sublevels are omitted.
 
 ## ANIM-01-LASING-CHAIN
 
@@ -34,11 +34,11 @@ The scenes are compact teaching diagrams. They intentionally simplify apparatus 
 * Files: `anim-01-lasing-chain.webm`, `anim-01-lasing-chain.mp4`, `anim-01-lasing-chain.png`
 * Assumption: Conceptual gain and resonator feedback diagram, not a rate-equation simulation.
 
-## ANIM-01-INTERNAL-ECL-FEEDBACK
+## ANIM-01-DBR-FEEDBACK
 
-* Scene: `Anim01InternalEclFeedback`
-* Files: `anim-01-internal-ecl-feedback.webm`, `anim-01-internal-ecl-feedback.mp4`, `anim-01-internal-ecl-feedback.png`
-* Assumption: Shows a wavelength-selective internal feedback path without a piezo actuator.
+* Scene: `Anim01DbrFeedback`
+* Files: `anim-01-dbr-feedback.webm`, `anim-01-dbr-feedback.mp4`, `anim-01-dbr-feedback.png`
+* Assumption: Schematic of a distributed-Bragg-reflector diode; section lengths, grating period, and facets are not to scale.
 
 ## ANIM-01-MODE-COMPETITION
 

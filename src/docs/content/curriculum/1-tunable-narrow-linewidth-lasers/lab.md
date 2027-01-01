@@ -2,7 +2,7 @@
 
 ## Objective
 
-Set up and characterize an integrated ECL module using current and temperature tuning. The goal is to identify safe operating conditions, understand the tuning behavior, and prepare the laser for spectroscopy.
+Set up and characterize the DBR laser using current and temperature tuning. The goal is to identify safe operating conditions, understand the tuning behavior, and prepare the laser for spectroscopy.
 
 ## Safety Check
 
@@ -16,10 +16,8 @@ Before powering the laser:
 
 ## Apparatus
 
-* Integrated ECL module near 780 nm
-* Low-noise current controller
-* Temperature controller
-* Collimator or fiber-coupled output, depending on hardware version
+* DBR laser near 780 nm with a polarization-maintaining fiber output
+* Low-noise current controller and temperature controller (supplied with the laser in the [qMOT 85](../../blueprints/full-system-cad.md))
 * Optical isolator if available
 * Power meter
 * Wavemeter, spectrometer, or rubidium spectroscopy reference if available
@@ -35,9 +33,9 @@ Record the laser model, serial number if available, current limit, temperature r
 
 Set the current and temperature to the instructor-provided starting values. Enable temperature control first and wait for it to settle. Enable current at a low value, then slowly increase to the starting operating current. Record threshold behavior if the module documentation allows operation near threshold.
 
-### 3. Check Output Power and Beam Quality
+### 3. Check Output Power and Fiber Output
 
-Measure output power as a function of current over a safe range. Record whether the beam position or shape changes noticeably. If the module has a collimated free-space output, use irises to check pointing stability. If it has a fiber output, record the fiber type and output polarization notes.
+Measure output power at the fiber output as a function of current over a safe range. Record the fiber type, the connector, and any notes on the output polarization. The fiber carries a single spatial mode, which fixes the shape of the output beam, so watch the power instead: note any sudden steps or dropouts as the current changes.
 
 ### 4. Map Current Tuning
 

@@ -9,7 +9,7 @@ The practical idea is that an absorption peak is a good landmark, but feedback n
 By the end of this section, students should be able to:
 
 * Explain why direct absorption is useful for finding a resonance but inconvenient for feedback.
-* Describe how current modulation or another actuator creates optical frequency sidebands.
+* Describe how current modulation or a phase modulator creates optical frequency sidebands.
 * Explain lock-in detection as mixing with a reference followed by low-pass filtering.
 * Derive the intuition that a small frequency dither measures the local slope of the absorption signal.
 * Tune demodulation phase to obtain a clean zero-crossing error signal.

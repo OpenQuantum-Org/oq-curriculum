@@ -71,6 +71,8 @@ A useful trace has several layers:
 * cross-over resonances between real hyperfine transitions;
 * possible sloped backgrounds from scan nonlinearity, power drift, etalons, or detector offsets.
 
+The reference cell holds natural rubidium, so a wide scan crosses four Doppler-broadened bands: one for each of the two ground hyperfine levels of rubidium-85 and of rubidium-87. The band that matters most here is the rubidium-85 $$F=3$$ band, which contains the $$F=3 \to F'=4$$ cooling transition. The rubidium-87 $$F=2$$ band lies next to it, about 1.2 GHz lower in frequency, and the [qMOT 85](../../blueprints/full-system-cad.md) uses a cross-over line in that band as its lock reference (Module 3).
+
 Students should not expect the trace to look exactly like a textbook plot on the first attempt. The first goal is to distinguish physical atomic structure from electronics saturation, scan artifacts, or beam-overlap failure.
 
 ## Pre-Lab Questions

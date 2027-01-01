@@ -44,7 +44,7 @@ The curriculum is organized around one background reading unit and eight lab mod
 | Unit | Topic | Primary outcome |
 | --- | --- | --- |
 | 0 | Introduction to Atomic Physics | Background reading before the hands-on sequence |
-| 1 | Tunable, Narrow-Linewidth Lasers | Assemble and characterize an external-cavity diode laser |
+| 1 | Tunable, Narrow-Linewidth Lasers | Set up and characterize a distributed-Bragg-reflector (DBR) diode laser |
 | 2 | Absorption Spectroscopy | Observe rubidium absorption and saturated-absorption structure |
 | 3 | FM Spectroscopy and Laser Locking | Generate an error signal and close a frequency lock |
 | 4 | Fiber Coupling and Polarization Control | Couple light into single-mode fiber and prepare defined polarization states |

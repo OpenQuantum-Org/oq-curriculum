@@ -41,7 +41,7 @@ where $$-\kappa x$$ is the restoring force and $$-\alpha v$$ is the damping forc
 
 ## Cooling and Repump Light
 
-Rubidium-87 is not a perfect two-level atom. Cooling light drives atoms near the cycling transition, but off-resonant excitation can leak population into the other ground hyperfine state. Once there, atoms become dark to the cooling light. Repump light returns them to the cooling cycle.
+Rubidium-85 is not a perfect two-level atom. Cooling light drives atoms near the cycling transition, $$F=3 \to F'=4$$, but off-resonant excitation to $$F'=3$$ can leak population into the other ground hyperfine state, $$F=2$$. Once there, atoms become dark to the cooling light. Repump light on the $$F=2 \to F'=3$$ transition, 2914.87 MHz above the cooling transition, returns them to the cooling cycle. In the [qMOT 85](../../blueprints/full-system-cad.md) the repump is not a second laser: a fiber electro-optic phase modulator (E2), driven near 2.92 GHz, adds it to the trapping light as a sideband.
 
 Without repump light, the MOT may be weak or vanish. With poor cooling detuning, the atoms may heat or fail to capture. With wrong polarization or field direction, the restoring force can point outward instead of inward.
 
@@ -74,5 +74,5 @@ The launch rig can simplify alignment, but it also makes upstream mistakes matte
 1. Why does optical molasses cool atoms but not trap them spatially?
 2. What role does the magnetic-field gradient play in a MOT?
 3. Why does circular polarization matter?
-4. Why is repump light needed for rubidium-87?
+4. Why is repump light needed for rubidium-85?
 5. List three upstream subsystem problems that could prevent MOT loading.

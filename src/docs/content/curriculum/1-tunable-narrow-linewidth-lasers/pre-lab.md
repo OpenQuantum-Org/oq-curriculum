@@ -4,7 +4,7 @@
 
 A magneto-optical trap only works when the laser frequency is close to an atomic resonance and remains close while the experiment runs. A generic laser diode can produce plenty of optical power near 780 nm, but its free-running spectrum is usually too broad, too unstable, and too poorly controlled for laser cooling.
 
-An external-cavity laser module solves this by adding wavelength-selective feedback. In this course the ECL is treated as an integrated module: students adjust diode current and internal temperature rather than building the grating cavity from individual parts. The physics is still the same. The gain chip emits light, a resonator selects which optical frequencies survive, and feedback narrows the output spectrum.
+A distributed-Bragg-reflector (DBR) laser solves this by building wavelength-selective feedback into the laser chip. One mirror of its resonator is a Bragg grating: a periodic pattern etched into the semiconductor that reflects only a narrow band of wavelengths. In this course the DBR laser is a ready-to-use unit with its own current and temperature controller, so students adjust diode current and temperature, and there is no external cavity, separate grating, or piezo to align. The physics is the same as in any laser. The gain section emits light, a resonator selects which optical frequencies survive, and feedback narrows the output spectrum.
 
 <div class="animation-placeholder"><strong>Animation placeholder</strong><code>ANIM-01-LASING-CHAIN</code><span>Stimulated emission, resonator feedback, and the buildup of directional narrowband light.</span></div>
 
@@ -12,11 +12,11 @@ An external-cavity laser module solves this by adding wavelength-selective feedb
 
 Laser light is produced by stimulated emission. If one photon stimulates an excited atom or semiconductor carrier to emit another photon, the emitted photon has the same frequency, phase, direction, and polarization as the first. A resonator reinforces light that matches one of its allowed optical modes and suppresses light that does not.
 
-The ECL module adds wavelength-selective feedback, typically using an internal grating or equivalent dispersive element. Only a narrow range of wavelengths is fed back efficiently. That selected wavelength receives more gain and dominates the output. The result is a laser whose linewidth is much narrower than an ordinary LED or poorly controlled diode.
+In the DBR laser the wavelength-selective feedback comes from the Bragg grating. The period of the grating sets the wavelength it reflects, called the Bragg wavelength, so only a narrow range of wavelengths is fed back efficiently. That selected wavelength receives more gain and dominates the output. The result is a laser whose linewidth is much narrower than an ordinary LED or poorly controlled diode.
 
 Linewidth matters because rubidium transitions are narrow. The natural linewidth of the D2 transition is only a few megahertz. Laser cooling does not require an infinitely narrow laser, but it does require the laser frequency to be well controlled on the scale of atomic linewidths and detunings.
 
-<div class="animation-placeholder"><strong>Animation placeholder</strong><code>ANIM-01-INTERNAL-ECL-FEEDBACK</code><span>Integrated ECL module showing gain chip, internal wavelength-selective feedback, output beam, and narrowed spectrum.</span></div>
+<div class="animation-placeholder"><strong>Animation placeholder</strong><code>ANIM-01-DBR-FEEDBACK</code><span>DBR laser chip showing the gain section, the Bragg grating in the same chip, output beam, and narrowed spectrum.</span></div>
 
 ## Cavity Modes and Feedback Selection
 
@@ -26,7 +26,7 @@ $$
 m\lambda = 2nL
 $$
 
-where $$m$$ is an integer mode number, $$\lambda$$ is wavelength, $$n$$ is refractive index, and $$L$$ is cavity length. In a diode laser, the effective cavity includes semiconductor material, coatings, and any external or internal wavelength-selective feedback. Changing temperature or current changes the refractive index and effective length, so it shifts the mode frequencies.
+where $$m$$ is an integer mode number, $$\lambda$$ is wavelength, $$n$$ is refractive index, and $$L$$ is cavity length. In a DBR laser, the whole cavity lies inside the chip, with the Bragg grating acting as one of its mirrors. Changing temperature or current changes the refractive index and effective length, so it shifts the mode frequencies. Temperature also shifts the Bragg wavelength, because the grating is part of the same chip.
 
 The gain curve of the diode is broad compared with an atomic transition. The wavelength-selective feedback narrows the competition by favoring one region of the gain curve. Good single-mode operation occurs when the gain peak, cavity mode, and feedback-selected wavelength overlap. Mode hops happen when another mode becomes more favorable.
 
@@ -38,7 +38,7 @@ Changing diode current changes several things at once. More current usually incr
 
 Current tuning is useful because it can be relatively fast. It is also dangerous to treat current as just a frequency knob. Too much current can damage the diode, and current changes can also change power, mode stability, and noise. Students should always respect the current limit set by the instructor or hardware documentation.
 
-Current tuning often has a small-signal frequency response that is useful for modulation and locking. At low frequencies, current changes heat the diode as well as changing carrier density. At higher frequencies, the thermal part cannot follow as strongly, and the response can be dominated by faster electronic and refractive-index effects. This is one reason the same current input can be used both for slow tuning and for small frequency modulation in Module 3.
+Current tuning often has a small-signal frequency response that is useful for modulation and locking. At low frequencies, current changes heat the diode as well as changing carrier density. At higher frequencies, the thermal part cannot follow as strongly, and the response can be dominated by faster electronic and refractive-index effects. This is one reason the same current input can be used both for slow tuning and for the frequency sweep and lock feedback in Module 3.
 
 ## Temperature Tuning
 
