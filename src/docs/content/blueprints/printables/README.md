@@ -23,7 +23,7 @@ Keep the scale at 100%. A 1 in feature should measure 25.4 mm. Check the holes a
 * **Riser** — Check the isolator slot, #4-40 UNC brass hardware and clearance under the web.
 * **Trays** — Print flat and test one tray with a dummy package. Each unit uses two #1-64 UNC × 3/16 in screws and matching nuts. The model assumes unthreaded mounting ears. A tapped metric interface is incompatible. Check the boots, RF connector access and heat path on the actual Covesion package.
 * **Feet and saddles** — Each pair supports a 1/2 in rod. Dry-fit the guides before cutting all three rods. Allow for the saddle liners and check the fiber path.
-* **Coil bobbins** — Each bobbin carries 200 turns of 24 AWG magnet wire, which dissipate about 1.6 W at 1.0 A, so the winding runs warm. Print the bobbins in a filament that keeps its shape at 100 °C, such as polycarbonate. PLA and PETG do not. Check the winding pack and the clearance to the glass cell, and measure the temperature of the winding the first time the coils run. The bobbins belong to the [optomechanical rig](../machinables/optomechanical-rig.md#coil-supports).
+* **Coil bobbins** — Each bobbin carries 200 turns of 24 AWG magnet wire, which dissipate about 1.6 W at 1.0 A, so the winding runs warm. Print the bobbins in carbon-fiber-filled PETG, which keeps its shape up to about 70 °C. PLA softens near 60 °C and is not suitable. Check the winding pack and the clearance to the glass cell, and measure the temperature of the winding the first time the coils run. The bobbins belong to the [optomechanical rig](../machinables/optomechanical-rig.md#coil-supports).
 
 | Guide | Fiber | Nominal rod length |
 | --- | --- | ---: |
@@ -33,4 +33,4 @@ Keep the scale at 100%. A 1 in feature should measure 25.4 mm. Check the holes a
 
 ## Cell and chamber supports
 
-See the [vapor cell holder](vapor-cell-holder.md) and [chamber holder](chamber-holder.md) for their mounting details. Check the existing supports before planning replacements.
+The two plates of the [vapor cell holder](vapor-cell-holder.md) and the two parts of the [chamber holder](chamber-holder.md) are printed as well. See their pages for the mounting details. Check the existing supports before planning replacements.

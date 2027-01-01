@@ -14,8 +14,8 @@ Search the [full assembly STEP](../full-system-cad.md) by reference to isolate a
 | --- | --- | --- |
 | [Optomechanical rig](optomechanical-rig.md) | `CH-K02`, `CH-K05`, `CH-K09` | Main frame and two endplates |
 | [Coil supports](optomechanical-rig.md#coil-supports) | `CH-C1A`, `CH-C2A` | Two printed bobbins |
-| [Chamber holder](../printables/chamber-holder.md) | `CH-V06`, `CH-V07` | Base and upper cradle |
-| [Vapor cell holder](../printables/vapor-cell-holder.md) | `CELL-02`, `CELL-03` | Angled plates shown in simplified form |
+| [Chamber holder](../printables/chamber-holder.md) | `CH-V06`, `CH-V07` | Printed base and upper cradle |
+| [Vapor cell holder](../printables/vapor-cell-holder.md) | `CELL-02`, `CELL-03` | Printed angled plates shown in simplified form |
 
 ## Before machining
 

@@ -1,6 +1,6 @@
 # Chamber Holder
 
-The chamber sits in a two-piece cradle at the rear of the breadboard. The base is `CH-V06` and the upper cradle is `CH-V07`. Both are in the **Chamber** group of the [full assembly STEP](../full-system-cad.md).
+The chamber sits in a two-piece printed cradle at the rear of the breadboard. The base is `CH-V06` and the upper cradle is `CH-V07`. Both are in the **Chamber** group of the [full assembly STEP](../full-system-cad.md).
 
 <figure data-cad="cradle">
   <img src="/qmot-85/cradle.webp" alt="The chamber base and upper cradle with the mounting and clamping screws in place." />
@@ -19,6 +19,6 @@ The base is centered at X = 29 in, Y = 27 in. Four 1/4-20 UNC × 1-1/8 in screws
 
 ## Check the fit
 
-Switch to **Trap and optics** to see how the chamber and cage share the same centerline. Inspect the contact surfaces, counterbores and mating threads before fitting a replacement. Keep clamping loads off the rectangular glass cell.
+Switch to **Trap and optics** to see how the chamber and cage share the same centerline. Inspect the contact surfaces, counterbores and mating threads before fitting a replacement. Keep clamping loads off the rectangular glass cell. Mount the chamber in the cradle only after the vacuum system has been baked. The printed parts would not withstand the bake.
 
 [Optomechanical rig](../machinables/optomechanical-rig.md) · [Full System CAD](../full-system-cad.md)
