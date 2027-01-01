@@ -27,6 +27,6 @@ The first two inputs approach from the upper right and upper left in the X–Z p
 
 ## Coil supports
 
-`CH-C1A` and `CH-C2A` are the two bobbins. `CH-C1B` and `CH-C2B` show the space occupied by the windings. Check the winding pack and clearance to the glass cell before fitting either coil.
+`CH-C1A` and `CH-C2A` are the two bobbins. They are [printed](../printables/README.md#check-a-first-print), not machined. `CH-C1B` and `CH-C2B` show the space occupied by the windings, 200 turns of 24 AWG magnet wire on each bobbin. Check the winding pack and clearance to the glass cell before fitting either coil.
 
 [Machinables](README.md) · [Full System CAD](../full-system-cad.md)

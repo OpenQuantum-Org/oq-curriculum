@@ -72,7 +72,7 @@ The entries for the dither amplifier (A2), its input attenuator (S05) and the co
 <tr><th scope="row">Upper cradle</th><td>1</td><td>Machine shop</td><td><a href="../printables/chamber-holder.md">Chamber_Top</a></td></tr>
 <tr><th scope="row">Three-axis frame</th><td>1</td><td>Machine shop</td><td><a href="../machinables/optomechanical-rig.md">Frame_2_2</a></td></tr>
 <tr><th scope="row">Cage endplate</th><td>2</td><td>Machine shop</td><td><a href="../machinables/optomechanical-rig.md">Frame_2_2_Top</a></td></tr>
-<tr><th scope="row">Coil bobbin</th><td>2</td><td>Machine shop</td><td><a href="../machinables/optomechanical-rig.md#coil-supports">Coil_Holder</a></td></tr>
+<tr><th scope="row">Coil bobbin</th><td>2</td><td>Lab print</td><td><a href="../printables/README.md#check-a-first-print">Coil_Holder</a>, in a filament that keeps its shape at 100 °C, such as polycarbonate</td></tr>
 <tr><th scope="row">Coil winding wire, 24 AWG</th><td>1</td><td>Remington Industries</td><td><a href="https://www.remingtonindustries.com/magnet-wire/magnet-wire-200c-24-awg-polyamideimide-8-spool-sizes/">24H200P.25</a>, 197 ft spool of magnet wire for two coils, 200 turns per coil</td></tr>
 <tr><th scope="row">BNC bulkhead jack</th><td>1</td><td>Pasternack</td><td><a href="https://www.pasternack.com/images/ProductPDF/PE4015.pdf">PE4015</a></td></tr>
 <tr><th scope="row">Frame hardware set</th><td>1</td><td>Existing rig</td><td><a href="../machinables/optomechanical-rig.md#frame-and-endplates">6 locating balls, 8 dowel pins and 4 extension springs</a></td></tr>

@@ -24,7 +24,7 @@ Choose **Explore in 3D**, then use the view menu to isolate a station. Select a 
 | Reference rail | The [vapor cell holder](printables/vapor-cell-holder.md) and spectroscopy optics |
 | Trap and optics | The [chamber holder](printables/chamber-holder.md), glass cell and surrounding optics |
 | [Optomechanical rig](machinables/optomechanical-rig.md) | The cage, coils and three pairs of input and return arms |
-| Frame and bobbins | The [machined supports](machinables/README.md) with the optics removed |
+| Frame and bobbins | The [machined frame](machinables/README.md) and the printed coil bobbins with the optics removed |
 | Fibers and guides | The 13 fiber runs and their [printable supports](printables/README.md) |
 | Cables | The 28 external connections, including leads that end at the bench boundary |
 
