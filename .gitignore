@@ -11,3 +11,6 @@ prompts.txt
 
 # Separate qmot-manual repository, checked out here for reference
 qmot-manual
+
+# Obsidian files
+*.obsidian
